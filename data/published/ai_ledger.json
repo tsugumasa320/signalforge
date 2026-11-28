@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-ledger/v1",
-  "updated_at": "2026-11-27T20:18:58+00:00",
+  "updated_at": "2026-11-28T19:08:01+00:00",
   "events": [
     {
       "ts": "2026-11-15T13:35:35+00:00",
@@ -910,6 +910,89 @@
       "prev_hash": "5d258083144e24f3659e257341fb37cd4ca54eaf4a8f69bea1b58e66fff1da47",
       "hash": "6c753b5025596e743d8a19ebb4522511c7b4f4a69fae67f87acb96f952e11a28",
       "seq": 47
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "6c753b5025596e743d8a19ebb4522511c7b4f4a69fae67f87acb96f952e11a28",
+      "hash": "2b3bb3dd9819266fb26602bb603bc529e92da35cd93eb0799fba26cedce46545",
+      "seq": 48
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "2b3bb3dd9819266fb26602bb603bc529e92da35cd93eb0799fba26cedce46545",
+      "hash": "9bec72ba7e98682bac624b98e158c8980ab9a507ceb2d6c84c67bdbb4709bd6e",
+      "seq": 49
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "7453.T",
+        "name": "良品計画",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9bec72ba7e98682bac624b98e158c8980ab9a507ceb2d6c84c67bdbb4709bd6e",
+      "hash": "082c71e65f00a89c6d59193031a805510f1e2ab60557034da7af8d2e1d576131",
+      "seq": 50
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "082c71e65f00a89c6d59193031a805510f1e2ab60557034da7af8d2e1d576131",
+      "hash": "0fe1d5f681282a32da721b2a374d853cdc7caa793a12a53ef34255cc9c8c2ec9",
+      "seq": 51
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-27",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "8766.T",
+          "7453.T",
+          "8725.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "0fe1d5f681282a32da721b2a374d853cdc7caa793a12a53ef34255cc9c8c2ec9",
+      "hash": "6f1456a3d1c6fb626f23dd0aa2e85f23f5cf64f70534035c2e483895b420b0c3",
+      "seq": 52
     }
   ]
 }

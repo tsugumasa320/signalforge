@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-adoption-eval/v1",
-  "generated_at": "2026-11-27T20:18:58+00:00",
+  "generated_at": "2026-11-28T19:08:01+00:00",
   "horizons_days": [
     5,
     20
@@ -365,10 +365,70 @@
       "status_20d": "pending",
       "ret_20d": null,
       "price_20d": null
+    },
+    {
+      "as_of": "2026-11-27",
+      "ticker": "3563.T",
+      "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+      "score_total": 84,
+      "entry_price": 5890.0,
+      "gate": "pending",
+      "paper_intent": false,
+      "status_5d": "pending",
+      "ret_5d": null,
+      "price_5d": null,
+      "status_20d": "pending",
+      "ret_20d": null,
+      "price_20d": null
+    },
+    {
+      "as_of": "2026-11-27",
+      "ticker": "8766.T",
+      "name": "東京海上ホールディングス",
+      "score_total": 84,
+      "entry_price": 594.4000244140625,
+      "gate": "pending",
+      "paper_intent": false,
+      "status_5d": "pending",
+      "ret_5d": null,
+      "price_5d": null,
+      "status_20d": "pending",
+      "ret_20d": null,
+      "price_20d": null
+    },
+    {
+      "as_of": "2026-11-27",
+      "ticker": "7453.T",
+      "name": "良品計画",
+      "score_total": 84,
+      "entry_price": 5010.0,
+      "gate": "pending",
+      "paper_intent": false,
+      "status_5d": "pending",
+      "ret_5d": null,
+      "price_5d": null,
+      "status_20d": "pending",
+      "ret_20d": null,
+      "price_20d": null
+    },
+    {
+      "as_of": "2026-11-27",
+      "ticker": "8725.T",
+      "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+      "score_total": 84,
+      "entry_price": 5388.0,
+      "gate": "pending",
+      "paper_intent": false,
+      "status_5d": "pending",
+      "ret_5d": null,
+      "price_5d": null,
+      "status_20d": "pending",
+      "ret_20d": null,
+      "price_20d": null
     }
   ],
   "summary": {
-    "n_adopted_rows": 24,
+    "n_adopted_rows": 28,
     "n_eval_5d": 16,
     "mean_ret_5d": -0.02888754056280972,
     "hit_rate_5d": 0.3125,

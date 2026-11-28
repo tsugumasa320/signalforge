@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-11-26",
+  "as_of": "2026-11-27",
   "generator": "rules/v1",
   "market_regime": {
     "overall": "risk_off",
     "jp": "risk_off",
     "us": "risk_off",
-    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-9.0%/弱気（リスクオフ） · ダウ先物:20日-3.2%/弱気（リスクオフ） · S&P500先物:20日-5.8%/弱気（リスクオフ） · NASDAQ100先物:20日-9.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-9.2%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-6.2%/弱気（リスクオフ） · NYダウ:20日-3.0%/弱気（リスクオフ）"
+    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-9.0%/弱気（リスクオフ） · ダウ先物:20日-3.2%/弱気（リスクオフ） · S&P500先物:20日-5.8%/弱気（リスクオフ） · NASDAQ100先物:20日-9.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-8.3%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-4.4%/弱気（リスクオフ） · NYダウ:20日-3.0%/弱気（リスクオフ）"
   },
-  "market_take": "トレンド通過 43 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-9.0%/弱気（リスクオフ） · ダウ先物:20日-3.2%/弱気（リスクオフ） · S&P500先物:20日-5.8%/弱気（リスクオフ） · NASDAQ100先物:20日-9.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-9.2%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-6.2%/弱気（リスクオフ） · NYダウ:20日-3.0%/弱気（リスクオフ） ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
+  "market_take": "トレンド通過 44 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-9.0%/弱気（リスクオフ） · ダウ先物:20日-3.2%/弱気（リスクオフ） · S&P500先物:20日-5.8%/弱気（リスクオフ） · NASDAQ100先物:20日-9.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-8.3%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-4.4%/弱気（リスクオフ） · NYダウ:20日-3.0%/弱気（リスクオフ） ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
   "watch": [
     {
       "ticker": "4588.T",
       "name": "オンコリスバイオファーマ",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 1 位 · 1年+667.0% · 20日+11.7% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+      "why": "目標 1 位 · 1年+770.2% · 20日+8.6% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -34,11 +34,53 @@
       "content_data": "news"
     },
     {
+      "ticker": "4565.T",
+      "name": "ネクセラファーマ",
+      "stance": "AVOID",
+      "confidence": 72,
+      "why": "目標入りだが20日+46.2%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+      "risk": "追撃よりサイズ管理。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/healthcare/articles/abbvie-deal-altering-investment-case-160929267.html",
+          "published_at": "2026-11-12T16:09:29Z"
+        },
+        {
+          "title": "Nxera Pharma (TSE:4565) Stock Could Be 18% Overvalued On Licensing Deal",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nxera-pharma-tse-4565-stock-101505157.html",
+          "published_at": "2026-11-11T10:15:05Z"
+        },
+        {
+          "title": "Why Is AbbVie (ABBV) Spending $1.37 Billion On Pipeline And UK Research?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/healthcare/articles/why-abbvie-abbv-spending-1-071141631.html",
+          "published_at": "2026-11-07T07:11:41Z"
+        },
+        {
+          "title": "AbbVie bolsters UK R&D presence, inks $1.38bn IBD deal with Nxera",
+          "publisher": "Pharmaceutical Technology",
+          "link": "https://www.pharmaceutical-technology.com/news/abbvie-bolsters-uk-rd-presence-inks-ibd-deal-nxera/",
+          "published_at": "2026-11-04T12:36:25Z"
+        },
+        {
+          "title": "Nxera Pharma (TSE:4565) Q2 Earnings Put Margin Credibility In Focus",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nxera-pharma-tse-4565-q2-081440276.html",
+          "published_at": "2026-11-01T08:14:40Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
       "ticker": "6532.T",
       "name": "ベイカレント",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 2 位 · 1年+108.4% · 20日+18.6% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
+      "why": "目標 3 位 · 1年+104.7% · 20日+21.1% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -80,7 +122,7 @@
       "name": "資生堂",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 3 位 · 1年+101.8% · 20日+17.5% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
+      "why": "目標 4 位 · 1年+95.8% · 20日+17.4% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -122,7 +164,7 @@
       "name": "タカラトミー",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 4 位 · 1年+90.9% · 20日+16.2% · ニュース: TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
+      "why": "目標 5 位 · 1年+85.2% · 20日+20.5% · ニュース: TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -143,36 +185,6 @@
           "publisher": "Simply Wall St.",
           "link": "https://finance.yahoo.com/markets/stocks/articles/why-tomy-company-tse-7867-111250689.html",
           "published_at": "2026-09-21T11:12:50Z"
-        }
-      ],
-      "content_data": "news"
-    },
-    {
-      "ticker": "3563.T",
-      "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
-      "stance": "WATCH",
-      "confidence": 70,
-      "why": "採点 ADOPT。目標入りかつ過熱が相対的に軽い。 · ニュース: Why Food & Life Companies Shares Are In Focus After Strong Earnings Guidance",
-      "risk": "スクリーニング遅行・セクター感応。",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Why Food & Life Companies Shares Are In Focus After Strong Earnings Guidance",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/why-food-life-companies-shares-190928184.html",
-          "published_at": "2026-11-15T19:09:28Z"
-        },
-        {
-          "title": "Food & Life Companies (TSE:3563) Stock Could Be Cheap Despite A 373% Run",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/food-life-companies-tse-3563-042723997.html",
-          "published_at": "2026-10-19T04:27:23Z"
-        },
-        {
-          "title": "Food & Life Companies (TSE:3563) Is Up 10.0% After Mounting Global Food Inflation Concerns - What's Changed",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/food-life-companies-tse-3563-010951577.html",
-          "published_at": "2026-07-14T01:09:51Z"
         }
       ],
       "content_data": "news"
