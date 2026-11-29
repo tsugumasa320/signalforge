@@ -2407,6 +2407,31 @@
       "price": 2671.0
     },
     {
+      "ticker": "4613.T",
+      "name": "関西ペイント",
+      "total": 69,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 13,
+        "momentum": 18,
+        "risk": 16,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年+32.0% · 20日+2.9% · vol=0.22 · turnover=3833629248",
+      "risk": "mdd_1y=-0.18127149103729312 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "screen_passed": true,
+      "price": 2965.5
+    },
+    {
       "ticker": "4732.T",
       "name": "ユー・エス・エス",
       "total": 69,
@@ -3295,7 +3320,7 @@
         "event": 12
       },
       "why": "1年+53.1% · 20日+1.6% · vol=0.38 · turnover=4165227327 · Toyoda Gosei (TSE:7282) Stock Price Trails Q2 Results Despite Profit Growth / Toyoda Gosei teams up with CATARC on safet",
-      "risk": "mdd_1y=-0.2177279097911916 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "risk": "mdd_1y=-0.2177279097911916 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=stripped",
       "surprise": null,
       "news": [
         {
@@ -3309,20 +3334,16 @@
           "publisher": "Just Auto",
           "link": "https://www.just-auto.com/news/toyoda-gosei-catarc-safety-standards/",
           "published_at": "2026-09-28T16:36:16Z"
-        },
-        {
-          "title": "Toyoda Gosei to build new component plant in India",
-          "publisher": "Just Auto",
-          "link": "https://www.just-auto.com/news/toyoda-gosei-to-build-new-component-plant-in-india/",
-          "published_at": "2026-09-25T09:02:20Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
+      "pit_ok": false,
+      "pit_status": "stripped",
       "pit_available_at": "2026-10-31",
-      "pit_issues": [],
+      "pit_issues": [
+        "news_after_as_of:2026-11-29"
+      ],
       "screen_passed": true,
       "price": 1016.5
     },
@@ -3375,31 +3396,6 @@
       "pit_issues": [],
       "screen_passed": false,
       "price": 898.5
-    },
-    {
-      "ticker": "4733.T",
-      "name": "オービックビジネスコンサルタント",
-      "total": 66,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 13,
-        "momentum": 18,
-        "risk": 13,
-        "liquidity": 10,
-        "event": 12
-      },
-      "why": "1年+20.6% · 20日+9.3% · vol=0.35 · turnover=2277740110",
-      "risk": "mdd_1y=-0.36708291193515874 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
-      "surprise": null,
-      "news": null,
-      "news_sentiment": null,
-      "content_data": "missing",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": null,
-      "pit_issues": [],
-      "screen_passed": true,
-      "price": 10540.0
     },
     {
       "ticker": "7013.T",
@@ -4994,31 +4990,6 @@
       "pit_issues": [],
       "screen_passed": false,
       "price": 1667.0
-    },
-    {
-      "ticker": "4194.T",
-      "name": "ビジョナル",
-      "total": 59,
-      "decision": "SKIP",
-      "factors": {
-        "trend": 13,
-        "momentum": 18,
-        "risk": 10,
-        "liquidity": 6,
-        "event": 12
-      },
-      "why": "1年-2.7% · 20日+8.8% · vol=0.42 · turnover=1521630895",
-      "risk": "mdd_1y=-0.410677808727948 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
-      "surprise": null,
-      "news": null,
-      "news_sentiment": null,
-      "content_data": "missing",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": null,
-      "pit_issues": [],
-      "screen_passed": false,
-      "price": 10180.0
     },
     {
       "ticker": "6981.T",
@@ -7813,6 +7784,31 @@
       "pit_issues": [],
       "screen_passed": false,
       "price": 3400.0
+    },
+    {
+      "ticker": "5214.T",
+      "name": "日本電気硝子",
+      "total": 46,
+      "decision": "SKIP",
+      "factors": {
+        "trend": 10,
+        "momentum": 8,
+        "risk": 6,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年-12.7% · 20日-8.2% · vol=0.50 · turnover=3801209575",
+      "risk": "mdd_1y=-0.4571729127177505 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "screen_passed": false,
+      "price": 4685.0
     },
     {
       "ticker": "6590.T",

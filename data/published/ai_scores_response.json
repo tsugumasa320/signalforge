@@ -835,7 +835,7 @@
         "event": 12
       },
       "why": "1年+53.1% · 20日+1.6% · vol=0.38 · turnover=4165227327 · Toyoda Gosei (TSE:7282) Stock Price Trails Q2 Results Despite Profit Growth / Toyoda Gosei teams up with CATARC on safet",
-      "risk": "mdd_1y=-0.2177279097911916 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "risk": "mdd_1y=-0.2177279097911916 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=stripped",
       "surprise": null,
       "news": [
         {
@@ -865,10 +865,12 @@
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
+      "pit_ok": false,
+      "pit_status": "stripped",
       "pit_available_at": "2026-10-31",
-      "pit_issues": [],
+      "pit_issues": [
+        "news_after_as_of:2026-11-29"
+      ],
       "price": 1016.5
     },
     {
