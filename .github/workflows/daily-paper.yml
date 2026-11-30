@@ -6,6 +6,9 @@ on:
     # （以前の 09:17 UTC だと Actions 遅延と相まって基準日が1営業日遅れやすかった）
     # 毎時0分は GitHub が予定を捨てることがあるので、17分に置く。
     - cron: "17 11 * * *"
+    # Actions 遅延で当日足が翌朝まで載らないことがあるので、平日夜に追い打ち。
+    # 13:47 UTC = JST 22:47。既に最終観測日が進んでいれば forward は no-op。
+    - cron: "47 13 * * 1-5"
   workflow_dispatch:
     inputs:
       publish_only:

@@ -189,6 +189,13 @@ def test_ticker_names_loaded():
         assert len(names) > 2  # More than just the 2 ETFs
 
 
+def test_holding_label_includes_ticker_and_name():
+    from signalforge.report.forward_test_page import _holding_label
+
+    assert _holding_label('1321.T', {'1321.T': '日経225連動型上場投信'}) == '1321.T 日経225連動型上場投信'
+    assert _holding_label('9999.T', {}) == '9999.T'
+
+
 def test_yahoo_jp_links_in_holdings():
     """Holdings display includes Yahoo! Finance links and company names."""
     from signalforge.report.forward_test_page import export_forward_pages
@@ -204,6 +211,8 @@ def test_yahoo_jp_links_in_holdings():
     
     test_path = state_dir / 'nikkei_hold.json'
     import json
+    # Preserve any real book so the daily cohort is not wiped by this unit test.
+    previous = test_path.read_text() if test_path.exists() else None
     test_path.write_text(json.dumps(test_book, ensure_ascii=False))
     
     try:
@@ -217,8 +226,10 @@ def test_yahoo_jp_links_in_holdings():
             content = html_file.read_text()
             # Check that Yahoo! Finance link is present
             assert 'finance.yahoo.co.jp/quote/1321.T' in content
-            # Check that company name is present (not just ticker)
-            assert '日経225' in content
+            # Ticker and Japanese name shown together
+            assert '1321.T 日経225' in content
     finally:
-        if test_path.exists():
-            test_path.unlink()
+        if previous is None:
+            test_path.unlink(missing_ok=True)
+        else:
+            test_path.write_text(previous)
