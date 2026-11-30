@@ -2,13 +2,22 @@ name: Daily paper update
 
 on:
   schedule:
-    # 毎日 11:17 UTC = JST 20:17。東証 15:30 引け後 + Yahoo 日足反映待ち。
-    # （以前の 09:17 UTC だと Actions 遅延と相まって基準日が1営業日遅れやすかった）
-    # 毎時0分は GitHub が予定を捨てることがあるので、17分に置く。
+    # 東証 15:30 引け後 + Yahoo 日足反映待ち。Actions の schedule は数時間遅延しうるので、
+    # 平日夜〜翌早朝に複数枠を置き、どれかが当日足を拾えるようにする。
+    # （毎時0分は GitHub が予定を捨てることがあるので 17/47 分に置く）
+    # 11:17 UTC = JST 20:17（本命）
     - cron: "17 11 * * *"
-    # Actions 遅延で当日足が翌朝まで載らないことがあるので、平日夜に追い打ち。
-    # 13:47 UTC = JST 22:47。既に最終観測日が進んでいれば forward は no-op。
+    # 12:47 UTC = JST 21:47
+    - cron: "47 12 * * 1-5"
+    # 13:47 UTC = JST 22:47
     - cron: "47 13 * * 1-5"
+    # 15:17 UTC = JST 翌日 00:17（当日夜の遅延救済）
+    - cron: "17 15 * * 1-5"
+  # main に forward 口座 JSON が載ったら Pages だけ再公開（計算はしない）
+  push:
+    branches: [main]
+    paths:
+      - "data/paper/forward_tests/**"
   workflow_dispatch:
     inputs:
       publish_only:
@@ -71,7 +80,8 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          PUBLISH_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_only && '1' || '0' }}
+          # push（口座JSON更新）と publish_only 手動実行は計算せず Pages 再公開のみ
+          PUBLISH_ONLY: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_only)) && '1' || '0' }}
         run: bash scripts/ci-daily-paper.sh
 
       - name: Upload Pages artifact

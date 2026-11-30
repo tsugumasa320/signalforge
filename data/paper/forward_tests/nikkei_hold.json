@@ -35,12 +35,12 @@
       "stop": 0.0,
       "armed": false,
       "tranches": 1,
-      "age": 3,
-      "mark": 611.2999877929688
+      "age": 4,
+      "mark": 624.7000122070312
     }
   },
   "pending": [],
-  "last_session": "2026-11-27",
+  "last_session": "2026-11-30",
   "decisions": [
     {
       "date": "2026-11-24",
@@ -65,6 +65,15 @@
     {
       "date": "2026-11-27",
       "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 80563.15661749989
+    },
+    {
+      "date": "2026-11-30",
+      "recorded_at": "2026-11-30T20:36:30.833367+09:00",
       "coverage": 1.0,
       "candidates": [],
       "orders": [],
@@ -118,13 +127,21 @@
       "positions": 1,
       "coverage": 1.0,
       "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-30",
+      "equity": 3137461.7900756723,
+      "cash": 80563.15661749989,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-11-30T20:36:30.833367+09:00"
     }
   ],
   "events": [],
   "issues": [],
   "status": "observing",
-  "last_attempt_at": "2026-11-30T04:21:18.807928+09:00",
-  "latest_data_session": "2026-11-27",
+  "last_attempt_at": "2026-11-30T20:36:30.833367+09:00",
+  "latest_data_session": "2026-11-30",
   "coverage": 1.0,
   "observations": [
     {
@@ -224,6 +241,32 @@
           "low": 397.0,
           "close": 401.3999938964844,
           "volume": 14016470.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-30",
+      "recorded_at": "2026-11-30T20:36:30.833367+09:00",
+      "bars": {
+        "1306.T": {
+          "open": 407.29998779296875,
+          "high": 409.20001220703125,
+          "low": 405.5,
+          "close": 407.8999938964844,
+          "volume": 17958220.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 621.2999877929688,
+          "high": 626.0,
+          "low": 617.5999755859375,
+          "close": 624.7000122070312,
+          "volume": 18272020.0,
           "split": 0.0,
           "dividend": 0.0
         }
