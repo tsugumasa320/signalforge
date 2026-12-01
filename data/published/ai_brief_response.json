@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-11-27",
+  "as_of": "2026-12-01",
   "generator": "rules/v1",
   "market_regime": {
     "overall": "risk_off",
-    "jp": "risk_off",
-    "us": "risk_off",
-    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-9.0%/弱気（リスクオフ） · ダウ先物:20日-3.2%/弱気（リスクオフ） · S&P500先物:20日-5.8%/弱気（リスクオフ） · NASDAQ100先物:20日-9.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-8.3%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-4.4%/弱気（リスクオフ） · NYダウ:20日-3.0%/弱気（リスクオフ）"
+    "jp": "mixed_off",
+    "us": "mixed_off",
+    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-4.2%/弱気（リスクオフ） · ダウ先物:20日-1.9%/まちまち · S&P500先物:20日-3.2%/弱気（リスクオフ） · NASDAQ100先物:20日-4.9%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-4.9%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-2.1%/まちまち · NYダウ:20日-1.8%/まちまち"
   },
-  "market_take": "トレンド通過 45 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-9.0%/弱気（リスクオフ） · ダウ先物:20日-3.2%/弱気（リスクオフ） · S&P500先物:20日-5.8%/弱気（リスクオフ） · NASDAQ100先物:20日-9.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-8.3%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-4.4%/弱気（リスクオフ） · NYダウ:20日-3.0%/弱気（リスクオフ） ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
+  "market_take": "トレンド通過 46 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-4.2%/弱気（リスクオフ） · ダウ先物:20日-1.9%/まちまち · S&P500先物:20日-3.2%/弱気（リスクオフ） · NASDAQ100先物:20日-4.9%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-4.9%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-2.1%/まちまち · NYダウ:20日-1.8%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
   "watch": [
     {
       "ticker": "4588.T",
       "name": "オンコリスバイオファーマ",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 1 位 · 1年+770.2% · 20日+8.6% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+      "why": "目標 1 位 · 1年+747.3% · 20日+16.7% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -38,7 +38,7 @@
       "name": "ネクセラファーマ",
       "stance": "AVOID",
       "confidence": 72,
-      "why": "目標入りだが20日+46.2%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+      "why": "目標入りだが20日+40.8%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
       "risk": "追撃よりサイズ管理。",
       "surprise": null,
       "news": [
@@ -80,7 +80,7 @@
       "name": "ベイカレント",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 3 位 · 1年+104.7% · 20日+21.1% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
+      "why": "目標 3 位 · 1年+105.0% · 20日+14.0% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -122,7 +122,7 @@
       "name": "資生堂",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 4 位 · 1年+95.8% · 20日+17.4% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
+      "why": "目標 4 位 · 1年+90.9% · 20日+9.4% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -164,7 +164,7 @@
       "name": "タカラトミー",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 5 位 · 1年+85.2% · 20日+20.5% · ニュース: TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
+      "why": "目標 5 位 · 1年+83.1% · 20日+4.3% · ニュース: TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
