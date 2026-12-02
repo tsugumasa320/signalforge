@@ -32,6 +32,13 @@ def _load_ticker_names():
         pass
     return names
 
+
+def _holding_label(ticker: str, names: dict[str, str]) -> str:
+    """Ticker plus Japanese company name when known (linked via yahoo_jp_anchor)."""
+    name = names.get(ticker)
+    return f'{ticker} {name}' if name else ticker
+
+
 def books():return [json.loads(p.read_text()) for p in sorted(STATE.glob('*.json'))]
 
 def summary_html(depth=0):
@@ -52,9 +59,9 @@ def export_forward_pages(out):
         rationale=''
         if evidence:
             rationale=f"<section><h2>追加した根拠（過去の参考検証）</h2><p>{escape(selection['period'])}：リターン {evidence['return_pct']:+.2f}%、最大下落 {evidence['max_dd_pct']:.2f}%、決済 {evidence['closed_trades']}件。未解決の企業行動・期末評価フラグなし。</p><p>広範囲の検証でプラスを残した、DUKEと異なる反発型の候補です。{escape(selection['note'])} この数値をフォワード成績には加算しません。</p></section>"
-        fills=''.join(f"<tr><td>{escape(f['date'])}</td><td>{yahoo_jp_anchor(f['ticker'], label=ticker_names.get(f['ticker'], f['ticker']))}</td><td>{'DUKE' if f.get('strategy_kind')=='duke' else 'BB＋RSI' if f.get('strategy_kind')=='bb' else '—'}</td><td>{'買い' if f['side']=='buy' else '売り'}</td><td>{f['shares']:,.0f}</td><td>{f['price']:,.2f}</td><td>{f['fee']:,.2f}</td></tr>" for f in reversed(b['fills']))
-        pending=''.join(f"<li>{yahoo_jp_anchor(o['ticker'], label=ticker_names.get(o['ticker'], o['ticker']))}：{'買い' if o['side']=='buy' else '売り'} {o['shares']:,.0f}株／口（判断日 {escape(o['signal_date'])}）</li>" for o in b['pending']) or '<li>注文なし</li>'
-        held=''.join(f"<li>{yahoo_jp_anchor(t, label=ticker_names.get(t, t))}：{'DUKE' if p.get('kind')=='duke' else 'BB＋RSI' if p.get('kind')=='bb' else ''} {p['shares']:,.0f}株／口・評価単価 {p['mark']:,.2f}円</li>" for t,p in b['positions'].items()) or '<li>保有なし</li>'
+        fills=''.join(f"<tr><td>{escape(f['date'])}</td><td>{yahoo_jp_anchor(f['ticker'], label=_holding_label(f['ticker'], ticker_names))}</td><td>{'DUKE' if f.get('strategy_kind')=='duke' else 'BB＋RSI' if f.get('strategy_kind')=='bb' else '—'}</td><td>{'買い' if f['side']=='buy' else '売り'}</td><td>{f['shares']:,.0f}</td><td>{f['price']:,.2f}</td><td>{f['fee']:,.2f}</td></tr>" for f in reversed(b['fills']))
+        pending=''.join(f"<li>{yahoo_jp_anchor(o['ticker'], label=_holding_label(o['ticker'], ticker_names))}：{'買い' if o['side']=='buy' else '売り'} {o['shares']:,.0f}株／口（判断日 {escape(o['signal_date'])}）</li>" for o in b['pending']) or '<li>注文なし</li>'
+        held=''.join(f"<li>{yahoo_jp_anchor(t, label=_holding_label(t, ticker_names))}：{'DUKE' if p.get('kind')=='duke' else 'BB＋RSI' if p.get('kind')=='bb' else ''} {p['shares']:,.0f}株／口・評価単価 {p['mark']:,.2f}円</li>" for t,p in b['positions'].items()) or '<li>保有なし</li>'
         issues=''.join(f"<li>{escape(i['date'])} {escape(i['ticker'])}：{escape(i['reason'])}</li>" for i in b['issues'])
         if b['strategy'] in REGIME_SWITCHES:
             market_sma=REGIME_SWITCHES[b['strategy']]

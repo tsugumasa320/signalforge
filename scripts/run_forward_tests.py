@@ -59,6 +59,14 @@ def raw_bar(frame,day):
     return out
 
 
+MIN_COVERAGE=.95
+
+
+def defers_latest(day,latest,coverage):
+    """A partly refreshed latest session waits for a later run instead of being consumed without orders."""
+    return day==latest and coverage<MIN_COVERAGE
+
+
 def completed_frames(frames,now):
     local=now.astimezone(JST)
     end=pd.Timestamp(local.date())
@@ -107,6 +115,8 @@ def main():
             relevant|={'1306.T','1321.T'}
             bars={t:raw_bar(frames.get(t),day) for t in relevant}
             cov=coverage if SPECS[key]['ticker'] is None else float(good_bar(bars.get(SPECS[key]['ticker'])))
+            if defers_latest(day,latest,cov):
+                print(key,'deferred',day,'coverage',round(cov,3),flush=True);break
             regime=market_regime(frames,day,REGIME_SWITCHES[key]) if key in REGIME_SWITCHES and day==latest else None
             updated=advance_book(b,day,bars,candidates if day==latest else [],now,
                                  coverage=cov,plan=day==latest,regime=regime)
