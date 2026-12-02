@@ -1,8 +1,11 @@
 """Pre-close intraday forward-test preview and Discord notification.
 
-Computes provisional buy/sell signals before TSE close (15:30 JST) using the
-exact portfolio and entry rules in ``signalforge.paper.forward_test`` without
-mutating the official append-only forward test books.
+Computes provisional buy signals before TSE close (15:30 JST) using the entry
+rules in ``signalforge.paper.forward_test`` WITHOUT applying the forward test's
+3M JPY capital, 5-position, 2-per-sector, or tranche limits, so the user sees
+every stock that triggers a strategy buy signal. Also reports any intraday
+stop/exit signals on currently held forward-book positions as a reference,
+without ever mutating ``data/paper/forward_tests/*.json``.
 """
 from __future__ import annotations
 
@@ -10,9 +13,9 @@ from copy import deepcopy
 from datetime import datetime
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
-import os
 
 import numpy as np
 import pandas as pd
@@ -47,11 +50,19 @@ REASON_LABELS: dict[str, str] = {
     "deferred_standing_stop": "ザラ場損切り（値幅制限等で翌寄付き）",
 }
 
-KIND_LABELS: dict[str, str] = {
-    "duke": "DUKE",
-    "bb": "BB+RSI",
-    "rsi": "RSI回復",
-    "etf": "ETF",
+KIND_GROUP_LABELS: dict[str, str] = {
+    "duke": "DUKE 第2ステージ",
+    "bb": "BB下限＋RSI",
+    "rsi": "200日線上のRSI回復",
+}
+
+STRATEGY_SHORT_LABELS: dict[str, str] = {
+    "duke_stage2": "DUKE単体",
+    "bb_rsi_120": "BB+RSI単体",
+    "rsi_recovery_120": "RSI回復",
+    "duke_bull_bb_bear": "SMA200切替",
+    "duke_bull_bb_bear_sma150": "SMA150切替",
+    "duke_bull_bb_bear_sma250": "SMA250切替",
 }
 
 
@@ -202,20 +213,16 @@ def merge_intraday_frame(
     return merged, False
 
 
-def _estimate_stop(strategy: str, kind: str, price: float, order: dict[str, Any]) -> float | None:
-    if SPECS[strategy]["ticker"] is not None:
-        return None
+def _estimate_stop_from_candidate(kind: str, price: float, cand: dict[str, Any]) -> float | None:
     if kind == "duke":
-        box = order.get("box")
+        box = cand.get("box")
         return max(price * 0.9, float(box)) if box is not None else price * 0.9
-    atr = order.get("atr")
+    atr = cand.get("atr")
     return price - 2.0 * float(atr) if atr is not None else None
 
 
-def _strategy_kind(strategy: str, order_or_cand: dict[str, Any]) -> str:
-    if SPECS[strategy]["ticker"] is not None:
-        return "etf"
-    k = order_or_cand.get("kind")
+def _candidate_kind(strategy: str, cand: dict[str, Any]) -> str:
+    k = cand.get("kind")
     if k:
         return str(k)
     if strategy == "duke_stage2":
@@ -225,39 +232,138 @@ def _strategy_kind(strategy: str, order_or_cand: dict[str, Any]) -> str:
     return "bb"
 
 
-def _enrich_order(
+def _enrich_candidate(
     strategy: str,
-    order: dict[str, Any],
-    frames: dict[str, pd.DataFrame],
-    target_day: str,
+    cand: dict[str, Any],
     names: dict[str, str],
-    *,
-    is_add: bool = False,
 ) -> dict[str, Any]:
-    ticker = str(order["ticker"])
-    bar = raw_bar(frames.get(ticker), target_day)
-    price = float(bar["close"]) if bar and math.isfinite(bar["close"]) else None
-    shares = int(round(float(order.get("shares", 0))))
-    kind = _strategy_kind(strategy, order)
-    stop_est = _estimate_stop(strategy, kind, price, order) if price is not None and order.get("side") == "buy" else None
+    ticker = str(cand["ticker"])
+    price = float(cand["close"])
+    kind = _candidate_kind(strategy, cand)
     return {
         "ticker": ticker,
         "name": names.get(ticker, ""),
         "url": yahoo_jp_url(ticker),
-        "side": order.get("side"),
-        "shares": shares,
         "price": price,
-        "est_amount": (shares * price) if price is not None else None,
-        "stop_est": stop_est,
+        "unit_amount": price * 100.0,
+        "turnover": float(cand["turnover"]),
+        "stop_est": _estimate_stop_from_candidate(kind, price, cand),
+        "sector": cand.get("sector") or "",
         "kind": kind,
-        "is_add": is_add,
-        "reason": order.get("reason"),
-        "sector": order.get("sector"),
     }
 
 
+def _simulate_book_sells(
+    key: str,
+    original: dict[str, Any],
+    frames: dict[str, pd.DataFrame],
+    calendar: pd.DatetimeIndex,
+    target_day: str,
+    names: dict[str, str],
+    coverage: float,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Check held positions in a forward book for intraday stops or exit orders.
+
+    Never mutates ``original``.
+    """
+    book = deepcopy(original)
+    already_recorded = bool(book.get("last_session") and book["last_session"] >= target_day)
+    if already_recorded:
+        sells = []
+        for o in book.get("pending", []):
+            if o.get("signal_date") == target_day and o.get("side") == "sell":
+                bar = raw_bar(frames.get(o["ticker"]), target_day)
+                sells.append(
+                    {
+                        "ticker": o["ticker"],
+                        "name": names.get(o["ticker"], ""),
+                        "url": yahoo_jp_url(o["ticker"]),
+                        "price": float(bar["close"]) if bar else None,
+                        "reason": o.get("reason"),
+                    }
+                )
+        stops = [
+            {
+                "ticker": f["ticker"],
+                "name": names.get(f["ticker"], ""),
+                "url": yahoo_jp_url(f["ticker"]),
+                "price": float(f["price"]),
+                "reason": f["reason"],
+            }
+            for f in book.get("fills", [])
+            if f.get("date") == target_day and f.get("reason") == "standing_stop"
+        ]
+        return sells, stops
+
+    sim_now = pd.Timestamp(f"{target_day} 16:00", tz=JST)
+    fills_before_target = len(book["fills"])
+    for date in calendar:
+        day = str(date.date())
+        if day <= book["start_date"] or (book["last_session"] and day <= book["last_session"]):
+            continue
+        relevant = set(book["positions"]) | {o["ticker"] for o in book["pending"]} | {"1306.T", "1321.T"}
+        bars = {t: raw_bar(frames.get(t), day) for t in relevant}
+        cov = coverage if SPECS[key]["ticker"] is None else float(good_bar(bars.get(SPECS[key]["ticker"])))
+        day_regime = market_regime(frames, day, REGIME_SWITCHES[key]) if key in REGIME_SWITCHES and day == target_day else None
+        if day == target_day:
+            fills_before_target = len(book["fills"])
+        book = advance_book(
+            book,
+            day,
+            bars,
+            [],
+            sim_now,
+            coverage=cov,
+            plan=(day == target_day),
+            regime=day_regime,
+        )
+        if book["issues"]:
+            break
+
+    decision = next((d for d in reversed(book.get("decisions", [])) if d.get("date") == target_day), None)
+    orders = list(decision["orders"]) if decision else []
+    sells = []
+    for o in orders:
+        if o.get("side") != "sell":
+            continue
+        bar = raw_bar(frames.get(o["ticker"]), target_day)
+        sells.append(
+            {
+                "ticker": o["ticker"],
+                "name": names.get(o["ticker"], ""),
+                "url": yahoo_jp_url(o["ticker"]),
+                "price": float(bar["close"]) if bar else None,
+                "reason": o.get("reason"),
+            }
+        )
+    stops: list[dict[str, Any]] = [
+        {
+            "ticker": f["ticker"],
+            "name": names.get(f["ticker"], ""),
+            "url": yahoo_jp_url(f["ticker"]),
+            "price": float(f["price"]),
+            "reason": f["reason"],
+        }
+        for f in book.get("fills", [])[fills_before_target:]
+        if f.get("date") == target_day and f.get("reason") == "standing_stop"
+    ]
+    for o in book.get("pending", []):
+        if o.get("signal_date") == target_day and o.get("reason") == "deferred_standing_stop":
+            bar = raw_bar(frames.get(o["ticker"]), target_day)
+            stops.append(
+                {
+                    "ticker": o["ticker"],
+                    "name": names.get(o["ticker"], ""),
+                    "url": yahoo_jp_url(o["ticker"]),
+                    "price": float(bar["close"]) if bar else None,
+                    "reason": "deferred_standing_stop",
+                }
+            )
+    return sells, stops
+
+
 def simulate_preclose(
-    books: dict[str, dict[str, Any]],
+    books: dict[str, dict[str, Any]] | None,
     frames: dict[str, pd.DataFrame],
     universe: dict[str, dict[str, Any]],
     target_day: str,
@@ -267,9 +373,11 @@ def simulate_preclose(
     ticker_names: dict[str, str] | None = None,
     strategies: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Run an in-memory pre-close simulation for ``target_day`` across strategies.
+    """Scan pre-close buy candidates across strategies without portfolio caps.
 
-    Never mutates ``books``. Returns a JSON-serializable summary dict.
+    Buy candidates ignore the forward test's 3M JPY cash, 5-position, 2-per-sector,
+    and tranche limits. Held positions in ``books`` (when provided) are still checked
+    in-memory for intraday stop / exit alerts as a reference, without mutating ``books``.
     """
     run_now = (now or datetime.now(JST)).astimezone(JST)
     names = ticker_names if ticker_names is not None else load_ticker_names()
@@ -282,181 +390,90 @@ def simulate_preclose(
             "as_of": target_day,
             "fetched_at": run_now.isoformat(),
             "reason": "no_intraday_bar",
+            "signal_groups": [],
+            "sell_alerts": [],
             "strategies": [],
         }
 
     calendar = bench_df.index[bench_df.index <= pd.Timestamp(target_day)]
     prev_session = str(calendar[-2].date()) if len(calendar) >= 2 else None
-    regimes = {
-        sma: market_regime(frames, target_day, sma)
-        for sma in (150, 200, 250)
-    }
+    regimes = {sma: market_regime(frames, target_day, sma) for sma in (150, 200, 250)}
 
-    selected = strategies if strategies is not None else [k for k in SPECS if k in books]
-    sim_now = pd.Timestamp(f"{target_day} 16:00", tz=JST)
+    equity_specs = [k for k, spec in SPECS.items() if spec["ticker"] is None]
+    selected = (
+        [k for k in strategies if k in SPECS and SPECS[k]["ticker"] is None]
+        if strategies is not None
+        else equity_specs
+    )
+    book_map = books or {}
+
+    grouped_cands: dict[str, dict[str, dict[str, Any]]] = {"duke": {}, "bb": {}, "rsi": {}}
+    grouped_strats: dict[str, list[str]] = {"duke": [], "bb": [], "rsi": []}
+    sell_dedup: dict[tuple[str, str], dict[str, Any]] = {}
     strategy_results: list[dict[str, Any]] = []
 
     for key in selected:
-        if key not in books or key not in SPECS:
-            continue
-        original = books[key]
-        book = deepcopy(original)
-        already_recorded = bool(book.get("last_session") and book["last_session"] >= target_day)
-        stale_book = bool(
-            not already_recorded
-            and prev_session
-            and (not book.get("last_session") or book["last_session"] < prev_session)
-        )
         regime = market_regime(frames, target_day, REGIME_SWITCHES[key]) if key in REGIME_SWITCHES else None
-
-        if already_recorded:
-            today_orders = [o for o in book.get("pending", []) if o.get("signal_date") == target_day]
-            buy_orders = [
-                _enrich_order(key, o, frames, target_day, names, is_add=o["ticker"] in book.get("positions", {}))
-                for o in today_orders
-                if o.get("side") == "buy"
-            ]
-            sell_orders = [
-                _enrich_order(key, o, frames, target_day, names)
-                for o in today_orders
-                if o.get("side") == "sell"
-            ]
-            intraday_stops = [
-                {
-                    "ticker": f["ticker"],
-                    "name": names.get(f["ticker"], ""),
-                    "url": yahoo_jp_url(f["ticker"]),
-                    "shares": int(round(float(f["shares"]))),
-                    "price": float(f["price"]),
-                    "reason": f["reason"],
-                }
-                for f in book.get("fills", [])
-                if f.get("date") == target_day and f.get("reason") == "standing_stop"
-            ]
-            strategy_results.append(
-                {
-                    "strategy": key,
-                    "label": SPECS[key]["label"],
-                    "already_recorded": True,
-                    "stale_book": False,
-                    "last_session": original.get("last_session"),
-                    "regime": regime,
-                    "buy_orders": buy_orders,
-                    "sell_orders": sell_orders,
-                    "intraday_stops": intraday_stops,
-                    "skipped_candidates": [],
-                    "positions_count": len(book.get("positions", {})),
-                    "cash": float(book.get("cash", 0.0)),
-                    "issues": list(book.get("issues", [])),
-                }
-            )
-            continue
-
-        candidates = strategy_candidates(key, frames, universe, target_day)
-        fills_before_target = len(book["fills"])
-        for date in calendar:
-            day = str(date.date())
-            if day <= book["start_date"] or (book["last_session"] and day <= book["last_session"]):
-                continue
-            relevant = set(book["positions"]) | {o["ticker"] for o in book["pending"]}
-            if day == target_day:
-                relevant |= {c["ticker"] for c in candidates}
-            relevant |= {"1306.T", "1321.T"}
-            bars = {t: raw_bar(frames.get(t), day) for t in relevant}
-            cov = coverage if SPECS[key]["ticker"] is None else float(good_bar(bars.get(SPECS[key]["ticker"])))
-            day_regime = market_regime(frames, day, REGIME_SWITCHES[key]) if key in REGIME_SWITCHES and day == target_day else None
-            if day == target_day:
-                fills_before_target = len(book["fills"])
-            book = advance_book(
-                book,
-                day,
-                bars,
-                candidates if day == target_day else [],
-                sim_now,
-                coverage=cov,
-                plan=(day == target_day),
-                regime=day_regime,
-            )
-            if book["issues"]:
-                break
-
-        decision = next((d for d in reversed(book.get("decisions", [])) if d.get("date") == target_day), None)
-        orders = list(decision["orders"]) if decision else []
-        held_at_decision = set(book.get("positions", {}).keys())
-
-        buy_orders = [
-            _enrich_order(key, o, frames, target_day, names, is_add=o["ticker"] in held_at_decision)
-            for o in orders
-            if o.get("side") == "buy"
+        raw_cands = strategy_candidates(key, frames, universe, target_day)
+        enriched = [
+            _enrich_candidate(key, c, names)
+            for c in sorted(raw_cands, key=lambda x: (-x["turnover"], x["ticker"]))
         ]
-        sell_orders = [
-            _enrich_order(key, o, frames, target_day, names)
-            for o in orders
-            if o.get("side") == "sell"
-        ]
-        intraday_stops: list[dict[str, Any]] = [
-            {
-                "ticker": f["ticker"],
-                "name": names.get(f["ticker"], ""),
-                "url": yahoo_jp_url(f["ticker"]),
-                "shares": int(round(float(f["shares"]))),
-                "price": float(f["price"]),
-                "reason": f["reason"],
-            }
-            for f in book.get("fills", [])[fills_before_target:]
-            if f.get("date") == target_day and f.get("reason") == "standing_stop"
-        ]
-        for o in book.get("pending", []):
-            if o.get("signal_date") == target_day and o.get("reason") == "deferred_standing_stop":
-                bar = raw_bar(frames.get(o["ticker"]), target_day)
-                intraday_stops.append(
-                    {
-                        "ticker": o["ticker"],
-                        "name": names.get(o["ticker"], ""),
-                        "url": yahoo_jp_url(o["ticker"]),
-                        "shares": int(round(float(o["shares"]))),
-                        "price": float(bar["close"]) if bar else None,
-                        "reason": "deferred_standing_stop",
-                    }
-                )
+        short_label = STRATEGY_SHORT_LABELS.get(key, SPECS[key]["label"])
+        for c in enriched:
+            k = c["kind"]
+            if short_label not in grouped_strats[k]:
+                grouped_strats[k].append(short_label)
+            if c["ticker"] not in grouped_cands[k]:
+                grouped_cands[k][c["ticker"]] = c
 
-        ordered_buy_tickers = {o["ticker"] for o in buy_orders}
-        skipped_candidates = []
-        for c in sorted(candidates, key=lambda x: (-x["turnover"], x["ticker"])):
-            t = str(c["ticker"])
-            if t in ordered_buy_tickers:
-                continue
-            skipped_candidates.append(
-                {
-                    "ticker": t,
-                    "name": names.get(t, ""),
-                    "url": yahoo_jp_url(t),
-                    "close": float(c["close"]),
-                    "turnover": float(c["turnover"]),
-                    "kind": _strategy_kind(key, c),
-                }
+        sell_orders: list[dict[str, Any]] = []
+        intraday_stops: list[dict[str, Any]] = []
+        if key in book_map:
+            sell_orders, intraday_stops = _simulate_book_sells(
+                key, book_map[key], frames, calendar, target_day, names, coverage
             )
+            for item in [*intraday_stops, *sell_orders]:
+                dedup_key = (str(item["ticker"]), str(item.get("reason") or "sell"))
+                entry = sell_dedup.get(dedup_key)
+                if entry is None:
+                    sell_dedup[dedup_key] = {**item, "strategies": [short_label]}
+                elif short_label not in entry["strategies"]:
+                    entry["strategies"].append(short_label)
 
         strategy_results.append(
             {
                 "strategy": key,
                 "label": SPECS[key]["label"],
-                "already_recorded": False,
-                "stale_book": stale_book,
-                "last_session": original.get("last_session"),
                 "regime": regime,
-                "buy_orders": buy_orders,
+                "buy_candidates": enriched,
                 "sell_orders": sell_orders,
                 "intraday_stops": intraday_stops,
-                "skipped_candidates": skipped_candidates,
-                "positions_count": len(book.get("positions", {})),
-                "cash": float(book.get("cash", 0.0)),
-                "issues": list(book.get("issues", [])),
             }
         )
 
-    total_buys = sum(len(s["buy_orders"]) for s in strategy_results)
-    total_sells = sum(len(s["sell_orders"]) + len(s["intraday_stops"]) for s in strategy_results)
+    signal_groups: list[dict[str, Any]] = []
+    for kind in ("duke", "bb", "rsi"):
+        items = sorted(
+            grouped_cands[kind].values(),
+            key=lambda x: (-x["turnover"], x["ticker"]),
+        )
+        if items:
+            signal_groups.append(
+                {
+                    "kind": kind,
+                    "label": KIND_GROUP_LABELS[kind],
+                    "strategies": grouped_strats[kind],
+                    "candidates": items,
+                }
+            )
+
+    sell_alerts = sorted(
+        sell_dedup.values(),
+        key=lambda x: (0 if "stop" in str(x.get("reason") or "") else 1, x["ticker"]),
+    )
+    total_buys = sum(len(g["candidates"]) for g in signal_groups)
+    total_sells = len(sell_alerts)
     return {
         "ok": True,
         "market_open": True,
@@ -469,6 +486,8 @@ def simulate_preclose(
         "total_buys": total_buys,
         "total_sells": total_sells,
         "has_signals": (total_buys + total_sells) > 0,
+        "signal_groups": signal_groups,
+        "sell_alerts": sell_alerts,
         "strategies": strategy_results,
     }
 
@@ -487,6 +506,12 @@ def _fmt_amount(value: float | None) -> str:
     if value >= 100_000:
         return f"{value / 10_000:.1f}万円"
     return f"{value:,.0f}円"
+
+
+def _fmt_turnover(value: float | None) -> str:
+    if value is None or not math.isfinite(value):
+        return "—"
+    return f"{value / 1e8:.1f}億円"
 
 
 def _fmt_regime_ja(value: str | None) -> str:
@@ -526,8 +551,9 @@ def build_preclose_messages(
     summary: dict[str, Any],
     *,
     max_chars: int = 1900,
+    max_per_group: int = 20,
 ) -> list[str]:
-    """Format a pre-close simulation summary into 1+ Discord-safe messages."""
+    """Format a pre-close signal summary into 1+ Discord-safe messages."""
     fetched_at = summary.get("fetched_at", "")
     fetched_hm = fetched_at[11:16] + " JST" if len(fetched_at) >= 16 else fetched_at
     regimes = summary.get("regimes") or {}
@@ -539,87 +565,53 @@ def build_preclose_messages(
     cov_str = f"{cov * 100:.1f}%" if isinstance(cov, (int, float)) else "—"
 
     lines: list[str] = [
-        "**SignalForge フォワード引け前速報（仮判定）**",
+        "**SignalForge 引け前買い候補速報（仮判定）**",
         f"対象日: `{summary.get('as_of', '—')}`（取得 {fetched_hm} / Yahoo遅延あり）",
         f"日経225 ETF (`1321.T`): {_fmt_price(summary.get('bench_close'))} | {regime_str} | 取得率: {cov_str}",
     ]
 
     if isinstance(cov, (int, float)) and cov < 0.95:
-        lines.append("⚠ 取得率が95%未満のため、新規買い注文は自動停止されています。")
+        lines.append("⚠ 取得率が95%未満です（一部銘柄の当日足が未反映の可能性があります）。")
 
-    strategies = summary.get("strategies") or []
-    if any(s.get("stale_book") for s in strategies):
-        lines.append("※ 前日分の確定更新が未反映の口座があるため、直近確定状態からの暫定計算です。")
-
-    # 1. Buy orders (primary focus)
+    # 1. Unrestricted buy candidates grouped by signal type (sorted by turnover desc)
     lines.append("")
-    lines.append("**買い候補（購入すべき銘柄）**")
-    any_buys = False
-    for s in strategies:
-        buys = s.get("buy_orders") or []
-        if not buys:
-            continue
-        any_buys = True
-        lines.append(f"__[{s['label']}]__")
-        for o in buys:
-            action = "買い増し" if o.get("is_add") else "新規買い"
-            unit = "口" if o.get("kind") == "etf" else "株"
-            kind = KIND_LABELS.get(o.get("kind", ""), "")
-            kind_part = f" / {kind}" if kind and s["strategy"] in REGIME_SWITCHES else ""
-            stop_part = f" / 損切目安 {_fmt_price(o.get('stop_est'))}" if o.get("stop_est") is not None else ""
+    lines.append("**買い候補（資金・枠上限なし／売買代金順）**")
+    signal_groups = summary.get("signal_groups") or []
+    if not signal_groups:
+        lines.append("- 本日の買いシグナル点灯銘柄はありません。")
+    else:
+        for group in signal_groups:
+            strat_tag = " / ".join(group.get("strategies") or [])
+            header = f"__[{group['label']}]__" + (f"（{strat_tag}）" if strat_tag else "")
+            lines.append(header)
+            cands = group.get("candidates") or []
+            for c in cands[:max_per_group]:
+                stop_part = f" / 損切目安 {_fmt_price(c.get('stop_est'))}" if c.get("stop_est") is not None else ""
+                sector_part = f" / {c['sector']}" if c.get("sector") else ""
+                lines.append(
+                    f"- {_ticker_link(c['ticker'], c.get('name', ''), c['url'])} "
+                    f"— 現在 `{_fmt_price(c.get('price'))}`（100株 約{_fmt_amount(c.get('unit_amount'))}"
+                    f"{stop_part} / 売買代金 {_fmt_turnover(c.get('turnover'))}{sector_part}）"
+                )
+            if len(cands) > max_per_group:
+                lines.append(f"- …ほか {len(cands) - max_per_group} 件（売買代金上位 {max_per_group} 件を表示）")
+
+    # 2. Optional reference sell/stop alerts for held forward-book positions
+    sell_alerts = summary.get("sell_alerts") or []
+    if sell_alerts:
+        lines.append("")
+        lines.append("**参考：仮想口座保有の売り・損切りシグナル**")
+        for item in sell_alerts:
+            reason_ja = REASON_LABELS.get(item.get("reason", ""), item.get("reason") or "売り")
+            strat_tag = " / ".join(item.get("strategies") or [])
+            strat_part = f" / {strat_tag}" if strat_tag else ""
             lines.append(
-                f"- {_ticker_link(o['ticker'], o.get('name', ''), o['url'])} "
-                f"— {action} `{o['shares']:,}{unit}`（現在 {_fmt_price(o.get('price'))} / "
-                f"概算 {_fmt_amount(o.get('est_amount'))}{stop_part}{kind_part}）"
+                f"- {_ticker_link(item['ticker'], item.get('name', ''), item['url'])} "
+                f"— {reason_ja}（現在・目安 {_fmt_price(item.get('price'))}{strat_part}）"
             )
-    if not any_buys:
-        lines.append("- 本日の新規買いシグナルはありません。")
-
-    # 2. Sells / intraday stops (only when present)
-    sell_lines: list[str] = []
-    for s in strategies:
-        stops = s.get("intraday_stops") or []
-        sells = s.get("sell_orders") or []
-        if not stops and not sells:
-            continue
-        sell_lines.append(f"__[{s['label']}]__")
-        for st in stops:
-            reason_ja = REASON_LABELS.get(st.get("reason", ""), st.get("reason") or "損切り")
-            sell_lines.append(
-                f"- {_ticker_link(st['ticker'], st.get('name', ''), st['url'])} "
-                f"— {reason_ja} `{st['shares']:,}株`（目安 {_fmt_price(st.get('price'))}）"
-            )
-        for o in sells:
-            unit = "口" if o.get("kind") == "etf" else "株"
-            reason_ja = REASON_LABELS.get(o.get("reason", ""), o.get("reason") or "売り")
-            sell_lines.append(
-                f"- {_ticker_link(o['ticker'], o.get('name', ''), o['url'])} "
-                f"— {reason_ja} `{o['shares']:,}{unit}`（現在 {_fmt_price(o.get('price'))}）"
-            )
-    if sell_lines:
-        lines.append("")
-        lines.append("**売り・損切りシグナル**")
-        lines.extend(sell_lines)
-
-    # 3. Skipped raw candidates (compact reference when capped by 5 positions / sector / cash)
-    skip_lines: list[str] = []
-    for s in strategies:
-        skipped = s.get("skipped_candidates") or []
-        if not skipped:
-            continue
-        shown = ", ".join(
-            f"{_ticker_link(c['ticker'], c.get('name', ''), c['url'])}({_fmt_price(c.get('close'))})"
-            for c in skipped[:5]
-        )
-        more = f" ほか{len(skipped) - 5}件" if len(skipped) > 5 else ""
-        skip_lines.append(f"- {s['label']}: {shown}{more}")
-    if skip_lines:
-        lines.append("")
-        lines.append("**参考：シグナル点灯（枠上限・業種上限等で発注見送り）**")
-        lines.extend(skip_lines)
 
     lines.append("")
-    lines.append("※引け前データによる仮判定です（正式なフォワード記録は引け後の日次更新で確定）。")
+    lines.append("※フォワードテストの300万円・最大5銘柄等の制約を除いた全シグナル候補です（引け前データによる仮判定）。")
     lines.append(f"詳細: <{PAGES_FORWARD_URL}>")
 
     return _chunk_lines(lines, max_chars=max_chars)
