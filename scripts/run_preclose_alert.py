@@ -271,8 +271,6 @@ def run_preclose_alert(
         path = state_dir / f"{key}.json"
         if path.exists():
             books[key] = json.loads(path.read_text(encoding="utf-8"))
-    if not books:
-        raise RuntimeError(f"No forward books found under {state_dir}")
 
     all_tickers = sorted(set(universe) | {"1306.T", "1321.T"})
     if cached:
