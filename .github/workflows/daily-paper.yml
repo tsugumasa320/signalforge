@@ -2,17 +2,17 @@ name: Daily paper update
 
 on:
   schedule:
-    # 東証 15:30 引け後 + Yahoo 日足反映待ち。Actions の schedule は数時間遅延しうるので、
-    # 平日夜〜翌早朝に複数枠を置き、どれかが当日足を拾えるようにする。
-    # （毎時0分は GitHub が予定を捨てることがあるので 17/47 分に置く）
-    # 11:17 UTC = JST 20:17（本命）
-    - cron: "17 11 * * *"
-    # 12:47 UTC = JST 21:47
-    - cron: "47 12 * * 1-5"
-    # 13:47 UTC = JST 22:47
+    # 東証 15:30 引け後。forward 判断は 16:00 以降のセッションのみ処理する（run_forward_tests.py）。
+    # 16:20 JST（本命・平日）。Yahoo 反映が遅い日は部分更新になるため、coverage<95% の最新セッションは
+    # 消費せず次の枠で再判定する。
+    # 07:20 UTC = JST 16:20
+    - cron: "20 7 * * 1-5"
+    # 10:20 UTC = JST 19:20（反映遅れの救済）
+    - cron: "20 10 * * 1-5"
+    # 13:47 UTC = JST 22:47（さらに遅い救済）
     - cron: "47 13 * * 1-5"
-    # 15:17 UTC = JST 翌日 00:17（当日夜の遅延救済）
-    - cron: "17 15 * * 1-5"
+    # 11:17 UTC = JST 20:17（従来枠・週末含む毎日、trend-screen 等の定期更新用）
+    - cron: "17 11 * * *"
   # main に forward 口座 JSON が載ったら Pages だけ再公開（計算はしない）
   push:
     branches: [main]
