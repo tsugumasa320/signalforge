@@ -2606,6 +2606,57 @@ def paper_diversified_reset(style: str, strategy: str) -> None:
     click.echo("Diversified paper をリセットしました。")
 
 
+@paper.command("preclose-alert")
+@click.option("--dry-run", is_flag=True, help="送信せず通知文面だけ表示する")
+@click.option("--only-if-signals", is_flag=True, help="買い・売りシグナルがある日だけ送信する")
+@click.option("--cutoff-jst", default=None, help="指定時刻(HH:MM JST)を過ぎていればスキップ")
+@click.option("--as-of", default=None, help="対象日 YYYY-MM-DD を指定（検証用）")
+@click.option("--cached", is_flag=True, help="ローカルの data/forward_cache のみを使う")
+@click.option("--save-completed-cache", is_flag=True, help="確定済みバー(<当日)をキャッシュ保存")
+@click.option("--strategies", default=None, help="カンマ区切りの戦略キー（既定: 全戦略）")
+@click.option("--json", "as_json", is_flag=True, help="JSON で結果を表示する")
+def paper_preclose_alert(
+    dry_run: bool,
+    only_if_signals: bool,
+    cutoff_jst: str | None,
+    as_of: str | None,
+    cached: bool,
+    save_completed_cache: bool,
+    strategies: str | None,
+    as_json: bool,
+) -> None:
+    """引け前の暫定価格でフォワード戦略の買い候補を判定し Discord に通知する。"""
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[2] / "scripts/run_preclose_alert.py"
+    spec = importlib.util.spec_from_file_location("run_preclose_alert", script)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    argv: list[str] = []
+    if dry_run:
+        argv.append("--dry-run")
+    if only_if_signals:
+        argv.append("--only-if-signals")
+    if cutoff_jst:
+        argv.extend(["--cutoff-jst", cutoff_jst])
+    if as_of:
+        argv.extend(["--as-of", as_of])
+    if cached:
+        argv.append("--cached")
+    if save_completed_cache:
+        argv.append("--save-completed-cache")
+    if strategies:
+        argv.extend(["--strategies", strategies])
+    if as_json:
+        argv.append("--json")
+    code = mod.main(argv)
+    if code:
+        raise SystemExit(code)
+
+
 @paper.command("reset")
 @click.option("--style", default="swing", type=click.Choice(STYLE_CHOICES))
 @click.option("--strategy", default=None)

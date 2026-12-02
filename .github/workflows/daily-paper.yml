@@ -75,6 +75,14 @@ jobs:
           restore-keys: |
             corp-events-${{ runner.os }}-
 
+      - name: Restore forward history cache
+        uses: actions/cache@v4
+        with:
+          path: data/forward_cache
+          key: forward-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            forward-cache-${{ runner.os }}-
+
       - name: Fetch data & run paper
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
