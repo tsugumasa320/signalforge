@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "generator": "rules/v1",
   "market_regime": {
     "overall": "risk_off",
     "jp": "mixed_off",
     "us": "mixed_off",
-    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-4.2%/弱気（リスクオフ） · ダウ先物:20日-1.9%/まちまち · S&P500先物:20日-3.2%/弱気（リスクオフ） · NASDAQ100先物:20日-4.9%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-4.9%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-2.1%/まちまち · NYダウ:20日-1.8%/まちまち"
+    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-4.5%/弱気（リスクオフ） · ダウ先物:20日-1.6%/まちまち · S&P500先物:20日-2.6%/まちまち · NASDAQ100先物:20日-3.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-3.8%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-0.3%/まちまち · NYダウ:20日-2.0%/まちまち"
   },
-  "market_take": "トレンド通過 46 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-4.2%/弱気（リスクオフ） · ダウ先物:20日-1.9%/まちまち · S&P500先物:20日-3.2%/弱気（リスクオフ） · NASDAQ100先物:20日-4.9%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-4.9%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-2.1%/まちまち · NYダウ:20日-1.8%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
+  "market_take": "トレンド通過 51 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-4.5%/弱気（リスクオフ） · ダウ先物:20日-1.6%/まちまち · S&P500先物:20日-2.6%/まちまち · NASDAQ100先物:20日-3.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-3.8%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-0.3%/まちまち · NYダウ:20日-2.0%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
   "watch": [
     {
       "ticker": "4588.T",
       "name": "オンコリスバイオファーマ",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 1 位 · 1年+747.3% · 20日+16.7% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+      "why": "目標 1 位 · 1年+720.2% · 20日+21.1% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -38,7 +38,7 @@
       "name": "ネクセラファーマ",
       "stance": "AVOID",
       "confidence": 72,
-      "why": "目標入りだが20日+40.8%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+      "why": "目標入りだが20日+35.0%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
       "risk": "追撃よりサイズ管理。",
       "surprise": null,
       "news": [
@@ -76,11 +76,47 @@
       "content_data": "news"
     },
     {
+      "ticker": "2737.T",
+      "name": "トーメンデバイス",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 3 位 · 1年+125.7% · 20日+1.8% · ニュース: Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-051204793.html",
+          "published_at": "2026-12-01T05:12:04Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Look Fully Valued On Dividend Support",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-131630350.html",
+          "published_at": "2026-11-11T13:16:30Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock Faces Q2 Earnings Pressure Despite Low P E",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-061319013.html",
+          "published_at": "2026-10-30T06:13:19Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Look Stretched As Dividends Lag Its Price",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-111521873.html",
+          "published_at": "2026-10-20T11:15:21Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
       "ticker": "6532.T",
       "name": "ベイカレント",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 3 位 · 1年+105.0% · 20日+14.0% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
+      "why": "目標 4 位 · 1年+120.2% · 20日+24.3% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -122,7 +158,7 @@
       "name": "資生堂",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 4 位 · 1年+90.9% · 20日+9.4% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
+      "why": "目標 5 位 · 1年+104.9% · 20日+16.5% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -155,36 +191,6 @@
           "publisher": "Fortune",
           "link": "https://finance.yahoo.com/healthcare/articles/blackstone-bet-zo-skin-health-084100648.html",
           "published_at": "2026-09-19T08:41:00Z"
-        }
-      ],
-      "content_data": "news"
-    },
-    {
-      "ticker": "7867.T",
-      "name": "タカラトミー",
-      "stance": "WATCH",
-      "confidence": 62,
-      "why": "目標 5 位 · 1年+83.1% · 20日+4.3% · ニュース: TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
-      "risk": "イベント日付はパケット次第。",
-      "surprise": null,
-      "news": [
-        {
-          "title": "TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomy-tse-7867-stock-still-121613696.html",
-          "published_at": "2026-11-12T12:16:13Z"
-        },
-        {
-          "title": "Is TOMY Company (TSE:7867) Undervalued Despite Its 382% Five Year Run?",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomy-company-tse-7867-undervalued-200832236.html",
-          "published_at": "2026-10-26T20:08:32Z"
-        },
-        {
-          "title": "Why TOMY Company (TSE:7867) Is Getting Fresh Attention",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/why-tomy-company-tse-7867-111250689.html",
-          "published_at": "2026-09-21T11:12:50Z"
         }
       ],
       "content_data": "news"
