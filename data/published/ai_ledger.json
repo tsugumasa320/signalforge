@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-ledger/v1",
-  "updated_at": "2026-11-29T19:30:05+00:00",
+  "updated_at": "2026-12-02T09:12:45+00:00",
   "events": [
     {
       "ts": "2026-11-15T13:35:35+00:00",
@@ -1020,6 +1020,172 @@
       "prev_hash": "6f1456a3d1c6fb626f23dd0aa2e85f23f5cf64f70534035c2e483895b420b0c3",
       "hash": "8f578af1092f971f82dd5e06b39b17c47ad24b3caa79cfbba169661475508f3c",
       "seq": 53
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "8f578af1092f971f82dd5e06b39b17c47ad24b3caa79cfbba169661475508f3c",
+      "hash": "8703bc46ff468d59fe3f9f9293591c3fc8d2e20a363afe04e4290742114c0b79",
+      "seq": 54
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "8703bc46ff468d59fe3f9f9293591c3fc8d2e20a363afe04e4290742114c0b79",
+      "hash": "317f54285c0c554aecf01a13e5f079e557feaf57af11ada7bf0f668e5fe65ef0",
+      "seq": 55
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "317f54285c0c554aecf01a13e5f079e557feaf57af11ada7bf0f668e5fe65ef0",
+      "hash": "1af64a7dfc4c9d2924448ce885503f8d495adda5b993a82c3725ad22da0cf2fe",
+      "seq": 56
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "1af64a7dfc4c9d2924448ce885503f8d495adda5b993a82c3725ad22da0cf2fe",
+      "hash": "7b68de3f7d9fe210c4bf0aee62d1dcd116dcc3216aec479a083a3aba7a5ac849",
+      "seq": 57
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-01",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "3563.T",
+          "8725.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "7b68de3f7d9fe210c4bf0aee62d1dcd116dcc3216aec479a083a3aba7a5ac849",
+      "hash": "dbdbf8d8032837439af16fbd99ac7df6df89ae1aabf766bf4e346c15fd118d3a",
+      "seq": 58
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "dbdbf8d8032837439af16fbd99ac7df6df89ae1aabf766bf4e346c15fd118d3a",
+      "hash": "11299e91a4fdfe75dc3759d3ffdefa2dff9ece43d871dfb8a1006e8832aa4ed8",
+      "seq": 59
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "7272.T",
+        "name": "ヤマハ発動機",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "11299e91a4fdfe75dc3759d3ffdefa2dff9ece43d871dfb8a1006e8832aa4ed8",
+      "hash": "b30eb1fc03be601b9668a0f44de47a0b59e4c2c0d13eeab7ded5e61c9a4c2413",
+      "seq": 60
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "b30eb1fc03be601b9668a0f44de47a0b59e4c2c0d13eeab7ded5e61c9a4c2413",
+      "hash": "9f2f96bf3300b5bf9788358f78403b3d89cb9f99640667e4d8df3370022b2152",
+      "seq": 61
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9f2f96bf3300b5bf9788358f78403b3d89cb9f99640667e4d8df3370022b2152",
+      "hash": "01615761b5a0f66ec166468fdcff5a4927338553393d1cc179ec95a27a8f447d",
+      "seq": 62
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-02",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7272.T",
+          "8766.T",
+          "8725.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "01615761b5a0f66ec166468fdcff5a4927338553393d1cc179ec95a27a8f447d",
+      "hash": "21b153d8882ca1da0478741ca027b204997cb32123d75b745d42727c35defc24",
+      "seq": 63
     }
   ]
 }
