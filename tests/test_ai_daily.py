@@ -182,3 +182,24 @@ def test_run_daily_and_eval(sample_data: Path, monkeypatch: pytest.MonkeyPatch) 
     assert ev["summary"]["n_adopted_rows"] >= 1
     # 5d should be evaluable with synthetic bars
     assert ev["summary"]["n_eval_5d"] >= 1
+
+
+def test_run_daily_does_not_notify_discord_by_default(
+    sample_data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/should-not-post")
+    monkeypatch.setattr(
+        "signalforge.ai.market_regime.build_market_regime",
+        lambda refresh=False: {"overall": "mixed", "jp": "mixed", "us": "mixed", "as_of": "2026-11-13"},
+    )
+    called = False
+
+    def _fail_post(*args, **kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("notify_daily must not be called by default")
+
+    monkeypatch.setattr("signalforge.ai.discord_notify.notify_daily", _fail_post)
+    out = run_daily(score_top=2, debate_top=1, max_adopt=2, fetch_news=False, refresh_market=False)
+    assert not called
+    assert out["discord"] is None

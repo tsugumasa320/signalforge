@@ -124,7 +124,7 @@ if [[ "${PUBLISH_ONLY:-}" == "1" ]]; then
   echo "--- publish only: skip AI trial updates ---"
 else
   echo "--- AI trial daily (rules brief/score/debate + adoption eval) ---"
-  uv run signalforge ai daily || true
+  uv run signalforge ai daily --no-discord || true
 
   echo "--- AI discover (universe without trend-screen pass gate) ---"
   uv run signalforge ai discover || true
