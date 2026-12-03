@@ -1,11 +1,11 @@
-"""Pre-close intraday forward-test preview and Discord notification.
+"""Post-close forward-test buy candidates and Discord notification.
 
-Computes provisional buy signals before TSE close (15:30 JST) using the entry
-rules in ``signalforge.paper.forward_test`` WITHOUT applying the forward test's
-3M JPY capital, 5-position, 2-per-sector, or tranche limits, so the user sees
-every stock that triggers a strategy buy signal. Also reports any intraday
-stop/exit signals on currently held forward-book positions as a reference,
-without ever mutating ``data/paper/forward_tests/*.json``.
+Evaluates the entry rules in ``signalforge.paper.forward_test`` on the completed
+session (after the 15:30 JST close) WITHOUT applying the forward test's 3M JPY
+capital, 5-position, 2-per-sector, or tranche limits, so the user sees every
+stock that triggers a strategy buy signal for the next open. Also reports stop/exit
+signals on currently held forward-book positions as a reference, without ever
+mutating ``data/paper/forward_tests/*.json``.
 """
 from __future__ import annotations
 
@@ -553,7 +553,7 @@ def build_preclose_messages(
     max_chars: int = 1900,
     max_per_group: int = 20,
 ) -> list[str]:
-    """Format a pre-close signal summary into 1+ Discord-safe messages."""
+    """Format a post-close signal summary into 1+ Discord-safe messages."""
     fetched_at = summary.get("fetched_at", "")
     fetched_hm = fetched_at[11:16] + " JST" if len(fetched_at) >= 16 else fetched_at
     regimes = summary.get("regimes") or {}
@@ -565,7 +565,7 @@ def build_preclose_messages(
     cov_str = f"{cov * 100:.1f}%" if isinstance(cov, (int, float)) else "—"
 
     lines: list[str] = [
-        "**SignalForge 引け前買い候補速報（仮判定）**",
+        "**SignalForge 引け後 翌寄り付き買い候補（確定終値）**",
         f"対象日: `{summary.get('as_of', '—')}`（取得 {fetched_hm} / Yahoo遅延あり）",
         f"日経225 ETF (`1321.T`): {_fmt_price(summary.get('bench_close'))} | {regime_str} | 取得率: {cov_str}",
     ]
@@ -590,7 +590,7 @@ def build_preclose_messages(
                 sector_part = f" / {c['sector']}" if c.get("sector") else ""
                 lines.append(
                     f"- {_ticker_link(c['ticker'], c.get('name', ''), c['url'])} "
-                    f"— 現在 `{_fmt_price(c.get('price'))}`（100株 約{_fmt_amount(c.get('unit_amount'))}"
+                    f"— 終値 `{_fmt_price(c.get('price'))}`（100株 約{_fmt_amount(c.get('unit_amount'))}"
                     f"{stop_part} / 売買代金 {_fmt_turnover(c.get('turnover'))}{sector_part}）"
                 )
             if len(cands) > max_per_group:
@@ -611,7 +611,7 @@ def build_preclose_messages(
             )
 
     lines.append("")
-    lines.append("※フォワードテストの300万円・最大5銘柄等の制約を除いた全シグナル候補です（引け前データによる仮判定）。")
+    lines.append("※フォワードテストの300万円・最大5銘柄等の制約を除いた全シグナル候補です（確定終値で判定。翌営業日の寄り付きで買う前提）。")
     lines.append(f"詳細: <{PAGES_FORWARD_URL}>")
 
     return _chunk_lines(lines, max_chars=max_chars)
