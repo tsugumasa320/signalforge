@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-approvals/v1",
-  "updated_at": "2026-12-02T09:12:45+00:00",
+  "updated_at": "2026-12-03T13:41:54+00:00",
   "items": [
     {
       "id": "2026-11-13:8309.T",
@@ -467,6 +467,58 @@
       "source": "rules/v1",
       "status": "pending",
       "proposed_at": "2026-12-02T09:12:45+00:00",
+      "resolved_at": null,
+      "note": ""
+    },
+    {
+      "id": "2026-12-03:8766.T",
+      "as_of": "2026-12-03",
+      "ticker": "8766.T",
+      "name": "東京海上ホールディングス",
+      "total": 84,
+      "price": 604.9000244140625,
+      "source": "rules/v1",
+      "status": "pending",
+      "proposed_at": "2026-12-03T13:41:54+00:00",
+      "resolved_at": null,
+      "note": ""
+    },
+    {
+      "id": "2026-12-03:8725.T",
+      "as_of": "2026-12-03",
+      "ticker": "8725.T",
+      "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+      "total": 84,
+      "price": 5430.0,
+      "source": "rules/v1",
+      "status": "pending",
+      "proposed_at": "2026-12-03T13:41:54+00:00",
+      "resolved_at": null,
+      "note": ""
+    },
+    {
+      "id": "2026-12-03:8309.T",
+      "as_of": "2026-12-03",
+      "ticker": "8309.T",
+      "name": "三井住友トラストグループ",
+      "total": 84,
+      "price": 1742.0,
+      "source": "rules/v1",
+      "status": "pending",
+      "proposed_at": "2026-12-03T13:41:54+00:00",
+      "resolved_at": null,
+      "note": ""
+    },
+    {
+      "id": "2026-12-03:4578.T",
+      "as_of": "2026-12-03",
+      "ticker": "4578.T",
+      "name": "大塚ホールディングス",
+      "total": 84,
+      "price": 13135.0,
+      "source": "rules/v1",
+      "status": "pending",
+      "proposed_at": "2026-12-03T13:41:54+00:00",
       "resolved_at": null,
       "note": ""
     }

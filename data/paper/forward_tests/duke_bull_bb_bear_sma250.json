@@ -23,117 +23,10 @@
   },
   "rules_hash": "dd9da7fbefc714224ee66c3d6416235793c754572f685ee72c9065d563e2e176",
   "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317",
-  "cash": 886449.8901295001,
-  "positions": {
-    "7012.T": {
-      "kind": "bb",
-      "shares": 300,
-      "entry": 1519.4557,
-      "spent": 456315.3385455,
-      "sector": "輸送用機器",
-      "budget": 600000.0,
-      "stop": 1303.6699857142858,
-      "armed": false,
-      "tranches": 1,
-      "age": 6,
-      "mark": 1724.5
-    },
-    "5713.T": {
-      "kind": "bb",
-      "shares": 100,
-      "entry": 5268.5801,
-      "spent": 527411.2109105,
-      "sector": "非鉄金属",
-      "budget": 600000.0,
-      "stop": 4222.722957142857,
-      "armed": false,
-      "tranches": 1,
-      "age": 6,
-      "mark": 6316.0
-    },
-    "5838.T": {
-      "kind": "bb",
-      "shares": 100,
-      "entry": 3886.1655,
-      "spent": 389024.5973775,
-      "sector": "銀行業",
-      "budget": 600000.0,
-      "stop": 3042.4512142857143,
-      "armed": false,
-      "tranches": 1,
-      "age": 6,
-      "mark": 4047.0
-    },
-    "5711.T": {
-      "kind": "bb",
-      "shares": 100,
-      "entry": 3481.044,
-      "spent": 348469.90962,
-      "sector": "非鉄金属",
-      "budget": 600000.0,
-      "stop": 3013.7582857142856,
-      "armed": false,
-      "tranches": 1,
-      "age": 6,
-      "mark": 3920.0
-    },
-    "6674.T": {
-      "kind": "bb",
-      "shares": 100,
-      "entry": 3919.1754,
-      "spent": 392329.05341700005,
-      "sector": "電気機器",
-      "budget": 600000.0,
-      "stop": 3491.6039714285716,
-      "armed": false,
-      "tranches": 1,
-      "age": 6,
-      "mark": 4253.0
-    }
-  },
-  "pending": [
-    {
-      "ticker": "7012.T",
-      "side": "sell",
-      "shares": 300,
-      "reason": "regime_change",
-      "signal_date": "2026-12-02",
-      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
-    },
-    {
-      "ticker": "5713.T",
-      "side": "sell",
-      "shares": 100,
-      "reason": "regime_change",
-      "signal_date": "2026-12-02",
-      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
-    },
-    {
-      "ticker": "5838.T",
-      "side": "sell",
-      "shares": 100,
-      "reason": "regime_change",
-      "signal_date": "2026-12-02",
-      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
-    },
-    {
-      "ticker": "5711.T",
-      "side": "sell",
-      "shares": 100,
-      "reason": "regime_change",
-      "signal_date": "2026-12-02",
-      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
-    },
-    {
-      "ticker": "6674.T",
-      "side": "sell",
-      "shares": 100,
-      "reason": "regime_change",
-      "signal_date": "2026-12-02",
-      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
-    }
-  ],
-  "last_session": "2026-12-02",
+  "cash": 3321658.6832570005,
+  "positions": {},
+  "pending": [],
+  "last_session": "2026-12-03",
   "decisions": [
     {
       "date": "2026-11-24",
@@ -571,6 +464,15 @@
       ],
       "rules_hash": "dd9da7fbefc714224ee66c3d6416235793c754572f685ee72c9065d563e2e176",
       "cash": 886449.8901295001
+    },
+    {
+      "date": "2026-12-03",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00",
+      "coverage": 0.991334958028703,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "dd9da7fbefc714224ee66c3d6416235793c754572f685ee72c9065d563e2e176",
+      "cash": 3321658.6832570005
     }
   ],
   "fills": [
@@ -633,6 +535,66 @@
       "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
       "strategy_kind": "bb",
       "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "7012.T",
+      "side": "sell",
+      "shares": 300,
+      "price": 1757.4726,
+      "fee": 553.603869,
+      "reason": "regime_change",
+      "pnl": 70372.83758550003,
+      "strategy_kind": "bb",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "5713.T",
+      "side": "sell",
+      "shares": 100,
+      "price": 6664.0002,
+      "fee": 699.720021,
+      "reason": "regime_change",
+      "pnl": 138289.08906849998,
+      "strategy_kind": "bb",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "5838.T",
+      "side": "sell",
+      "shares": 100,
+      "price": 4100.7694,
+      "fee": 430.580787,
+      "reason": "regime_change",
+      "pnl": 20621.761835500016,
+      "strategy_kind": "bb",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "5711.T",
+      "side": "sell",
+      "shares": 100,
+      "price": 3981.8051,
+      "fee": 418.0895355,
+      "reason": "regime_change",
+      "pnl": 49292.51084450004,
+      "strategy_kind": "bb",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "ticker": "6674.T",
+      "side": "sell",
+      "shares": 100,
+      "price": 4358.692,
+      "fee": 457.66265999999996,
+      "reason": "regime_change",
+      "pnl": 43082.48392299999,
+      "strategy_kind": "bb",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
     }
   ],
   "equity": [
@@ -691,6 +653,14 @@
       "positions": 5,
       "coverage": 0.9910641754670999,
       "recorded_at": "2026-12-02T18:05:39.972936+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "equity": 3321658.6832570005,
+      "cash": 3321658.6832570005,
+      "positions": 0,
+      "coverage": 0.991334958028703,
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
     }
   ],
   "events": [
@@ -722,9 +692,9 @@
   ],
   "issues": [],
   "status": "observing",
-  "last_attempt_at": "2026-12-02T18:05:39.972936+09:00",
-  "latest_data_session": "2026-12-02",
-  "coverage": 0.9910641754670999,
+  "last_attempt_at": "2026-12-03T22:33:12.729518+09:00",
+  "latest_data_session": "2026-12-03",
+  "coverage": 0.991334958028703,
   "observations": [
     {
       "date": "2026-11-24",
@@ -1464,6 +1434,77 @@
         }
       },
       "coverage": 0.9910641754670999,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-03",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00",
+      "bars": {
+        "5838.T": {
+          "open": 4102.0,
+          "high": 4126.0,
+          "low": 3862.0,
+          "close": 3933.0,
+          "volume": 2621900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4360.0,
+          "high": 4496.0,
+          "low": 4324.0,
+          "close": 4465.0,
+          "volume": 1060200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1758.0,
+          "high": 1824.0,
+          "low": 1755.0,
+          "close": 1806.0,
+          "volume": 15860700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 414.1000061035156,
+          "high": 419.29998779296875,
+          "low": 414.1000061035156,
+          "close": 418.79998779296875,
+          "volume": 15062140.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6666.0,
+          "high": 6748.0,
+          "low": 6469.0,
+          "close": 6622.0,
+          "volume": 2944100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 631.2999877929688,
+          "high": 643.2999877929688,
+          "low": 631.2999877929688,
+          "close": 641.5999755859375,
+          "volume": 19310780.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3983.0,
+          "high": 4097.0,
+          "low": 3980.0,
+          "close": 4066.0,
+          "volume": 1276800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.991334958028703,
       "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
     }
   ]

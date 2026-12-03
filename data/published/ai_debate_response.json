@@ -1,87 +1,11 @@
 {
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "generator": "rules/v1",
   "debates": [
     {
-      "ticker": "3563.T",
-      "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
-      "bull": "スクリーニング通過・1年+73.1%・20日+6.5%。 内容: ニュース: Why Food & Life Companies Shares Are In Focus After Strong Earnings Guidance",
-      "bear": "vol_1y=0.44 · mdd_1y=-0.21092713982111122 · earnings_next_days=None。",
-      "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
-      "roles": {
-        "bull_researcher": "bull",
-        "bear_researcher": "bear",
-        "risk_officer": "risk_officer",
-        "human_approver": "pending_gate"
-      },
-      "decision": "BUY",
-      "confidence": 64,
-      "invalidation": "vs_ma25 が負転、または20日リターンが急反落。",
-      "why_this_could_fail": "スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Why Food & Life Companies Shares Are In Focus After Strong Earnings Guidance",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/why-food-life-companies-shares-190928184.html",
-          "published_at": "2026-11-15T19:09:28Z"
-        },
-        {
-          "title": "Food & Life Companies (TSE:3563) Stock Could Be Cheap Despite A 373% Run",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/food-life-companies-tse-3563-042723997.html",
-          "published_at": "2026-10-19T04:27:23Z"
-        },
-        {
-          "title": "Food & Life Companies (TSE:3563) Is Up 10.0% After Mounting Global Food Inflation Concerns - What's Changed",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/food-life-companies-tse-3563-010951577.html",
-          "published_at": "2026-07-14T01:09:51Z"
-        }
-      ]
-    },
-    {
-      "ticker": "7272.T",
-      "name": "ヤマハ発動機",
-      "bull": "スクリーニング通過・1年+68.6%・20日+6.5%。 内容: ニュース: Yamaha Motor (TSE:7272) Stock Could Be 38% Overvalued As Cash Flow Stalls",
-      "bear": "vol_1y=0.42 · mdd_1y=-0.18100077120221858 · earnings_next_days=None。",
-      "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
-      "roles": {
-        "bull_researcher": "bull",
-        "bear_researcher": "bear",
-        "risk_officer": "risk_officer",
-        "human_approver": "pending_gate"
-      },
-      "decision": "BUY",
-      "confidence": 64,
-      "invalidation": "vs_ma25 が負転、または20日リターンが急反落。",
-      "why_this_could_fail": "スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Yamaha Motor (TSE:7272) Stock Could Be 38% Overvalued As Cash Flow Stalls",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-motor-tse-7272-stock-152109753.html",
-          "published_at": "2026-11-19T15:21:09Z"
-        },
-        {
-          "title": "Deere (DE) Expands Into Side By Sides As Federal Scrutiny Builds",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/deere-expands-side-sides-federal-011209240.html",
-          "published_at": "2026-10-09T01:12:09Z"
-        },
-        {
-          "title": "Harley-Davidson Stock Jumps as Citi Bets on a Turnaround",
-          "publisher": "Barrons.com",
-          "link": "https://www.barrons.com/articles/harley-davidson-stock-price-citi-upgrade-77ec256f?siteid=yhoof2&yptr=yahoo",
-          "published_at": "2026-10-05T14:08:00Z"
-        }
-      ]
-    },
-    {
       "ticker": "8766.T",
       "name": "東京海上ホールディングス",
-      "bull": "スクリーニング通過・1年+67.9%・20日+3.9%。 内容: ニュース: eVTOL Partnership Might Change The Case For Investing In Tobu Railway Stock (TSE",
+      "bull": "スクリーニング通過・1年+69.8%・20日+4.5%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now",
       "bear": "vol_1y=0.37 · mdd_1y=-0.13825641976834768 · earnings_next_days=None。",
       "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
       "roles": {
@@ -97,6 +21,12 @@
       "surprise": null,
       "news": [
         {
+          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-03T10:00:00Z"
+        },
+        {
           "title": "eVTOL Partnership Might Change The Case For Investing In Tobu Railway Stock (TSE:9001)",
           "publisher": "Simply Wall St.",
           "link": "https://finance.yahoo.com/markets/stocks/articles/evtol-partnership-might-change-case-191043145.html",
@@ -107,12 +37,82 @@
           "publisher": "Simply Wall St.",
           "link": "https://finance.yahoo.com/markets/stocks/articles/tokio-marine-holdings-tse-8766-080948191.html",
           "published_at": "2026-11-22T08:09:48Z"
+        }
+      ]
+    },
+    {
+      "ticker": "8725.T",
+      "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+      "bull": "スクリーニング通過・1年+62.6%・20日+4.7%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now",
+      "bear": "vol_1y=0.27 · mdd_1y=-0.11106030203395145 · earnings_next_days=None。",
+      "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
+      "roles": {
+        "bull_researcher": "bull",
+        "bear_researcher": "bear",
+        "risk_officer": "risk_officer",
+        "human_approver": "pending_gate"
+      },
+      "decision": "BUY",
+      "confidence": 64,
+      "invalidation": "vs_ma25 が負転、または20日リターンが急反落。",
+      "why_this_could_fail": "スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-03T10:00:00Z"
         },
         {
-          "title": "High AI Anxiety Blunts Asian Stock Markets",
-          "publisher": "MT Newswires",
-          "link": "https://finance.yahoo.com/markets/world-indices/articles/high-ai-anxiety-blunts-asian-105448167.html",
-          "published_at": "2026-11-20T10:54:48Z"
+          "title": "MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Undervalued After A 458% Five Year Run",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ms-ad-insurance-group-holdings-061517748.html",
+          "published_at": "2026-11-21T06:15:17Z"
+        },
+        {
+          "title": "MS&AD Insurance Group Holdings (TSE:8725) Highlights Its US Business, Is The Upside Already Priced In?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ms-ad-insurance-group-holdings-080744196.html",
+          "published_at": "2026-10-18T08:07:44Z"
+        }
+      ]
+    },
+    {
+      "ticker": "8309.T",
+      "name": "三井住友トラストグループ",
+      "bull": "スクリーニング通過・1年+59.4%・20日+7.3%。 内容: ニュース: Sumitomo Mitsui Trust Group (TSE:8309) Stock Still Looks Undervalued On Fair Val",
+      "bear": "vol_1y=0.30 · mdd_1y=-0.16083181664615576 · earnings_next_days=None。",
+      "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
+      "roles": {
+        "bull_researcher": "bull",
+        "bear_researcher": "bear",
+        "risk_officer": "risk_officer",
+        "human_approver": "pending_gate"
+      },
+      "decision": "BUY",
+      "confidence": 64,
+      "invalidation": "vs_ma25 が負転、または20日リターンが急反落。",
+      "why_this_could_fail": "スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Sumitomo Mitsui Trust Group (TSE:8309) Stock Still Looks Undervalued On Fair Value Estimates",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/sumitomo-mitsui-trust-group-tse-091305380.html",
+          "published_at": "2026-11-20T09:13:05Z"
+        },
+        {
+          "title": "Sumitomo Mitsui Trust Group Inc's Dividend Analysis",
+          "publisher": "GuruFocus.com",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/sumitomo-mitsui-trust-group-incs-111044923.html",
+          "published_at": "2026-09-29T11:10:44Z"
+        },
+        {
+          "title": "Sumitomo Mitsui Trust Group (TSE:8309) Stock May Be 39% Undervalued On Equity Returns",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/sumitomo-mitsui-trust-group-tse-191400931.html",
+          "published_at": "2026-09-22T19:14:00Z"
         }
       ]
     }

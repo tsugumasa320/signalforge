@@ -1,105 +1,7 @@
 {
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "generator": "rules/v1",
   "scores": [
-    {
-      "ticker": "3563.T",
-      "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
-      "total": 84,
-      "decision": "ADOPT",
-      "factors": {
-        "trend": 20,
-        "momentum": 18,
-        "risk": 16,
-        "liquidity": 18,
-        "event": 12
-      },
-      "why": "1年+73.1% · 20日+6.5% · vol=0.44 · turnover=18119955530 · Why Food & Life Companies Shares Are In Focus After Strong Earnings Guidance / Food & Life Companies (TSE:3563) Stock Co",
-      "risk": "mdd_1y=-0.21092713982111122 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Why Food & Life Companies Shares Are In Focus After Strong Earnings Guidance",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/why-food-life-companies-shares-190928184.html",
-          "published_at": "2026-11-15T19:09:28Z"
-        },
-        {
-          "title": "Food & Life Companies (TSE:3563) Stock Could Be Cheap Despite A 373% Run",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/food-life-companies-tse-3563-042723997.html",
-          "published_at": "2026-10-19T04:27:23Z"
-        },
-        {
-          "title": "Food & Life Companies (TSE:3563) Is Up 10.0% After Mounting Global Food Inflation Concerns - What's Changed",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/food-life-companies-tse-3563-010951577.html",
-          "published_at": "2026-07-14T01:09:51Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-11-15",
-      "pit_issues": [],
-      "price": 6188.0
-    },
-    {
-      "ticker": "7272.T",
-      "name": "ヤマハ発動機",
-      "total": 84,
-      "decision": "ADOPT",
-      "factors": {
-        "trend": 20,
-        "momentum": 18,
-        "risk": 16,
-        "liquidity": 18,
-        "event": 12
-      },
-      "why": "1年+68.6% · 20日+6.5% · vol=0.42 · turnover=10034302612 · Yamaha Motor (TSE:7272) Stock Could Be 38% Overvalued As Cash Flow Stalls / Deere (DE) Expands Into Side By Sides As Fed",
-      "risk": "mdd_1y=-0.18100077120221858 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Yamaha Motor (TSE:7272) Stock Could Be 38% Overvalued As Cash Flow Stalls",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-motor-tse-7272-stock-152109753.html",
-          "published_at": "2026-11-19T15:21:09Z"
-        },
-        {
-          "title": "Deere (DE) Expands Into Side By Sides As Federal Scrutiny Builds",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/deere-expands-side-sides-federal-011209240.html",
-          "published_at": "2026-10-09T01:12:09Z"
-        },
-        {
-          "title": "Harley-Davidson Stock Jumps as Citi Bets on a Turnaround",
-          "publisher": "Barrons.com",
-          "link": "https://www.barrons.com/articles/harley-davidson-stock-price-citi-upgrade-77ec256f?siteid=yhoof2&yptr=yahoo",
-          "published_at": "2026-10-05T14:08:00Z"
-        },
-        {
-          "title": "Yamaha Motor (TSE:7272) Stock Looks Fully Priced As Its 116% Run Continues",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-motor-tse-7272-stock-161145846.html",
-          "published_at": "2026-09-26T16:11:45Z"
-        },
-        {
-          "title": "Yamaha Ends Georgia Side-by-Side Assembly as Record Profits Mask a $76M Loss",
-          "publisher": "Backfire News",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-ends-georgia-side-side-230700104.html",
-          "published_at": "2026-08-07T23:07:00Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-11-19",
-      "pit_issues": [],
-      "price": 1834.5
-    },
     {
       "ticker": "8766.T",
       "name": "東京海上ホールディングス",
@@ -112,10 +14,16 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+67.9% · 20日+3.9% · vol=0.37 · turnover=47174280995 · eVTOL Partnership Might Change The Case For Investing In Tobu Railway Stock (TSE:9001) / Tokio Marine Holdings (TSE:8766",
+      "why": "1年+69.8% · 20日+4.5% · vol=0.37 · turnover=47218558604 · Reasons to Be Bullish on Japan—and Where to Invest Now / eVTOL Partnership Might Change The Case For Investing In Tobu R",
       "risk": "mdd_1y=-0.13825641976834768 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
+        {
+          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-03T10:00:00Z"
+        },
         {
           "title": "eVTOL Partnership Might Change The Case For Investing In Tobu Railway Stock (TSE:9001)",
           "publisher": "Simply Wall St.",
@@ -139,21 +47,15 @@
           "publisher": "Zacks",
           "link": "https://finance.yahoo.com/markets/stocks/articles/cb-tkomy-better-value-stock-144002962.html",
           "published_at": "2026-10-28T14:40:02Z"
-        },
-        {
-          "title": "Is Tokio Marine Holdings (TSE:8766) Priced Below Fair Value After A 5 Year Surge?",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tokio-marine-holdings-tse-8766-071340037.html",
-          "published_at": "2026-10-25T07:13:40Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-12-01",
+      "pit_available_at": "2026-12-03",
       "pit_issues": [],
-      "price": 597.7999877929688
+      "price": 604.9000244140625
     },
     {
       "ticker": "8725.T",
@@ -167,10 +69,16 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+63.8% · 20日+4.3% · vol=0.27 · turnover=20537820740 · MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Undervalued After A 458% Five Year Run / MS&AD Insurance Gro",
+      "why": "1年+62.6% · 20日+4.7% · vol=0.27 · turnover=21587987165 · Reasons to Be Bullish on Japan—and Where to Invest Now / MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Und",
       "risk": "mdd_1y=-0.11106030203395145 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
+        {
+          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-03T10:00:00Z"
+        },
         {
           "title": "MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Undervalued After A 458% Five Year Run",
           "publisher": "Simply Wall St.",
@@ -194,27 +102,21 @@
           "publisher": "GuruFocus.com",
           "link": "https://finance.yahoo.com/markets/stocks/articles/ms-ad-insurance-group-holdings-010149260.html",
           "published_at": "2026-05-29T01:01:49Z"
-        },
-        {
-          "title": "MS&AD posts annual profit growth, plans merger and buyback",
-          "publisher": "Life Insurance International",
-          "link": "https://www.lifeinsuranceinternational.com/news/msad-annual-profit-merger-buyback/",
-          "published_at": "2026-05-21T09:15:30Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-11-21",
+      "pit_available_at": "2026-12-03",
       "pit_issues": [],
-      "price": 5434.0
+      "price": 5430.0
     },
     {
       "ticker": "8309.T",
       "name": "三井住友トラストグループ",
       "total": 84,
-      "decision": "WATCH",
+      "decision": "ADOPT",
       "factors": {
         "trend": 20,
         "momentum": 18,
@@ -222,7 +124,7 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+58.6% · 20日+6.1% · vol=0.30 · turnover=18008903028 · Sumitomo Mitsui Trust Group (TSE:8309) Stock Still Looks Undervalued On Fair Value Estimates / Sumitomo Mitsui Trust Gro",
+      "why": "1年+59.4% · 20日+7.3% · vol=0.30 · turnover=18131189068 · Sumitomo Mitsui Trust Group (TSE:8309) Stock Still Looks Undervalued On Fair Value Estimates / Sumitomo Mitsui Trust Gro",
       "risk": "mdd_1y=-0.16083181664615576 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -263,53 +165,41 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-20",
       "pit_issues": [],
-      "price": 1725.5
+      "price": 1742.0
     },
     {
-      "ticker": "4502.T",
-      "name": "武田薬品工業",
-      "total": 81,
-      "decision": "WATCH",
+      "ticker": "4578.T",
+      "name": "大塚ホールディングス",
+      "total": 84,
+      "decision": "ADOPT",
       "factors": {
-        "trend": 17,
+        "trend": 20,
         "momentum": 18,
         "risk": 16,
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+64.5% · 20日+7.1% · vol=0.24 · turnover=38590836800 · Takeda: 3 Key Takeaways for Long-Term Investors / Asian Equities Traded in the US as American Depositary Receipts Declin",
-      "risk": "mdd_1y=-0.19388788056717232 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "why": "1年+51.0% · 20日+10.3% · vol=0.32 · turnover=15285792875 · Otsuka Holdings (TSE:4578) Stock May Be Reasonable As Cash Flow Supports Growth / Why Vera Therapeutics Stock Is Jumping",
+      "risk": "mdd_1y=-0.1416765053128689 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
         {
-          "title": "Takeda: 3 Key Takeaways for Long-Term Investors",
-          "publisher": "Motley Fool",
-          "link": "https://www.fool.com/earnings/takeaways/2026/11/30/takeda-3-key-takeaways-for-long-term-investors/",
-          "published_at": "2026-11-30T19:00:12Z"
-        },
-        {
-          "title": "Asian Equities Traded in the US as American Depositary Receipts Decline in Friday Trading; Tumble 7% for Week",
-          "publisher": "MT Newswires",
-          "link": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154056709.html",
-          "published_at": "2026-11-20T15:40:56Z"
-        },
-        {
-          "title": "Takeda (TSE:4502) Stock May Look Reasonable Despite Its ORZEYFUL Launch",
+          "title": "Otsuka Holdings (TSE:4578) Stock May Be Reasonable As Cash Flow Supports Growth",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/healthcare/articles/takeda-tse-4502-stock-may-181656317.html",
-          "published_at": "2026-11-19T18:16:56Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/otsuka-holdings-tse-4578-stock-151508997.html",
+          "published_at": "2026-11-30T15:15:08Z"
         },
         {
-          "title": "Novavax Eyes New Partnerships as Sanofi Advances COVID-Flu Vaccine Trial",
-          "publisher": "MarketBeat",
-          "link": "https://www.marketbeat.com/instant-alerts/event-novavax-eyes-new-partnerships-as-sanofi-advances-covid-flu-vaccine-trial-2026-11-17/?utm_source=yahoofinance&utm_medium=yahoofinance",
-          "published_at": "2026-11-17T21:12:07Z"
+          "title": "Why Vera Therapeutics Stock Is Jumping on New Kidney Drug Trial Results",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/vera-therapeutics-stock-kidney-drug-trial-7fc70a40?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-09-15T16:03:00Z"
         },
         {
-          "title": "Asian Equities Traded in the US as American Depositary Receipts Start Week Sharply Lower in Monday Trading",
-          "publisher": "MT Newswires",
-          "link": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154847227.html",
-          "published_at": "2026-11-16T15:48:47Z"
+          "title": "Recent Price Trend in Otsuka Holdings Co., Ltd. - Unsponsored ADR (OTSKY) is Your Friend, Here's Why",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/news/recent-price-trend-otsuka-holdings-135503656.html",
+          "published_at": "2026-01-26T13:55:03Z"
         }
       ],
       "news_sentiment": "neutral",
@@ -318,296 +208,21 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-30",
       "pit_issues": [],
-      "price": 7122.0
-    },
-    {
-      "ticker": "7453.T",
-      "name": "良品計画",
-      "total": 81,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 17,
-        "momentum": 18,
-        "risk": 16,
-        "liquidity": 18,
-        "event": 12
-      },
-      "why": "1年+55.8% · 20日+3.2% · vol=0.42 · turnover=16315525035 · CHD's Waterpik Sales Rise by Double Digits: Can Growth Continue? / Can CHD's TheraBreath Toothpaste Become the Next Grow",
-      "risk": "mdd_1y=-0.18002987659817404 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "CHD's Waterpik Sales Rise by Double Digits: Can Growth Continue?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/chds-waterpik-sales-rise-double-155300605.html",
-          "published_at": "2026-12-01T15:53:00Z"
-        },
-        {
-          "title": "Can CHD's TheraBreath Toothpaste Become the Next Growth Engine?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/chds-therabreath-toothpaste-become-next-155000785.html",
-          "published_at": "2026-11-25T15:50:00Z"
-        },
-        {
-          "title": "Can Boston Beer Sustain Margin Gains Despite Cost Inflation?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/boston-beer-sustain-margin-gains-145700256.html",
-          "published_at": "2026-11-20T14:57:00Z"
-        },
-        {
-          "title": "CHD's E-Commerce Sales Surge 20%: Is Digital Its Growth Engine?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/chds-e-commerce-sales-surge-164500993.html",
-          "published_at": "2026-11-19T16:45:00Z"
-        },
-        {
-          "title": "Is DSM Firmenich AG - Sponsored ADR (DSFIY) Stock Outpacing Its Consumer Staples Peers This Year?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/dsm-firmenich-ag-sponsored-adr-134002643.html",
-          "published_at": "2026-11-18T13:40:02Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-12-01",
-      "pit_issues": [],
-      "price": 4882.0
-    },
-    {
-      "ticker": "2579.T",
-      "name": "コカ・コーラ　ボトラーズジャパンホールディングス",
-      "total": 77,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 17,
-        "momentum": 18,
-        "risk": 16,
-        "liquidity": 14,
-        "event": 12
-      },
-      "why": "1年+58.3% · 20日+3.5% · vol=0.37 · turnover=5335879620 · Coca-Cola Bottlers Japan Holdings (TSE:2579) Stock May Be Fairly Priced On Cash Flow / Is Coca-Cola Bottlers Japan Holdi",
-      "risk": "mdd_1y=-0.21947149665276522 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Coca-Cola Bottlers Japan Holdings (TSE:2579) Stock May Be Fairly Priced On Cash Flow",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-bottlers-japan-holdings-201321349.html",
-          "published_at": "2026-12-01T20:13:21Z"
-        },
-        {
-          "title": "Is Coca-Cola Bottlers Japan Holdings (TSE:2579) Reasonably Priced On Cash Flow?",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-bottlers-japan-holdings-191309549.html",
-          "published_at": "2026-11-02T19:13:09Z"
-        },
-        {
-          "title": "Coca-Cola Bottlers Japan Holdings (TSE:2579) Finished Its Buyback, Is The Stock Still Cheap?",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-bottlers-japan-holdings-060850932.html",
-          "published_at": "2026-10-11T06:08:50Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-12-01",
-      "pit_issues": [],
-      "price": 4453.0
-    },
-    {
-      "ticker": "7867.T",
-      "name": "タカラトミー",
-      "total": 76,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 20,
-        "momentum": 18,
-        "risk": 16,
-        "liquidity": 10,
-        "event": 12
-      },
-      "why": "1年+90.2% · 20日+11.2% · vol=0.35 · turnover=4518175645 · TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues / Is TOMY Company (TSE:7867) Undervalued De",
-      "risk": "mdd_1y=-0.11744562917193924 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomy-tse-7867-stock-still-121613696.html",
-          "published_at": "2026-11-12T12:16:13Z"
-        },
-        {
-          "title": "Is TOMY Company (TSE:7867) Undervalued Despite Its 382% Five Year Run?",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomy-company-tse-7867-undervalued-200832236.html",
-          "published_at": "2026-10-26T20:08:32Z"
-        },
-        {
-          "title": "Why TOMY Company (TSE:7867) Is Getting Fresh Attention",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/why-tomy-company-tse-7867-111250689.html",
-          "published_at": "2026-09-21T11:12:50Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-11-12",
-      "pit_issues": [],
-      "price": 5372.0
-    },
-    {
-      "ticker": "7832.T",
-      "name": "バンダイナムコホールディングス",
-      "total": 75,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 17,
-        "momentum": 12,
-        "risk": 16,
-        "liquidity": 18,
-        "event": 12
-      },
-      "why": "1年+63.1% · 20日+18.3% · vol=0.34 · turnover=21727815430 · Bandai Namco (TSE:7832) Stock Trades Below Fair Value As Earnings Guidance Rises / BANDAI NAMCO (TSE:7832) Stock May Be ",
-      "risk": "mdd_1y=-0.2061645553607815 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Bandai Namco (TSE:7832) Stock Trades Below Fair Value As Earnings Guidance Rises",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-tse-7832-stock-171809423.html",
-          "published_at": "2026-11-16T17:18:09Z"
-        },
-        {
-          "title": "BANDAI NAMCO (TSE:7832) Stock May Be 29% Undervalued On Cash Flow",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-tse-7832-stock-211158418.html",
-          "published_at": "2026-10-20T21:11:58Z"
-        },
-        {
-          "title": "Bandai Namco (TSE:7832) Stock Trades At A Discount Despite Its 141% Run",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-tse-7832-stock-000953560.html",
-          "published_at": "2026-10-02T00:09:53Z"
-        },
-        {
-          "title": "Are Consumer Discretionary Stocks Lagging  Flexsteel Industries (FLXS) This Year?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/consumer-discretionary-stocks-lagging-flexsteel-124002018.html",
-          "published_at": "2026-09-24T12:40:02Z"
-        },
-        {
-          "title": "Is Bandai Namco Holdings Inc. - Unsponsored ADR (NCBDY) Outperforming Other Consumer Discretionary Stocks This Year?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-holdings-inc-unsponsored-134003722.html",
-          "published_at": "2026-09-04T13:40:03Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-11-16",
-      "pit_issues": [],
-      "price": 7342.0
-    },
-    {
-      "ticker": "2702.T",
-      "name": "日本マクドナルドホールディングス",
-      "total": 75,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 17,
-        "momentum": 12,
-        "risk": 16,
-        "liquidity": 18,
-        "event": 12
-      },
-      "why": "1年+62.6% · 20日+18.1% · vol=0.27 · turnover=10996307060",
-      "risk": "mdd_1y=-0.17345750873108268 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
-      "surprise": null,
-      "news": null,
-      "news_sentiment": null,
-      "content_data": "missing",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": null,
-      "pit_issues": [],
-      "price": 10285.0
-    },
-    {
-      "ticker": "4503.T",
-      "name": "アステラス製薬",
-      "total": 75,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 17,
-        "momentum": 12,
-        "risk": 16,
-        "liquidity": 18,
-        "event": 12
-      },
-      "why": "1年+53.8% · 20日+14.0% · vol=0.32 · turnover=20386012515 · All You Need to Know About Astellas Pharma (ALPMY) Rating Upgrade to Strong Buy / Is Astellas Pharma (ALPMY) Stock Outpa",
-      "risk": "mdd_1y=-0.20714950324088732 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "All You Need to Know About Astellas Pharma (ALPMY) Rating Upgrade to Strong Buy",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/know-astellas-pharma-alpmy-rating-160004515.html",
-          "published_at": "2026-11-26T16:00:04Z"
-        },
-        {
-          "title": "Is Astellas Pharma (ALPMY) Stock Outpacing Its Medical Peers This Year?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/astellas-pharma-alpmy-stock-outpacing-134004081.html",
-          "published_at": "2026-11-20T13:40:04Z"
-        },
-        {
-          "title": "Are Investors Undervaluing Astellas Pharma (ALPMY) Right Now?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/investors-undervaluing-astellas-pharma-alpmy-134002238.html",
-          "published_at": "2026-11-20T13:40:02Z"
-        },
-        {
-          "title": "Astellas Pharma (TSE:4503) Stock Could Be 42% Below Fair Value",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/astellas-pharma-tse-4503-stock-181553610.html",
-          "published_at": "2026-11-10T18:15:53Z"
-        },
-        {
-          "title": "Is Astellas Pharma (ALPMY) Outperforming Other Medical Stocks This Year?",
-          "publisher": "Zacks",
-          "link": "https://finance.yahoo.com/healthcare/articles/astellas-pharma-alpmy-outperforming-other-134001093.html",
-          "published_at": "2026-11-04T13:40:01Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-11-26",
-      "pit_issues": [],
-      "price": 2928.5
+      "price": 13135.0
     },
     {
       "ticker": "9147.T",
       "name": "ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳホールディングス",
-      "total": 74,
+      "total": 80,
       "decision": "WATCH",
       "factors": {
         "trend": 20,
-        "momentum": 12,
+        "momentum": 18,
         "risk": 16,
         "liquidity": 14,
         "event": 12
       },
-      "why": "1年+84.2% · 20日+1.8% · vol=0.28 · turnover=5626212225 · 3 Logistics Stocks for Investors Watching Global Trade Routes Shift / 3 Stocks Tied To Shifting Trade Routes Investors M",
+      "why": "1年+85.2% · 20日+2.9% · vol=0.28 · turnover=5657858295 · 3 Logistics Stocks for Investors Watching Global Trade Routes Shift / 3 Stocks Tied To Shifting Trade Routes Investors M",
       "risk": "mdd_1y=-0.09802250255710876 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -648,7 +263,294 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-30",
       "pit_issues": [],
-      "price": 5954.0
+      "price": 5983.0
+    },
+    {
+      "ticker": "7272.T",
+      "name": "ヤマハ発動機",
+      "total": 80,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 20,
+        "momentum": 18,
+        "risk": 16,
+        "liquidity": 14,
+        "event": 12
+      },
+      "why": "1年+67.7% · 20日+6.5% · vol=0.42 · turnover=9994741172 · Yamaha Motor (TSE:7272) Stock Could Be 38% Overvalued As Cash Flow Stalls / Deere (DE) Expands Into Side By Sides As Fed",
+      "risk": "mdd_1y=-0.18100077120221858 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Yamaha Motor (TSE:7272) Stock Could Be 38% Overvalued As Cash Flow Stalls",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-motor-tse-7272-stock-152109753.html",
+          "published_at": "2026-11-19T15:21:09Z"
+        },
+        {
+          "title": "Deere (DE) Expands Into Side By Sides As Federal Scrutiny Builds",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/deere-expands-side-sides-federal-011209240.html",
+          "published_at": "2026-10-09T01:12:09Z"
+        },
+        {
+          "title": "Harley-Davidson Stock Jumps as Citi Bets on a Turnaround",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/harley-davidson-stock-price-citi-upgrade-77ec256f?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-10-05T14:08:00Z"
+        },
+        {
+          "title": "Yamaha Motor (TSE:7272) Stock Looks Fully Priced As Its 116% Run Continues",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-motor-tse-7272-stock-161145846.html",
+          "published_at": "2026-09-26T16:11:45Z"
+        },
+        {
+          "title": "Yamaha Ends Georgia Side-by-Side Assembly as Record Profits Mask a $76M Loss",
+          "publisher": "Backfire News",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/yamaha-ends-georgia-side-side-230700104.html",
+          "published_at": "2026-08-07T23:07:00Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-11-19",
+      "pit_issues": [],
+      "price": 1844.5
+    },
+    {
+      "ticker": "4502.T",
+      "name": "武田薬品工業",
+      "total": 75,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 17,
+        "momentum": 12,
+        "risk": 16,
+        "liquidity": 18,
+        "event": 12
+      },
+      "why": "1年+70.3% · 20日+12.5% · vol=0.24 · turnover=40320336620 · argenx Soars 17% on Positive Phase 3 Nerve Disease Trial Results: “Truly Transformational” / Takeda: 3 Key Takeaways for",
+      "risk": "mdd_1y=-0.19388788056717232 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "argenx Soars 17% on Positive Phase 3 Nerve Disease Trial Results: “Truly Transformational”",
+          "publisher": "TIKR",
+          "link": "https://www.tikr.com/blog/argenx-soars-17-on-positive-phase-3-nerve-disease-trial-results-truly-transformational?ref=yahoofinance&tlnk=yf-261202-66rfj957",
+          "published_at": "2026-12-02T14:39:24Z"
+        },
+        {
+          "title": "Takeda: 3 Key Takeaways for Long-Term Investors",
+          "publisher": "Motley Fool",
+          "link": "https://www.fool.com/earnings/takeaways/2026/11/30/takeda-3-key-takeaways-for-long-term-investors/",
+          "published_at": "2026-11-30T19:00:12Z"
+        },
+        {
+          "title": "Asian Equities Traded in the US as American Depositary Receipts Decline in Friday Trading; Tumble 7% for Week",
+          "publisher": "MT Newswires",
+          "link": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154056709.html",
+          "published_at": "2026-11-20T15:40:56Z"
+        },
+        {
+          "title": "Takeda (TSE:4502) Stock May Look Reasonable Despite Its ORZEYFUL Launch",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/healthcare/articles/takeda-tse-4502-stock-may-181656317.html",
+          "published_at": "2026-11-19T18:16:56Z"
+        },
+        {
+          "title": "Novavax Eyes New Partnerships as Sanofi Advances COVID-Flu Vaccine Trial",
+          "publisher": "MarketBeat",
+          "link": "https://www.marketbeat.com/instant-alerts/event-novavax-eyes-new-partnerships-as-sanofi-advances-covid-flu-vaccine-trial-2026-11-17/?utm_source=yahoofinance&utm_medium=yahoofinance",
+          "published_at": "2026-11-17T21:12:07Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-12-02",
+      "pit_issues": [],
+      "price": 7413.0
+    },
+    {
+      "ticker": "2702.T",
+      "name": "日本マクドナルドホールディングス",
+      "total": 75,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 17,
+        "momentum": 12,
+        "risk": 16,
+        "liquidity": 18,
+        "event": 12
+      },
+      "why": "1年+61.6% · 20日+18.7% · vol=0.27 · turnover=11105497560",
+      "risk": "mdd_1y=-0.17345750873108268 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "price": 10205.0
+    },
+    {
+      "ticker": "7832.T",
+      "name": "バンダイナムコホールディングス",
+      "total": 75,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 17,
+        "momentum": 12,
+        "risk": 16,
+        "liquidity": 18,
+        "event": 12
+      },
+      "why": "1年+60.6% · 20日+15.9% · vol=0.34 · turnover=21737149290 · Bandai Namco (TSE:7832) Stock Trades Below Fair Value As Earnings Guidance Rises / BANDAI NAMCO (TSE:7832) Stock May Be ",
+      "risk": "mdd_1y=-0.2059910667935253 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Bandai Namco (TSE:7832) Stock Trades Below Fair Value As Earnings Guidance Rises",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-tse-7832-stock-171809423.html",
+          "published_at": "2026-11-16T17:18:09Z"
+        },
+        {
+          "title": "BANDAI NAMCO (TSE:7832) Stock May Be 29% Undervalued On Cash Flow",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-tse-7832-stock-211158418.html",
+          "published_at": "2026-10-20T21:11:58Z"
+        },
+        {
+          "title": "Bandai Namco (TSE:7832) Stock Trades At A Discount Despite Its 141% Run",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-tse-7832-stock-000953560.html",
+          "published_at": "2026-10-02T00:09:53Z"
+        },
+        {
+          "title": "Are Consumer Discretionary Stocks Lagging  Flexsteel Industries (FLXS) This Year?",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/consumer-discretionary-stocks-lagging-flexsteel-124002018.html",
+          "published_at": "2026-09-24T12:40:02Z"
+        },
+        {
+          "title": "Is Bandai Namco Holdings Inc. - Unsponsored ADR (NCBDY) Outperforming Other Consumer Discretionary Stocks This Year?",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/bandai-namco-holdings-inc-unsponsored-134003722.html",
+          "published_at": "2026-09-04T13:40:03Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-11-16",
+      "pit_issues": [],
+      "price": 7228.0
+    },
+    {
+      "ticker": "4503.T",
+      "name": "アステラス製薬",
+      "total": 75,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 17,
+        "momentum": 12,
+        "risk": 16,
+        "liquidity": 18,
+        "event": 12
+      },
+      "why": "1年+56.8% · 20日+19.6% · vol=0.32 · turnover=20796103355 · All You Need to Know About Astellas Pharma (ALPMY) Rating Upgrade to Strong Buy / Is Astellas Pharma (ALPMY) Stock Outpa",
+      "risk": "mdd_1y=-0.20714950324088732 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "All You Need to Know About Astellas Pharma (ALPMY) Rating Upgrade to Strong Buy",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/know-astellas-pharma-alpmy-rating-160004515.html",
+          "published_at": "2026-11-26T16:00:04Z"
+        },
+        {
+          "title": "Is Astellas Pharma (ALPMY) Stock Outpacing Its Medical Peers This Year?",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/astellas-pharma-alpmy-stock-outpacing-134004081.html",
+          "published_at": "2026-11-20T13:40:04Z"
+        },
+        {
+          "title": "Are Investors Undervaluing Astellas Pharma (ALPMY) Right Now?",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/investors-undervaluing-astellas-pharma-alpmy-134002238.html",
+          "published_at": "2026-11-20T13:40:02Z"
+        },
+        {
+          "title": "Astellas Pharma (TSE:4503) Stock Could Be 42% Below Fair Value",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/astellas-pharma-tse-4503-stock-181553610.html",
+          "published_at": "2026-11-10T18:15:53Z"
+        },
+        {
+          "title": "Is Astellas Pharma (ALPMY) Outperforming Other Medical Stocks This Year?",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/healthcare/articles/astellas-pharma-alpmy-outperforming-other-134001093.html",
+          "published_at": "2026-11-04T13:40:01Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-11-26",
+      "pit_issues": [],
+      "price": 2990.0
+    },
+    {
+      "ticker": "2579.T",
+      "name": "コカ・コーラ　ボトラーズジャパンホールディングス",
+      "total": 73,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 17,
+        "momentum": 18,
+        "risk": 16,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年+57.4% · 20日+2.8% · vol=0.37 · turnover=4983482115 · Coca-Cola Bottlers Japan Holdings (TSE:2579) Stock May Be Fairly Priced On Cash Flow / Is Coca-Cola Bottlers Japan Holdi",
+      "risk": "mdd_1y=-0.21947149665276522 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Coca-Cola Bottlers Japan Holdings (TSE:2579) Stock May Be Fairly Priced On Cash Flow",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-bottlers-japan-holdings-201321349.html",
+          "published_at": "2026-12-01T20:13:21Z"
+        },
+        {
+          "title": "Is Coca-Cola Bottlers Japan Holdings (TSE:2579) Reasonably Priced On Cash Flow?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-bottlers-japan-holdings-191309549.html",
+          "published_at": "2026-11-02T19:13:09Z"
+        },
+        {
+          "title": "Coca-Cola Bottlers Japan Holdings (TSE:2579) Finished Its Buyback, Is The Stock Still Cheap?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-bottlers-japan-holdings-060850932.html",
+          "published_at": "2026-10-11T06:08:50Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-12-01",
+      "pit_issues": [],
+      "price": 4461.0
     },
     {
       "ticker": "4911.T",
@@ -662,7 +564,7 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+104.9% · 20日+16.5% · vol=0.44 · turnover=13379314785 · Shiseido Selling Chinese Subsidiary Producing Aupres Brand / Shiseido (TSE:4911) Stock Could Be 49% Overvalued Despite R",
+      "why": "1年+102.2% · 20日+16.5% · vol=0.44 · turnover=13418996585 · Shiseido Selling Chinese Subsidiary Producing Aupres Brand / Shiseido (TSE:4911) Stock Could Be 49% Overvalued Despite R",
       "risk": "mdd_1y=-0.2985734423877672 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -703,62 +605,105 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-17",
       "pit_issues": [],
-      "price": 4443.0
+      "price": 4401.0
     },
     {
-      "ticker": "7581.T",
-      "name": "サイゼリヤ",
+      "ticker": "7867.T",
+      "name": "タカラトミー",
       "total": 70,
       "decision": "WATCH",
       "factors": {
-        "trend": 17,
-        "momentum": 18,
-        "risk": 13,
+        "trend": 20,
+        "momentum": 12,
+        "risk": 16,
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年+56.1% · 20日+9.1% · vol=0.43 · turnover=4144562700 · Saizeriya (TSE:7581) Stock Seems Reasonable On Its 207% Five Year Run / How Investors May Respond To Saizeriya (TSE:7581",
-      "risk": "mdd_1y=-0.2951048965445542 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "why": "1年+90.2% · 20日+12.3% · vol=0.35 · turnover=4531850905 · TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues / Is TOMY Company (TSE:7867) Undervalued De",
+      "risk": "mdd_1y=-0.11744562917193924 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
         {
-          "title": "Saizeriya (TSE:7581) Stock Seems Reasonable On Its 207% Five Year Run",
+          "title": "TOMY (TSE:7867) Stock Still Looks Like A Bargain As Its 5 Year Run Continues",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/saizeriya-tse-7581-stock-seems-201214868.html",
-          "published_at": "2026-11-13T20:12:14Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomy-tse-7867-stock-still-121613696.html",
+          "published_at": "2026-11-12T12:16:13Z"
         },
         {
-          "title": "How Investors May Respond To Saizeriya (TSE:7581) Dividend Hike And Guidance",
+          "title": "Is TOMY Company (TSE:7867) Undervalued Despite Its 382% Five Year Run?",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/investors-may-respond-saizeriya-tse-171625556.html",
-          "published_at": "2026-10-26T17:16:25Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomy-company-tse-7867-undervalued-200832236.html",
+          "published_at": "2026-10-26T20:08:32Z"
         },
         {
-          "title": "Saizeriya (TSE:7581) Q4 Earnings Expose A Margin Squeeze Beneath Sales Growth",
+          "title": "Why TOMY Company (TSE:7867) Is Getting Fresh Attention",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/saizeriya-tse-7581-q4-earnings-131105306.html",
-          "published_at": "2026-10-16T13:11:05Z"
-        },
-        {
-          "title": "Saizeriya (TSE:7581) Stock May Be 49% Undervalued On Cash Flow",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/saizeriya-tse-7581-stock-may-041942488.html",
-          "published_at": "2026-10-01T04:19:42Z"
-        },
-        {
-          "title": "China’s big food chains retreat from deep discounts – report",
-          "publisher": "Verdict Food Service",
-          "link": "https://www.verdictfoodservice.com/news/chinas-big-food-chains-retreat/",
-          "published_at": "2026-02-04T10:19:36Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-tomy-company-tse-7867-111250689.html",
+          "published_at": "2026-09-21T11:12:50Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-11-13",
+      "pit_available_at": "2026-11-12",
       "pit_issues": [],
-      "price": 8900.0
+      "price": 5388.0
+    },
+    {
+      "ticker": "3402.T",
+      "name": "東レ",
+      "total": 68,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 17,
+        "momentum": 9,
+        "risk": 16,
+        "liquidity": 14,
+        "event": 12
+      },
+      "why": "1年+52.7% · 20日+29.0% · vol=0.34 · turnover=9982191750 · Toray Industries (TSE:3402) Stock Looks Fairly Valued As Its 116% Run Continues / Is Toray Industries (TSE:3402) Underva",
+      "risk": "mdd_1y=-0.2171641281555292 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Toray Industries (TSE:3402) Stock Looks Fairly Valued As Its 116% Run Continues",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/toray-industries-tse-3402-stock-201224972.html",
+          "published_at": "2026-11-11T20:12:24Z"
+        },
+        {
+          "title": "Is Toray Industries (TSE:3402) Undervalued Following Its Recent Run Up?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/toray-industries-tse-3402-undervalued-230911348.html",
+          "published_at": "2026-09-29T23:09:11Z"
+        },
+        {
+          "title": "Japan’s Hydrogen Strategy Is About More Than Hydrogen",
+          "publisher": "POWER Magazine",
+          "link": "https://www.powermag.com/japans-hydrogen-strategy-is-about-more-than-hydrogen/",
+          "published_at": "2026-09-01T11:05:31Z"
+        },
+        {
+          "title": "Procurement leaders urge incremental AI adoption to avoid heavy spend",
+          "publisher": "Supply Chain Dive",
+          "link": "https://www.supplychaindive.com/news/procurement-leaders-urge-incremental-ai-adoption-to-avoid-heavy-spend/820557/",
+          "published_at": "2026-05-21T16:26:00Z"
+        },
+        {
+          "title": "Assessing Toray Industries (TSE:3402) Valuation After Recent Share Price Volatility",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/news/assessing-toray-industries-tse-3402-131113124.html",
+          "published_at": "2026-03-16T13:11:13Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-11-11",
+      "pit_issues": [],
+      "price": 1520.0
     },
     {
       "ticker": "9706.T",
@@ -772,7 +717,7 @@
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年+53.7% · 20日+18.1% · vol=0.26 · turnover=4765587325 · Japan Airport Terminal (TSE:9706) Stock May Be Overvalued On Current Earnings / Japan Airport Terminal (TSE:9706) Stock ",
+      "why": "1年+56.5% · 20日+19.8% · vol=0.26 · turnover=4828875730 · Japan Airport Terminal (TSE:9706) Stock May Be Overvalued On Current Earnings / Japan Airport Terminal (TSE:9706) Stock ",
       "risk": "mdd_1y=-0.19054283485324064 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -795,7 +740,7 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-11",
       "pit_issues": [],
-      "price": 6856.0
+      "price": 6957.0
     },
     {
       "ticker": "4588.T",
@@ -809,7 +754,7 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+720.2% · 20日+21.1% · vol=1.09 · turnover=12899527450 · Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags / Oncolys BioPharma (TSE:4588) Stock May Tr",
+      "why": "1年+815.7% · 20日+29.5% · vol=1.09 · turnover=13524715450 · Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags / Oncolys BioPharma (TSE:4588) Stock May Tr",
       "risk": "mdd_1y=-0.38057663125948404 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -832,7 +777,56 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-12",
       "pit_issues": [],
-      "price": 9580.0
+      "price": 10750.0
+    },
+    {
+      "ticker": "2737.T",
+      "name": "トーメンデバイス",
+      "total": 62,
+      "decision": "WATCH",
+      "factors": {
+        "trend": 20,
+        "momentum": 18,
+        "risk": 2,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年+127.2% · 20日+5.3% · vol=0.85 · turnover=3754576850 · Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook / Tomen Devices (TSE:2737) Stock May Look Full",
+      "risk": "mdd_1y=-0.5205949656750573 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-051204793.html",
+          "published_at": "2026-12-01T05:12:04Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Look Fully Valued On Dividend Support",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-131630350.html",
+          "published_at": "2026-11-11T13:16:30Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock Faces Q2 Earnings Pressure Despite Low P E",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-061319013.html",
+          "published_at": "2026-10-30T06:13:19Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Look Stretched As Dividends Lag Its Price",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-111521873.html",
+          "published_at": "2026-10-20T11:15:21Z"
+        }
+      ],
+      "news_sentiment": "neutral",
+      "content_data": "news",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": "2026-12-01",
+      "pit_issues": [],
+      "price": 25430.0
     },
     {
       "ticker": "6532.T",
@@ -846,7 +840,7 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+120.2% · 20日+24.3% · vol=0.57 · turnover=21864839175 · Tech Rebound Amid General Caution Roils Asian Stock Markets / Learn Why The Bull Case For Baycurrent Stock Could Change ",
+      "why": "1年+117.4% · 20日+25.5% · vol=0.57 · turnover=22031798400 · Tech Rebound Amid General Caution Roils Asian Stock Markets / Learn Why The Bull Case For Baycurrent Stock Could Change ",
       "risk": "mdd_1y=-0.4639733612711523 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -887,56 +881,56 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-09",
       "pit_issues": [],
-      "price": 14455.0
+      "price": 14560.0
     },
     {
-      "ticker": "2737.T",
-      "name": "トーメンデバイス",
-      "total": 56,
+      "ticker": "7826.T",
+      "name": "フルヤ金属",
+      "total": 53,
       "decision": "SKIP",
       "factors": {
-        "trend": 20,
+        "trend": 17,
         "momentum": 12,
         "risk": 2,
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年+125.7% · 20日+1.8% · vol=0.85 · turnover=3943930250 · Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook / Tomen Devices (TSE:2737) Stock May Look Full",
-      "risk": "mdd_1y=-0.5205949656750573 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
+      "why": "1年+188.1% · 20日+1.2% · vol=0.80 · turnover=4159228450 · Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow / Learn Why The Bull Case For Furuya Metal Stock C",
+      "risk": "mdd_1y=-0.44648761552755634 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
         {
-          "title": "Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+          "title": "Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-051204793.html",
-          "published_at": "2026-12-01T05:12:04Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/furuya-metal-tse-7826-stock-042127411.html",
+          "published_at": "2026-11-30T04:21:27Z"
         },
         {
-          "title": "Tomen Devices (TSE:2737) Stock May Look Fully Valued On Dividend Support",
+          "title": "Learn Why The Bull Case For Furuya Metal Stock Could Change Following Earnings Beat",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-131630350.html",
-          "published_at": "2026-11-11T13:16:30Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/learn-why-bull-case-furuya-231830503.html",
+          "published_at": "2026-11-18T23:18:30Z"
         },
         {
-          "title": "Tomen Devices (TSE:2737) Stock Faces Q2 Earnings Pressure Despite Low P E",
+          "title": "Furuya Metal (TSE:7826) Stock Looks In Line With Fair Value On Cash Flow",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-061319013.html",
-          "published_at": "2026-10-30T06:13:19Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/furuya-metal-tse-7826-stock-221429877.html",
+          "published_at": "2026-11-11T22:14:29Z"
         },
         {
-          "title": "Tomen Devices (TSE:2737) Stock May Look Stretched As Dividends Lag Its Price",
+          "title": "Assessing Furuya Metal (TSE:7826) Valuation After Its Latest Half Year Earnings Release",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-111521873.html",
-          "published_at": "2026-10-20T11:15:21Z"
+          "link": "https://finance.yahoo.com/news/assessing-furuya-metal-tse-7826-180648763.html",
+          "published_at": "2026-02-16T18:06:48Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-12-01",
+      "pit_available_at": "2026-11-30",
       "pit_issues": [],
-      "price": 24530.0
+      "price": 9140.0
     },
     {
       "ticker": "4565.T",
@@ -950,7 +944,7 @@
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年+156.6% · 20日+35.0% · vol=0.57 · turnover=4820648120 · AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)? / Nxera Pharma (TSE:4565) Stock Could Be 18%",
+      "why": "1年+149.2% · 20日+45.4% · vol=0.57 · turnover=4924984820 · AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)? / Nxera Pharma (TSE:4565) Stock Could Be 18%",
       "risk": "mdd_1y=-0.3132045088566827 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
@@ -991,14 +985,14 @@
       "pit_status": "ok",
       "pit_available_at": "2026-11-12",
       "pit_issues": [],
-      "price": 2140.0
+      "price": 2210.0
     }
   ],
   "adopted": [
-    "3563.T",
-    "7272.T",
     "8766.T",
-    "8725.T"
+    "8725.T",
+    "8309.T",
+    "4578.T"
   ],
   "skipped_reasons": [
     "20日リターンが概ね35%超、または vol_1y>0.9 は SKIP",

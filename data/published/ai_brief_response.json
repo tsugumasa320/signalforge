@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "generator": "rules/v1",
   "market_regime": {
     "overall": "risk_off",
     "jp": "mixed_off",
     "us": "mixed_off",
-    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-4.5%/弱気（リスクオフ） · ダウ先物:20日-1.6%/まちまち · S&P500先物:20日-2.6%/まちまち · NASDAQ100先物:20日-3.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-3.8%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-0.3%/まちまち · NYダウ:20日-2.0%/まちまち"
+    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-3.4%/弱気（リスクオフ） · ダウ先物:20日-5.0%/弱気（リスクオフ） · S&P500先物:20日-4.8%/弱気（リスクオフ） · NASDAQ100先物:20日-4.7%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-1.0%/まちまち · TOPIX（1306 ETF）:20日+1.2%/まちまち · NYダウ:20日-1.0%/まちまち"
   },
-  "market_take": "トレンド通過 51 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-4.5%/弱気（リスクオフ） · ダウ先物:20日-1.6%/まちまち · S&P500先物:20日-2.6%/まちまち · NASDAQ100先物:20日-3.5%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-3.8%/弱気（リスクオフ） · TOPIX（1306 ETF）:20日-0.3%/まちまち · NYダウ:20日-2.0%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
+  "market_take": "トレンド通過 53 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-3.4%/弱気（リスクオフ） · ダウ先物:20日-5.0%/弱気（リスクオフ） · S&P500先物:20日-4.8%/弱気（リスクオフ） · NASDAQ100先物:20日-4.7%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-1.0%/まちまち · TOPIX（1306 ETF）:20日+1.2%/まちまち · NYダウ:20日-1.0%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
   "watch": [
     {
       "ticker": "4588.T",
       "name": "オンコリスバイオファーマ",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 1 位 · 1年+720.2% · 20日+21.1% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+      "why": "目標 1 位 · 1年+815.7% · 20日+29.5% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -34,11 +34,47 @@
       "content_data": "news"
     },
     {
+      "ticker": "7826.T",
+      "name": "フルヤ金属",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 2 位 · 1年+188.1% · 20日+1.2% · ニュース: Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/furuya-metal-tse-7826-stock-042127411.html",
+          "published_at": "2026-11-30T04:21:27Z"
+        },
+        {
+          "title": "Learn Why The Bull Case For Furuya Metal Stock Could Change Following Earnings Beat",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/learn-why-bull-case-furuya-231830503.html",
+          "published_at": "2026-11-18T23:18:30Z"
+        },
+        {
+          "title": "Furuya Metal (TSE:7826) Stock Looks In Line With Fair Value On Cash Flow",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/furuya-metal-tse-7826-stock-221429877.html",
+          "published_at": "2026-11-11T22:14:29Z"
+        },
+        {
+          "title": "Assessing Furuya Metal (TSE:7826) Valuation After Its Latest Half Year Earnings Release",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/news/assessing-furuya-metal-tse-7826-180648763.html",
+          "published_at": "2026-02-16T18:06:48Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
       "ticker": "4565.T",
       "name": "ネクセラファーマ",
       "stance": "AVOID",
       "confidence": 72,
-      "why": "目標入りだが20日+35.0%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+      "why": "目標入りだが20日+45.4%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
       "risk": "追撃よりサイズ管理。",
       "surprise": null,
       "news": [
@@ -80,7 +116,7 @@
       "name": "トーメンデバイス",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 3 位 · 1年+125.7% · 20日+1.8% · ニュース: Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+      "why": "目標 4 位 · 1年+127.2% · 20日+5.3% · ニュース: Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -116,7 +152,7 @@
       "name": "ベイカレント",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 4 位 · 1年+120.2% · 20日+24.3% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
+      "why": "目標 5 位 · 1年+117.4% · 20日+25.5% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -149,48 +185,6 @@
           "publisher": "MT Newswires",
           "link": "https://finance.yahoo.com/markets/world-indices/articles/middle-east-outlook-elevates-asian-103743533.html",
           "published_at": "2026-04-15T10:37:43Z"
-        }
-      ],
-      "content_data": "news"
-    },
-    {
-      "ticker": "4911.T",
-      "name": "資生堂",
-      "stance": "WATCH",
-      "confidence": 62,
-      "why": "目標 5 位 · 1年+104.9% · 20日+16.5% · ニュース: Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
-      "risk": "イベント日付はパケット次第。",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Shiseido Selling Chinese Subsidiary Producing Aupres Brand",
-          "publisher": "WWD",
-          "link": "https://wwd.com/beauty-industry-news/skin-care/shiseido-selling-chinese-subsidiary-producing-aupres-1239420296/",
-          "published_at": "2026-11-17T15:15:33Z"
-        },
-        {
-          "title": "Shiseido (TSE:4911) Stock Could Be 49% Overvalued Despite Raised 2026 Guidance",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/shiseido-tse-4911-stock-could-171424105.html",
-          "published_at": "2026-11-13T17:14:24Z"
-        },
-        {
-          "title": "Shiseido (TSE:4911) Stock May Look Pricey On Cash Flow Prospects",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/shiseido-tse-4911-stock-may-121527887.html",
-          "published_at": "2026-10-24T12:15:27Z"
-        },
-        {
-          "title": "Shiseido Company (TSE:4911) Could Be 27% Overvalued On Biosignal Serum Buzz",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/shiseido-company-tse-4911-could-072055798.html",
-          "published_at": "2026-10-13T07:20:55Z"
-        },
-        {
-          "title": "Blackstone bet on ZO Skin Health, a brand you won’t find at Sephora. Now it could be worth $2 billion",
-          "publisher": "Fortune",
-          "link": "https://finance.yahoo.com/healthcare/articles/blackstone-bet-zo-skin-health-084100648.html",
-          "published_at": "2026-09-19T08:41:00Z"
         }
       ],
       "content_data": "news"
