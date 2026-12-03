@@ -87,7 +87,6 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           # push（口座JSON更新）と publish_only 手動実行は計算せず Pages 再公開のみ
           PUBLISH_ONLY: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_only)) && '1' || '0' }}
         run: bash scripts/ci-daily-paper.sh

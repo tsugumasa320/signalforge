@@ -25,7 +25,7 @@ def run_daily(
     debate_top: int = 3,
     max_adopt: int = 4,
     out_dir: Path | None = None,
-    notify_discord: bool = True,
+    notify_discord: bool = False,
     fetch_news: bool = True,
     refresh_market: bool = True,
 ) -> dict[str, Any]:

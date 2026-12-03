@@ -2904,13 +2904,15 @@ def ai_group() -> None:
 @click.option("--score-top", default=20, show_default=True, type=int)
 @click.option("--debate-top", default=3, show_default=True, type=int)
 @click.option("--max-adopt", default=4, show_default=True, type=int)
-@click.option("--no-discord", is_flag=True, help="Discord 通知を送らない")
+@click.option("--discord", "send_discord", is_flag=True, help="Discord 通知を送る（既定: 送らない）")
+@click.option("--no-discord", is_flag=True, help="Discord 通知を送らない（既定・互換用）")
 @click.option("--no-fetch-news", is_flag=True, help="Yahoo 見出しを取りに行かない（キャッシュのみ）")
 @click.option("--no-refresh-market", is_flag=True, help="地合い指数の yfinance 更新をしない（キャッシュのみ）")
 def ai_daily_cmd(
     score_top: int,
     debate_top: int,
     max_adopt: int,
+    send_discord: bool,
     no_discord: bool,
     no_fetch_news: bool,
     no_refresh_market: bool,
@@ -2923,7 +2925,7 @@ def ai_daily_cmd(
             score_top=score_top,
             debate_top=debate_top,
             max_adopt=max_adopt,
-            notify_discord=not no_discord,
+            notify_discord=send_discord and not no_discord,
             fetch_news=not no_fetch_news,
             refresh_market=not no_refresh_market,
         )
