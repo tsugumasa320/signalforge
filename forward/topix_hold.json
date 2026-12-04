@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "strategy": "topix_hold",
+  "label": "TOPIX ETF保有",
+  "created_at": "2026-11-21T22:18:08.676981+09:00",
+  "start_date": "2026-11-21",
+  "rules": {
+    "version": 1,
+    "initial_cash": 3000000.0,
+    "max_positions": 5,
+    "position_weight": 0.2,
+    "tranches": 5,
+    "max_sector": 2,
+    "min_turnover": 500000000.0,
+    "fee": 0.00105,
+    "slip": 0.0003,
+    "max_hold_sessions": 252,
+    "dividends": "excluded",
+    "unit_policy": "stocks_100_etfs_10",
+    "entry": "duke_stage2_no_fund_prior_volume_and_box_v1",
+    "regime": "1321_above_SMA200",
+    "stop": "max(entry*0.9,prior_box_low); breakeven after high>=entry*1.2 from following session"
+  },
+  "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+  "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317",
+  "cash": 28693.21030050004,
+  "positions": {
+    "1306.T": {
+      "kind": "bb",
+      "shares": 7560,
+      "entry": 392.61775,
+      "spent": 2971306.7896995,
+      "sector": "ETF",
+      "budget": 3000000.0,
+      "stop": 0.0,
+      "armed": false,
+      "tranches": 1,
+      "age": 8,
+      "mark": 411.20001220703125
+    }
+  },
+  "pending": [],
+  "last_session": "2026-12-04",
+  "decisions": [
+    {
+      "date": "2026-11-24",
+      "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [
+        {
+          "ticker": "1306.T",
+          "side": "buy",
+          "shares": 7560,
+          "budget": 3000000.0,
+          "sector": "ETF",
+          "box": null,
+          "signal_date": "2026-11-24",
+          "recorded_at": "2026-11-25T06:18:13.219067+09:00"
+        }
+      ],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 3000000.0
+    },
+    {
+      "date": "2026-11-27",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 28693.21030050004
+    },
+    {
+      "date": "2026-11-30",
+      "recorded_at": "2026-12-01T09:08:10.788748+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 28693.21030050004
+    },
+    {
+      "date": "2026-12-02",
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 28693.21030050004
+    },
+    {
+      "date": "2026-12-03",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 28693.21030050004
+    },
+    {
+      "date": "2026-12-04",
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00",
+      "coverage": 1.0,
+      "candidates": [],
+      "orders": [],
+      "rules_hash": "5c4687067c54e0333182d37a33fa1230d4680cbec9e55359f158888173225dfb",
+      "cash": 28693.21030050004
+    }
+  ],
+  "fills": [
+    {
+      "date": "2026-11-25",
+      "ticker": "1306.T",
+      "side": "buy",
+      "shares": 7560,
+      "price": 392.61775,
+      "fee": 3116.5996994999996,
+      "signal_date": "2026-11-24",
+      "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "strategy_kind": "bb",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    }
+  ],
+  "equity": [
+    {
+      "date": "2026-11-24",
+      "equity": 3000000.0,
+      "cash": 3000000.0,
+      "positions": 0,
+      "coverage": 1.0,
+      "recorded_at": "2026-11-25T06:18:13.219067+09:00"
+    },
+    {
+      "date": "2026-11-25",
+      "equity": 3008597.9341996806,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-26",
+      "equity": 3007842.9084812403,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-27",
+      "equity": 3059181.4317141604,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-30",
+      "equity": 3108255.10819326,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-12-01T09:08:10.788748+09:00"
+    },
+    {
+      "date": "2026-12-01",
+      "equity": 3131659.5230559,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
+    },
+    {
+      "date": "2026-12-02",
+      "equity": 3138454.29371886,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "equity": 3190547.84267022,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-04",
+      "equity": 3133169.5744927805,
+      "cash": 28693.21030050004,
+      "positions": 1,
+      "coverage": 1.0,
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00"
+    }
+  ],
+  "events": [],
+  "issues": [],
+  "status": "observing",
+  "last_attempt_at": "2026-12-05T01:07:15.181362+09:00",
+  "latest_data_session": "2026-12-04",
+  "coverage": 1.0,
+  "observations": [
+    {
+      "date": "2026-11-24",
+      "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "bars": {
+        "1321.T": {
+          "open": 605.7999877929688,
+          "high": 617.2999877929688,
+          "low": 603.0,
+          "close": 610.2000122070312,
+          "volume": 39655070.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 392.0,
+          "high": 398.20001220703125,
+          "low": 391.20001220703125,
+          "close": 395.8999938964844,
+          "volume": 27614150.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-25",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "bars": {
+        "1321.T": {
+          "open": 595.0,
+          "high": 597.7999877929688,
+          "low": 588.7000122070312,
+          "close": 595.0,
+          "volume": 34037310.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 392.5,
+          "high": 395.79998779296875,
+          "low": 390.8999938964844,
+          "close": 394.70001220703125,
+          "volume": 15855710.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "bars": {
+        "1321.T": {
+          "open": 600.0,
+          "high": 606.9000244140625,
+          "low": 596.5,
+          "close": 598.9000244140625,
+          "volume": 25589720.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 396.8999938964844,
+          "high": 398.70001220703125,
+          "low": 393.6000061035156,
+          "close": 394.6000061035156,
+          "volume": 17100680.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-27",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "bars": {
+        "1321.T": {
+          "open": 602.0,
+          "high": 612.0,
+          "low": 598.2000122070312,
+          "close": 611.2999877929688,
+          "volume": 14634300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 397.0,
+          "high": 402.3999938964844,
+          "low": 397.0,
+          "close": 401.3999938964844,
+          "volume": 14016470.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-30",
+      "recorded_at": "2026-12-01T09:08:10.788748+09:00",
+      "bars": {
+        "1306.T": {
+          "open": 407.29998779296875,
+          "high": 409.20001220703125,
+          "low": 405.5,
+          "close": 407.8999938964844,
+          "volume": 17958220.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 621.2999877929688,
+          "high": 626.0,
+          "low": 617.5999755859375,
+          "close": 624.7000122070312,
+          "volume": 18272020.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-01",
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00",
+      "bars": {
+        "1321.T": {
+          "open": 626.0,
+          "high": 630.9000244140625,
+          "low": 621.0999755859375,
+          "close": 628.2999877929688,
+          "volume": 15789020.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 407.6000061035156,
+          "high": 411.5,
+          "low": 406.6000061035156,
+          "close": 411.0,
+          "volume": 21434510.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-02",
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00",
+      "bars": {
+        "1321.T": {
+          "open": 636.5999755859375,
+          "high": 643.5,
+          "low": 630.7999877929688,
+          "close": 632.0999755859375,
+          "volume": 22832020.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 414.29998779296875,
+          "high": 415.3999938964844,
+          "low": 411.8999938964844,
+          "close": 411.8999938964844,
+          "volume": 22340980.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-03",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00",
+      "bars": {
+        "1306.T": {
+          "open": 414.1000061035156,
+          "high": 419.29998779296875,
+          "low": 414.1000061035156,
+          "close": 418.79998779296875,
+          "volume": 15062140.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 631.2999877929688,
+          "high": 643.2999877929688,
+          "low": 631.2999877929688,
+          "close": 641.5999755859375,
+          "volume": 19310780.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-04",
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00",
+      "bars": {
+        "1306.T": {
+          "open": 417.79998779296875,
+          "high": 419.20001220703125,
+          "low": 411.1000061035156,
+          "close": 411.20001220703125,
+          "volume": 17701130.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 644.0,
+          "high": 647.2999877929688,
+          "low": 622.4000244140625,
+          "close": 623.9000244140625,
+          "volume": 40207930.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 1.0,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    }
+  ]
+}

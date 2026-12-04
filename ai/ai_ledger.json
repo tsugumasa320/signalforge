@@ -1,0 +1,1438 @@
+{
+  "schema": "signalforge-ai-ledger/v1",
+  "updated_at": "2026-12-04T16:25:06+00:00",
+  "events": [
+    {
+      "ts": "2026-11-15T13:35:35+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 88,
+        "source": "rules/v1"
+      },
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "e8532a149b32c6f4c8327643145f43ca78e2707cb211fc2b6999523bcb2c8085",
+      "seq": 1
+    },
+    {
+      "ts": "2026-11-15T13:35:35+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "9147.T",
+        "name": "ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "e8532a149b32c6f4c8327643145f43ca78e2707cb211fc2b6999523bcb2c8085",
+      "hash": "b7394a50608163cfa6ad30a16184b424def28c0422b641690174bfebaef70cea",
+      "seq": 2
+    },
+    {
+      "ts": "2026-11-15T13:35:35+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "9962.T",
+        "name": "ミスミグループ本社",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "b7394a50608163cfa6ad30a16184b424def28c0422b641690174bfebaef70cea",
+      "hash": "5dd544fabccbd9ad8196356982cb2a6bbec411b64bb0bf815ce7422bbb1f0dbf",
+      "seq": 3
+    },
+    {
+      "ts": "2026-11-15T13:35:35+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "8795.T",
+        "name": "Ｔ＆Ｄホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "5dd544fabccbd9ad8196356982cb2a6bbec411b64bb0bf815ce7422bbb1f0dbf",
+      "hash": "219db2ce7752f4a9b55a7ad7a17ea0a9b2865d2c378b261eb6980f2eb9d09d25",
+      "seq": 4
+    },
+    {
+      "ts": "2026-11-15T13:35:35+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-13",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8309.T",
+          "9147.T",
+          "9962.T",
+          "8795.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "219db2ce7752f4a9b55a7ad7a17ea0a9b2865d2c378b261eb6980f2eb9d09d25",
+      "hash": "7cba8f9146f398b97972ffecce26a689e51bdc32ba3dfa1b5926190b5bcff39f",
+      "seq": 5
+    },
+    {
+      "ts": "2026-11-15T13:42:26+00:00",
+      "kind": "adopt_approved",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 88,
+        "note": "batch gate",
+        "id": "2026-11-13:8309.T"
+      },
+      "prev_hash": "7cba8f9146f398b97972ffecce26a689e51bdc32ba3dfa1b5926190b5bcff39f",
+      "hash": "83cda5ee434135e672e3c9f884557e6afba6a47f9f5e346d527ad87db0540b71",
+      "seq": 6
+    },
+    {
+      "ts": "2026-11-15T13:42:28+00:00",
+      "kind": "adopt_approved",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "9147.T",
+        "name": "ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳホールディングス",
+        "total": 84,
+        "note": "batch gate",
+        "id": "2026-11-13:9147.T"
+      },
+      "prev_hash": "83cda5ee434135e672e3c9f884557e6afba6a47f9f5e346d527ad87db0540b71",
+      "hash": "14415c103e106db72c20aae48c7f4c507c44615b2654c424d4508bcaf4e1b00b",
+      "seq": 7
+    },
+    {
+      "ts": "2026-11-15T13:42:30+00:00",
+      "kind": "adopt_approved",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "9962.T",
+        "name": "ミスミグループ本社",
+        "total": 84,
+        "note": "batch gate",
+        "id": "2026-11-13:9962.T"
+      },
+      "prev_hash": "14415c103e106db72c20aae48c7f4c507c44615b2654c424d4508bcaf4e1b00b",
+      "hash": "a63d24bcd96c5a694f5f328446ff2bf57d9cd3f671d4a87ea65bdd3f15de5444",
+      "seq": 8
+    },
+    {
+      "ts": "2026-11-15T13:42:33+00:00",
+      "kind": "adopt_approved",
+      "as_of": "2026-11-13",
+      "payload": {
+        "ticker": "8795.T",
+        "name": "Ｔ＆Ｄホールディングス",
+        "total": 84,
+        "note": "batch gate",
+        "id": "2026-11-13:8795.T"
+      },
+      "prev_hash": "a63d24bcd96c5a694f5f328446ff2bf57d9cd3f671d4a87ea65bdd3f15de5444",
+      "hash": "049ae3dd3f69342c588252c2a3c43392c8f021cc63a5cd614943da3a4f8baefe",
+      "seq": 9
+    },
+    {
+      "ts": "2026-11-16T13:06:03+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-16",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "049ae3dd3f69342c588252c2a3c43392c8f021cc63a5cd614943da3a4f8baefe",
+      "hash": "a78d233bc90889e72f69479f4055e77ecc402210edd69b45dc5f24c1cc1d0ee3",
+      "seq": 10
+    },
+    {
+      "ts": "2026-11-16T13:06:03+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-16",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "a78d233bc90889e72f69479f4055e77ecc402210edd69b45dc5f24c1cc1d0ee3",
+      "hash": "d8578161ab65065aacbc035dd11f3486002d1902dd932ca6218bdc6369fb81ce",
+      "seq": 11
+    },
+    {
+      "ts": "2026-11-16T13:06:03+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-16",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "d8578161ab65065aacbc035dd11f3486002d1902dd932ca6218bdc6369fb81ce",
+      "hash": "7bbf2be5085361d0395b2169c30a06830a265973dd54d22390c14f39305a6f74",
+      "seq": 12
+    },
+    {
+      "ts": "2026-11-16T13:06:03+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-16",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "7bbf2be5085361d0395b2169c30a06830a265973dd54d22390c14f39305a6f74",
+      "hash": "8dfb37abdafbd468064bc4d92651f99387d671df7daaf59aeb406feef53f5ba2",
+      "seq": 13
+    },
+    {
+      "ts": "2026-11-16T13:06:03+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-16",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "8725.T",
+          "8309.T",
+          "3563.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "8dfb37abdafbd468064bc4d92651f99387d671df7daaf59aeb406feef53f5ba2",
+      "hash": "cc7e61f4926e67bd6f8ce8110f7f14a01e91d7d73bff56938801e63d7e2064e8",
+      "seq": 14
+    },
+    {
+      "ts": "2026-11-16T20:43:58+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-16",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "8725.T",
+          "8309.T",
+          "3563.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "cc7e61f4926e67bd6f8ce8110f7f14a01e91d7d73bff56938801e63d7e2064e8",
+      "hash": "0e72ab6f8940b8f7b8441d657bf62267076dbcf9da8b581c61f3c058a654ce06",
+      "seq": 15
+    },
+    {
+      "ts": "2026-11-17T19:15:42+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-16",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "8725.T",
+          "8309.T",
+          "3563.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "0e72ab6f8940b8f7b8441d657bf62267076dbcf9da8b581c61f3c058a654ce06",
+      "hash": "257d067a6ce99f8d9f4828cd7ae34606a3407d83fc083ed9e0ab97294d0edb6f",
+      "seq": 16
+    },
+    {
+      "ts": "2026-11-18T19:33:37+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-17",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "257d067a6ce99f8d9f4828cd7ae34606a3407d83fc083ed9e0ab97294d0edb6f",
+      "hash": "31a1b413b83d50b95b9648b4f7fee8a465181d04d6cf8fc673e4612f8d6760e4",
+      "seq": 17
+    },
+    {
+      "ts": "2026-11-18T19:33:37+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-17",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "31a1b413b83d50b95b9648b4f7fee8a465181d04d6cf8fc673e4612f8d6760e4",
+      "hash": "16ae81aace821666da633f94d008d6958136e8bb695293613e9fa112d45a8748",
+      "seq": 18
+    },
+    {
+      "ts": "2026-11-18T19:33:37+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-17",
+      "payload": {
+        "ticker": "8630.T",
+        "name": "ＳＯＭＰＯホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "16ae81aace821666da633f94d008d6958136e8bb695293613e9fa112d45a8748",
+      "hash": "1c251e3a00567d5fcaa6510c7b5a2f492fcd4184b2979a39c2338280d6908a26",
+      "seq": 19
+    },
+    {
+      "ts": "2026-11-18T19:33:37+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-17",
+      "payload": {
+        "ticker": "7453.T",
+        "name": "良品計画",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "1c251e3a00567d5fcaa6510c7b5a2f492fcd4184b2979a39c2338280d6908a26",
+      "hash": "f35c9f48c3297ae733304614384927ebea3c35faf2d14fa2daf6c7689bddae05",
+      "seq": 20
+    },
+    {
+      "ts": "2026-11-18T19:33:37+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-17",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "3563.T",
+          "8630.T",
+          "7453.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "f35c9f48c3297ae733304614384927ebea3c35faf2d14fa2daf6c7689bddae05",
+      "hash": "4d70bb9a3028c1f7bbb028a5cc769879a84f688bd0bf7e36e32c791dbd5e9f9d",
+      "seq": 21
+    },
+    {
+      "ts": "2026-11-19T19:13:15+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-18",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "4d70bb9a3028c1f7bbb028a5cc769879a84f688bd0bf7e36e32c791dbd5e9f9d",
+      "hash": "92088b32335a9f9d7c7b50aeac9c5dadc3d4bb035ea04d09ba9edd08a407ab23",
+      "seq": 22
+    },
+    {
+      "ts": "2026-11-19T19:13:15+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-18",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "92088b32335a9f9d7c7b50aeac9c5dadc3d4bb035ea04d09ba9edd08a407ab23",
+      "hash": "6689930c380501d2a6ca2b47684d66bf500e5f1bde44570026136b9aca3afa2d",
+      "seq": 23
+    },
+    {
+      "ts": "2026-11-19T19:13:15+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-18",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "6689930c380501d2a6ca2b47684d66bf500e5f1bde44570026136b9aca3afa2d",
+      "hash": "ea757f4db75dcfab214650366ca747d7a402d5f96d05297e2e6fcb6496482867",
+      "seq": 24
+    },
+    {
+      "ts": "2026-11-19T19:13:15+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-18",
+      "payload": {
+        "ticker": "8630.T",
+        "name": "ＳＯＭＰＯホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "ea757f4db75dcfab214650366ca747d7a402d5f96d05297e2e6fcb6496482867",
+      "hash": "715b067c01a910371751e64b4254baea85ee64797075031c91631a2d5bfec0de",
+      "seq": 25
+    },
+    {
+      "ts": "2026-11-19T19:13:15+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-18",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "8309.T",
+          "3563.T",
+          "8630.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "715b067c01a910371751e64b4254baea85ee64797075031c91631a2d5bfec0de",
+      "hash": "d5b2f1b3628e2933c7ddd994574cab5dabfea5052cc13f99452a4b14a88c1df5",
+      "seq": 26
+    },
+    {
+      "ts": "2026-11-20T12:15:08+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-20",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "d5b2f1b3628e2933c7ddd994574cab5dabfea5052cc13f99452a4b14a88c1df5",
+      "hash": "80856f88562b6bf29c68b7be9853c2ee75c43f0379223aac6eb9821c0f3565f0",
+      "seq": 27
+    },
+    {
+      "ts": "2026-11-20T12:15:08+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-20",
+      "payload": {
+        "ticker": "7453.T",
+        "name": "良品計画",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "80856f88562b6bf29c68b7be9853c2ee75c43f0379223aac6eb9821c0f3565f0",
+      "hash": "cc35270e3ecdaafa3737a91771d5bf29c9f2c3f6ec4d8b2360361f388b5946f8",
+      "seq": 28
+    },
+    {
+      "ts": "2026-11-20T12:15:08+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-20",
+      "payload": {
+        "ticker": "4502.T",
+        "name": "武田薬品工業",
+        "total": 81,
+        "source": "rules/v1"
+      },
+      "prev_hash": "cc35270e3ecdaafa3737a91771d5bf29c9f2c3f6ec4d8b2360361f388b5946f8",
+      "hash": "6aeb6e6075a4445da85191c05ccdb6a581a45eb411faf8c5165831963ae4284c",
+      "seq": 29
+    },
+    {
+      "ts": "2026-11-20T12:15:08+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-20",
+      "payload": {
+        "ticker": "7832.T",
+        "name": "バンダイナムコホールディングス",
+        "total": 81,
+        "source": "rules/v1"
+      },
+      "prev_hash": "6aeb6e6075a4445da85191c05ccdb6a581a45eb411faf8c5165831963ae4284c",
+      "hash": "6b96282ea627ba3d300b3783472a77f28689b0faaae9f96b0443056c0bbfd618",
+      "seq": 30
+    },
+    {
+      "ts": "2026-11-20T12:15:08+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "6b96282ea627ba3d300b3783472a77f28689b0faaae9f96b0443056c0bbfd618",
+      "hash": "9ae5cc1d2be7a9bf0ed5f7bdbe13218dea31e46d48d55901f7c4094857ec0fb7",
+      "seq": 31
+    },
+    {
+      "ts": "2026-11-21T03:57:03+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "9ae5cc1d2be7a9bf0ed5f7bdbe13218dea31e46d48d55901f7c4094857ec0fb7",
+      "hash": "64b9b6748ab65395f1b9fa93dc9fb8ede9148270d2d81ff62dbcd52a5e2ca3c0",
+      "seq": 32
+    },
+    {
+      "ts": "2026-11-21T08:39:20+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "64b9b6748ab65395f1b9fa93dc9fb8ede9148270d2d81ff62dbcd52a5e2ca3c0",
+      "hash": "ae755a831c447ab2876093313257967351d2d6f301acf1ddcd853d2cf1426cc9",
+      "seq": 33
+    },
+    {
+      "ts": "2026-11-21T13:24:54+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "ae755a831c447ab2876093313257967351d2d6f301acf1ddcd853d2cf1426cc9",
+      "hash": "28b8ecdebc006daf1d1f41354d26d20a1c71e278ba850bae32c5f2091b36baec",
+      "seq": 34
+    },
+    {
+      "ts": "2026-11-21T13:48:55+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "28b8ecdebc006daf1d1f41354d26d20a1c71e278ba850bae32c5f2091b36baec",
+      "hash": "cd625b25e4793a66271908c66bc8a51fee2d84e76430171c5924216bda3491fa",
+      "seq": 35
+    },
+    {
+      "ts": "2026-11-21T18:10:55+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "cd625b25e4793a66271908c66bc8a51fee2d84e76430171c5924216bda3491fa",
+      "hash": "ea851f4850376d04d249cab1f41189e653d8d10e670692d28a3d63f49da513a4",
+      "seq": 36
+    },
+    {
+      "ts": "2026-11-22T03:28:14+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "ea851f4850376d04d249cab1f41189e653d8d10e670692d28a3d63f49da513a4",
+      "hash": "94deadc11c8fc66667cfceed98bc2719534c6d3a6d859426bec004a43f38e086",
+      "seq": 37
+    },
+    {
+      "ts": "2026-11-22T03:47:47+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "94deadc11c8fc66667cfceed98bc2719534c6d3a6d859426bec004a43f38e086",
+      "hash": "f5b745a696680ee2b5b979096d59fd5d7477c47581f45146899c6266e1140865",
+      "seq": 38
+    },
+    {
+      "ts": "2026-11-22T04:01:51+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "f5b745a696680ee2b5b979096d59fd5d7477c47581f45146899c6266e1140865",
+      "hash": "9a1f599b93e0c757b303891f8c44182bc2fadface794e221226998b83f54ad31",
+      "seq": 39
+    },
+    {
+      "ts": "2026-11-22T18:40:14+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "9a1f599b93e0c757b303891f8c44182bc2fadface794e221226998b83f54ad31",
+      "hash": "c20c684f8736ad85d2bb0a094f2a210a950ce78fe7a767672e95ef36be6cf98b",
+      "seq": 40
+    },
+    {
+      "ts": "2026-11-23T22:49:02+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "c20c684f8736ad85d2bb0a094f2a210a950ce78fe7a767672e95ef36be6cf98b",
+      "hash": "66f84c9fb313bedd0a18861e819b69e97c57f8d917ef68e329fc5b8a859fe329",
+      "seq": 41
+    },
+    {
+      "ts": "2026-11-24T21:34:38+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-20",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "4502.T",
+          "7832.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "66f84c9fb313bedd0a18861e819b69e97c57f8d917ef68e329fc5b8a859fe329",
+      "hash": "5ecbec3319c89249cf882c5b24a169a221cc339d4d8d29d5bc1fa690873a56dc",
+      "seq": 42
+    },
+    {
+      "ts": "2026-11-27T20:18:58+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-26",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "5ecbec3319c89249cf882c5b24a169a221cc339d4d8d29d5bc1fa690873a56dc",
+      "hash": "0666c1140f0c20af7d99e550d99f69bcce7a5a2c7d0301a207b3e267a9fe9831",
+      "seq": 43
+    },
+    {
+      "ts": "2026-11-27T20:18:58+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-26",
+      "payload": {
+        "ticker": "7453.T",
+        "name": "良品計画",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "0666c1140f0c20af7d99e550d99f69bcce7a5a2c7d0301a207b3e267a9fe9831",
+      "hash": "0f683f6682444c599738dbffa103244bd428fd5554cf8df0ede422c3079fb09f",
+      "seq": 44
+    },
+    {
+      "ts": "2026-11-27T20:18:58+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-26",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "0f683f6682444c599738dbffa103244bd428fd5554cf8df0ede422c3079fb09f",
+      "hash": "99f30a5eca39bed39701db670ba6a93b615b7059dcdf10e29c4c0dcd3399edb6",
+      "seq": 45
+    },
+    {
+      "ts": "2026-11-27T20:18:58+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-26",
+      "payload": {
+        "ticker": "4578.T",
+        "name": "大塚ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "99f30a5eca39bed39701db670ba6a93b615b7059dcdf10e29c4c0dcd3399edb6",
+      "hash": "5d258083144e24f3659e257341fb37cd4ca54eaf4a8f69bea1b58e66fff1da47",
+      "seq": 46
+    },
+    {
+      "ts": "2026-11-27T20:18:58+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-26",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7453.T",
+          "8766.T",
+          "4578.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "5d258083144e24f3659e257341fb37cd4ca54eaf4a8f69bea1b58e66fff1da47",
+      "hash": "6c753b5025596e743d8a19ebb4522511c7b4f4a69fae67f87acb96f952e11a28",
+      "seq": 47
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "6c753b5025596e743d8a19ebb4522511c7b4f4a69fae67f87acb96f952e11a28",
+      "hash": "2b3bb3dd9819266fb26602bb603bc529e92da35cd93eb0799fba26cedce46545",
+      "seq": 48
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "2b3bb3dd9819266fb26602bb603bc529e92da35cd93eb0799fba26cedce46545",
+      "hash": "9bec72ba7e98682bac624b98e158c8980ab9a507ceb2d6c84c67bdbb4709bd6e",
+      "seq": 49
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "7453.T",
+        "name": "良品計画",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9bec72ba7e98682bac624b98e158c8980ab9a507ceb2d6c84c67bdbb4709bd6e",
+      "hash": "082c71e65f00a89c6d59193031a805510f1e2ab60557034da7af8d2e1d576131",
+      "seq": 50
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-11-27",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "082c71e65f00a89c6d59193031a805510f1e2ab60557034da7af8d2e1d576131",
+      "hash": "0fe1d5f681282a32da721b2a374d853cdc7caa793a12a53ef34255cc9c8c2ec9",
+      "seq": 51
+    },
+    {
+      "ts": "2026-11-28T19:08:01+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-27",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "8766.T",
+          "7453.T",
+          "8725.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "0fe1d5f681282a32da721b2a374d853cdc7caa793a12a53ef34255cc9c8c2ec9",
+      "hash": "6f1456a3d1c6fb626f23dd0aa2e85f23f5cf64f70534035c2e483895b420b0c3",
+      "seq": 52
+    },
+    {
+      "ts": "2026-11-29T19:30:05+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-11-27",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "8766.T",
+          "7453.T",
+          "8725.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "6f1456a3d1c6fb626f23dd0aa2e85f23f5cf64f70534035c2e483895b420b0c3",
+      "hash": "8f578af1092f971f82dd5e06b39b17c47ad24b3caa79cfbba169661475508f3c",
+      "seq": 53
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "8f578af1092f971f82dd5e06b39b17c47ad24b3caa79cfbba169661475508f3c",
+      "hash": "8703bc46ff468d59fe3f9f9293591c3fc8d2e20a363afe04e4290742114c0b79",
+      "seq": 54
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "8703bc46ff468d59fe3f9f9293591c3fc8d2e20a363afe04e4290742114c0b79",
+      "hash": "317f54285c0c554aecf01a13e5f079e557feaf57af11ada7bf0f668e5fe65ef0",
+      "seq": 55
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "317f54285c0c554aecf01a13e5f079e557feaf57af11ada7bf0f668e5fe65ef0",
+      "hash": "1af64a7dfc4c9d2924448ce885503f8d495adda5b993a82c3725ad22da0cf2fe",
+      "seq": 56
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-01",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "1af64a7dfc4c9d2924448ce885503f8d495adda5b993a82c3725ad22da0cf2fe",
+      "hash": "7b68de3f7d9fe210c4bf0aee62d1dcd116dcc3216aec479a083a3aba7a5ac849",
+      "seq": 57
+    },
+    {
+      "ts": "2026-12-01T00:26:02+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-01",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "3563.T",
+          "8725.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "7b68de3f7d9fe210c4bf0aee62d1dcd116dcc3216aec479a083a3aba7a5ac849",
+      "hash": "dbdbf8d8032837439af16fbd99ac7df6df89ae1aabf766bf4e346c15fd118d3a",
+      "seq": 58
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "3563.T",
+        "name": "ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "dbdbf8d8032837439af16fbd99ac7df6df89ae1aabf766bf4e346c15fd118d3a",
+      "hash": "11299e91a4fdfe75dc3759d3ffdefa2dff9ece43d871dfb8a1006e8832aa4ed8",
+      "seq": 59
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "7272.T",
+        "name": "ヤマハ発動機",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "11299e91a4fdfe75dc3759d3ffdefa2dff9ece43d871dfb8a1006e8832aa4ed8",
+      "hash": "b30eb1fc03be601b9668a0f44de47a0b59e4c2c0d13eeab7ded5e61c9a4c2413",
+      "seq": 60
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "b30eb1fc03be601b9668a0f44de47a0b59e4c2c0d13eeab7ded5e61c9a4c2413",
+      "hash": "9f2f96bf3300b5bf9788358f78403b3d89cb9f99640667e4d8df3370022b2152",
+      "seq": 61
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-02",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9f2f96bf3300b5bf9788358f78403b3d89cb9f99640667e4d8df3370022b2152",
+      "hash": "01615761b5a0f66ec166468fdcff5a4927338553393d1cc179ec95a27a8f447d",
+      "seq": 62
+    },
+    {
+      "ts": "2026-12-02T09:12:45+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-02",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "3563.T",
+          "7272.T",
+          "8766.T",
+          "8725.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "01615761b5a0f66ec166468fdcff5a4927338553393d1cc179ec95a27a8f447d",
+      "hash": "21b153d8882ca1da0478741ca027b204997cb32123d75b745d42727c35defc24",
+      "seq": 63
+    },
+    {
+      "ts": "2026-12-03T13:41:54+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-03",
+      "payload": {
+        "ticker": "8766.T",
+        "name": "東京海上ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "21b153d8882ca1da0478741ca027b204997cb32123d75b745d42727c35defc24",
+      "hash": "73bc4249f39ec2e0f69228e3172078f935948af5a83d17c0539b4f84e530b7a7",
+      "seq": 64
+    },
+    {
+      "ts": "2026-12-03T13:41:54+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-03",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "73bc4249f39ec2e0f69228e3172078f935948af5a83d17c0539b4f84e530b7a7",
+      "hash": "9ba0af58fab9660ff3acc25f87c45b16ff0f43deaa10ed138691cae12ab8fb93",
+      "seq": 65
+    },
+    {
+      "ts": "2026-12-03T13:41:54+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-03",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9ba0af58fab9660ff3acc25f87c45b16ff0f43deaa10ed138691cae12ab8fb93",
+      "hash": "557a255f9362db5cafa56a5698aec0e9ee83e45e8450c403c965c8f7d7d76683",
+      "seq": 66
+    },
+    {
+      "ts": "2026-12-03T13:41:54+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-03",
+      "payload": {
+        "ticker": "4578.T",
+        "name": "大塚ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "557a255f9362db5cafa56a5698aec0e9ee83e45e8450c403c965c8f7d7d76683",
+      "hash": "48f368e0f068d646ec43e125ab94fb3ff696124d4824ae6671cb0ca1562bc038",
+      "seq": 67
+    },
+    {
+      "ts": "2026-12-03T13:41:54+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-03",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "8766.T",
+          "8725.T",
+          "8309.T",
+          "4578.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "48f368e0f068d646ec43e125ab94fb3ff696124d4824ae6671cb0ca1562bc038",
+      "hash": "01a0f3db4ed0b6afdfd434b6a43cfa8efd6fa3a3c2d39941bc311a11fb429273",
+      "seq": 68
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "9107.T",
+        "name": "川崎汽船",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "01a0f3db4ed0b6afdfd434b6a43cfa8efd6fa3a3c2d39941bc311a11fb429273",
+      "hash": "9023d337aff94058dc62d6d3ec386f4b1abe7cf110b542beec8d7094de4bc8e2",
+      "seq": 69
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9023d337aff94058dc62d6d3ec386f4b1abe7cf110b542beec8d7094de4bc8e2",
+      "hash": "e18f13806eafab9df2a25bbb0239426ae8d6527604f38a0312df855075592e41",
+      "seq": 70
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "4578.T",
+        "name": "大塚ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "e18f13806eafab9df2a25bbb0239426ae8d6527604f38a0312df855075592e41",
+      "hash": "88ec691bacb8f7e6116d1f8c62401576408ad3b31160e10105a27364c556ed2c",
+      "seq": 71
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "88ec691bacb8f7e6116d1f8c62401576408ad3b31160e10105a27364c556ed2c",
+      "hash": "0985abfcfb4802e9d93055a70d1cfa9e584eeb79e0916597b1e3f28005cb0946",
+      "seq": 72
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-04",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "9107.T",
+          "8725.T",
+          "4578.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "0985abfcfb4802e9d93055a70d1cfa9e584eeb79e0916597b1e3f28005cb0946",
+      "hash": "02fbc26dca667d0e1a1ec09c435398d1c55015bebcd935f63fa7b51b61db123f",
+      "seq": 73
+    },
+    {
+      "ts": "2026-12-04T07:19:58+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-04",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "9107.T",
+          "8725.T",
+          "4578.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "02fbc26dca667d0e1a1ec09c435398d1c55015bebcd935f63fa7b51b61db123f",
+      "hash": "b2a0c53a4dc891f39282388eaefc0ec082e2f621090688952b5e6cef6b0f9840",
+      "seq": 74
+    },
+    {
+      "ts": "2026-12-04T08:32:45+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-04",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "9107.T",
+          "8725.T",
+          "4578.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "b2a0c53a4dc891f39282388eaefc0ec082e2f621090688952b5e6cef6b0f9840",
+      "hash": "375a71075e751689d1f7f777c59c1d83e377fa33320c04cb2328ebad11f3b218",
+      "seq": 75
+    },
+    {
+      "ts": "2026-12-04T16:25:06+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-04",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "9107.T",
+          "8725.T",
+          "4578.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "375a71075e751689d1f7f777c59c1d83e377fa33320c04cb2328ebad11f3b218",
+      "hash": "cdbd1e9be913d8bb5aa80fef46169a7d021e50cfc65ae660e96ecc6cf8791f87",
+      "seq": 76
+    }
+  ]
+}

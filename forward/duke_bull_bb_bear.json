@@ -1,0 +1,1858 @@
+{
+  "schema_version": 1,
+  "strategy": "duke_bull_bb_bear",
+  "label": "地合い切替 SMA200：上昇DUKE／下落BB＋RSI",
+  "created_at": "2026-11-22T14:17:36.022380+09:00",
+  "start_date": "2026-11-22",
+  "rules": {
+    "version": 1,
+    "initial_cash": 3000000.0,
+    "max_positions": 5,
+    "position_weight": 0.2,
+    "tranches": 5,
+    "max_sector": 2,
+    "min_turnover": 500000000.0,
+    "fee": 0.00105,
+    "slip": 0.0003,
+    "max_hold_sessions": "DUKE 252 / BB 120; 100-share lots; no fixed take profit",
+    "dividends": "excluded",
+    "unit_policy": "stocks_100_etfs_10",
+    "entry": "duke_stage2_above_SMA200_else_bb_lower_RSI30_below_SMA200_v1",
+    "regime": "1321 close > SMA200: DUKE; < SMA200: BB+RSI; equal/missing: cash; exit on regime change at next open",
+    "stop": "DUKE: max(entry*0.9,prior_box_low), breakeven after high>=entry*1.2; BB: entry-2*prior ATR14"
+  },
+  "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+  "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317",
+  "cash": 886449.8901295001,
+  "positions": {
+    "7012.T": {
+      "kind": "bb",
+      "shares": 300,
+      "entry": 1519.4557,
+      "spent": 456315.3385455,
+      "sector": "輸送用機器",
+      "budget": 600000.0,
+      "stop": 1303.6699857142858,
+      "armed": false,
+      "tranches": 1,
+      "age": 8,
+      "mark": 1771.5
+    },
+    "5713.T": {
+      "kind": "bb",
+      "shares": 100,
+      "entry": 5268.5801,
+      "spent": 527411.2109105,
+      "sector": "非鉄金属",
+      "budget": 600000.0,
+      "stop": 4222.722957142857,
+      "armed": false,
+      "tranches": 1,
+      "age": 8,
+      "mark": 6273.0
+    },
+    "5838.T": {
+      "kind": "bb",
+      "shares": 100,
+      "entry": 3886.1655,
+      "spent": 389024.5973775,
+      "sector": "銀行業",
+      "budget": 600000.0,
+      "stop": 3042.4512142857143,
+      "armed": false,
+      "tranches": 1,
+      "age": 8,
+      "mark": 3643.0
+    },
+    "5711.T": {
+      "kind": "bb",
+      "shares": 100,
+      "entry": 3481.044,
+      "spent": 348469.90962,
+      "sector": "非鉄金属",
+      "budget": 600000.0,
+      "stop": 3013.7582857142856,
+      "armed": false,
+      "tranches": 1,
+      "age": 8,
+      "mark": 3869.0
+    },
+    "6674.T": {
+      "kind": "bb",
+      "shares": 100,
+      "entry": 3919.1754,
+      "spent": 392329.05341700005,
+      "sector": "電気機器",
+      "budget": 600000.0,
+      "stop": 3491.6039714285716,
+      "armed": false,
+      "tranches": 1,
+      "age": 8,
+      "mark": 4299.0
+    }
+  },
+  "pending": [],
+  "last_session": "2026-12-04",
+  "decisions": [
+    {
+      "date": "2026-11-24",
+      "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "coverage": 0.9964798266991606,
+      "candidates": [
+        {
+          "ticker": "215A.T",
+          "sector": "サービス業",
+          "atr": 65.85714285714286,
+          "turnover": 1378635300.0,
+          "close": 1239.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2780.T",
+          "sector": "小売業",
+          "atr": 168.92857142857142,
+          "turnover": 627356500.0,
+          "close": 3095.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "290A.T",
+          "sector": "情報・通信業",
+          "atr": 90.42857142857143,
+          "turnover": 912038400.0,
+          "close": 896.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2980.T",
+          "sector": "不動産業",
+          "atr": 113.5,
+          "turnover": 846508500.0,
+          "close": 1565.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "3498.T",
+          "sector": "不動産業",
+          "atr": 329.2857142857143,
+          "turnover": 1491100000.0,
+          "close": 6200.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "3993.T",
+          "sector": "情報・通信業",
+          "atr": 214.92857142857142,
+          "turnover": 1536701000.0,
+          "close": 2609.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4165.T",
+          "sector": "情報・通信業",
+          "atr": 62.714285714285715,
+          "turnover": 1525027800.0,
+          "close": 282.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4275.T",
+          "sector": "化学",
+          "atr": 98.14285714285714,
+          "turnover": 908262300.0,
+          "close": 1441.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5246.T",
+          "sector": "情報・通信業",
+          "atr": 62.214285714285715,
+          "turnover": 580542300.0,
+          "close": 767.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5253.T",
+          "sector": "情報・通信業",
+          "atr": 72.78571428571429,
+          "turnover": 1196831400.0,
+          "close": 1202.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5541.T",
+          "sector": "鉄鋼",
+          "atr": 80.71428571428571,
+          "turnover": 704341900.0,
+          "close": 1997.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5702.T",
+          "sector": "非鉄金属",
+          "atr": 67.21428571428571,
+          "turnover": 515524800.0,
+          "close": 1374.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5703.T",
+          "sector": "非鉄金属",
+          "atr": 99.5,
+          "turnover": 981162000.0,
+          "close": 2340.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5711.T",
+          "sector": "非鉄金属",
+          "atr": 233.64285714285714,
+          "turnover": 5745376000.0,
+          "close": 3640.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5713.T",
+          "sector": "非鉄金属",
+          "atr": 522.9285714285714,
+          "turnover": 18675058200.0,
+          "close": 5567.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5741.T",
+          "sector": "非鉄金属",
+          "atr": 90.71428571428571,
+          "turnover": 1961449600.0,
+          "close": 1648.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "5838.T",
+          "sector": "銀行業",
+          "atr": 421.85714285714283,
+          "turnover": 14628888000.0,
+          "close": 3980.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6250.T",
+          "sector": "機械",
+          "atr": 179.28571428571428,
+          "turnover": 674800000.0,
+          "close": 3500.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6432.T",
+          "sector": "機械",
+          "atr": 257.85714285714283,
+          "turnover": 1572840000.0,
+          "close": 6800.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6674.T",
+          "sector": "電気機器",
+          "atr": 213.78571428571428,
+          "turnover": 2477391500.0,
+          "close": 3967.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "7012.T",
+          "sector": "輸送用機器",
+          "atr": 107.89285714285714,
+          "turnover": 34848186550.0,
+          "close": 1565.5,
+          "kind": "bb"
+        },
+        {
+          "ticker": "7047.T",
+          "sector": "サービス業",
+          "atr": 113.0,
+          "turnover": 522444000.0,
+          "close": 1105.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "7456.T",
+          "sector": "卸売業",
+          "atr": 368.2142857142857,
+          "turnover": 717099000.0,
+          "close": 4530.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "7868.T",
+          "sector": "その他製品",
+          "atr": 20.571428571428573,
+          "turnover": 512240900.0,
+          "close": 443.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "8508.T",
+          "sector": "その他金融業",
+          "atr": 33.285714285714285,
+          "turnover": 767493900.0,
+          "close": 621.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "8600.T",
+          "sector": "銀行業",
+          "atr": 47.214285714285715,
+          "turnover": 613720800.0,
+          "close": 902.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "8698.T",
+          "sector": "証券、商品先物取引業",
+          "atr": 18.642857142857142,
+          "turnover": 1189658700.0,
+          "close": 543.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "9247.T",
+          "sector": "サービス業",
+          "atr": 83.21428571428571,
+          "turnover": 765808500.0,
+          "close": 1333.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "9722.T",
+          "sector": "サービス業",
+          "atr": 103.35714285714286,
+          "turnover": 577714000.0,
+          "close": 2644.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [
+        {
+          "ticker": "7012.T",
+          "side": "buy",
+          "shares": 300,
+          "budget": 600000.0,
+          "sector": "輸送用機器",
+          "box": null,
+          "signal_date": "2026-11-24",
+          "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+          "kind": "duke",
+          "atr": 107.89285714285714
+        },
+        {
+          "ticker": "5713.T",
+          "side": "buy",
+          "shares": 100,
+          "budget": 600000.0,
+          "sector": "非鉄金属",
+          "box": null,
+          "signal_date": "2026-11-24",
+          "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+          "kind": "duke",
+          "atr": 522.9285714285714
+        },
+        {
+          "ticker": "5838.T",
+          "side": "buy",
+          "shares": 100,
+          "budget": 600000.0,
+          "sector": "銀行業",
+          "box": null,
+          "signal_date": "2026-11-24",
+          "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+          "kind": "duke",
+          "atr": 421.85714285714283
+        },
+        {
+          "ticker": "5711.T",
+          "side": "buy",
+          "shares": 100,
+          "budget": 600000.0,
+          "sector": "非鉄金属",
+          "box": null,
+          "signal_date": "2026-11-24",
+          "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+          "kind": "duke",
+          "atr": 233.64285714285714
+        },
+        {
+          "ticker": "6674.T",
+          "side": "buy",
+          "shares": 100,
+          "budget": 600000.0,
+          "sector": "電気機器",
+          "box": null,
+          "signal_date": "2026-11-24",
+          "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+          "kind": "duke",
+          "atr": 213.78571428571428
+        }
+      ],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 3000000.0
+    },
+    {
+      "date": "2026-11-27",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "coverage": 0.9888979149742757,
+      "candidates": [
+        {
+          "ticker": "4996.T",
+          "sector": "化学",
+          "atr": 11.928571428571429,
+          "turnover": 535345600.0,
+          "close": 592.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6753.T",
+          "sector": "電気機器",
+          "atr": 22.428571428571427,
+          "turnover": 1860764400.0,
+          "close": 454.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "9627.T",
+          "sector": "小売業",
+          "atr": 153.57142857142858,
+          "turnover": 985719000.0,
+          "close": 5110.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 886449.8901295001
+    },
+    {
+      "date": "2026-11-30",
+      "recorded_at": "2026-12-01T09:08:10.788748+09:00",
+      "coverage": 0.9989168697535878,
+      "candidates": [
+        {
+          "ticker": "6753.T",
+          "sector": "電気機器",
+          "atr": 20.714285714285715,
+          "turnover": 3513490400.0,
+          "close": 434.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 886449.8901295001
+    },
+    {
+      "date": "2026-12-02",
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00",
+      "coverage": 0.9910641754670999,
+      "candidates": [
+        {
+          "ticker": "1419.T",
+          "sector": "建設業",
+          "atr": 80.71428571428571,
+          "turnover": 882951300.0,
+          "close": 2079.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2590.T",
+          "sector": "食料品",
+          "atr": 79.64285714285714,
+          "turnover": 566155200.0,
+          "close": 2743.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4071.T",
+          "sector": "情報・通信業",
+          "atr": 93.71428571428571,
+          "turnover": 581515900.0,
+          "close": 1901.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4776.T",
+          "sector": "情報・通信業",
+          "atr": 124.28571428571429,
+          "turnover": 666549900.0,
+          "close": 2617.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4967.T",
+          "sector": "化学",
+          "atr": 157.28571428571428,
+          "turnover": 2429214000.0,
+          "close": 6070.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6753.T",
+          "sector": "電気機器",
+          "atr": 20.571428571428573,
+          "turnover": 2061279000.0,
+          "close": 423.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 886449.8901295001
+    },
+    {
+      "date": "2026-12-03",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00",
+      "coverage": 0.991334958028703,
+      "candidates": [
+        {
+          "ticker": "1419.T",
+          "sector": "建設業",
+          "atr": 75.85714285714286,
+          "turnover": 1178811900.0,
+          "close": 2037.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2590.T",
+          "sector": "食料品",
+          "atr": 76.0,
+          "turnover": 660690000.0,
+          "close": 2700.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4071.T",
+          "sector": "情報・通信業",
+          "atr": 93.07142857142857,
+          "turnover": 655699200.0,
+          "close": 1924.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4967.T",
+          "sector": "化学",
+          "atr": 153.92857142857142,
+          "turnover": 3356467200.0,
+          "close": 6144.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6072.T",
+          "sector": "サービス業",
+          "atr": 104.57142857142857,
+          "turnover": 1797974500.0,
+          "close": 749.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "7261.T",
+          "sector": "輸送用機器",
+          "atr": 27.785714285714285,
+          "turnover": 14391292900.0,
+          "close": 1039.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "9166.T",
+          "sector": "サービス業",
+          "atr": 26.642857142857142,
+          "turnover": 673919400.0,
+          "close": 609.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 886449.8901295001
+    },
+    {
+      "date": "2026-12-04",
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00",
+      "coverage": 0.9926888708367181,
+      "candidates": [
+        {
+          "ticker": "1419.T",
+          "sector": "建設業",
+          "atr": 74.92857142857143,
+          "turnover": 1165233600.0,
+          "close": 1998.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2590.T",
+          "sector": "食料品",
+          "atr": 76.0,
+          "turnover": 534886400.0,
+          "close": 2696.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2685.T",
+          "sector": "小売業",
+          "atr": 82.14285714285714,
+          "turnover": 1109144400.0,
+          "close": 2902.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "3350.T",
+          "sector": "その他金融業",
+          "atr": 12.285714285714286,
+          "turnover": 5712322000.0,
+          "close": 140.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4071.T",
+          "sector": "情報・通信業",
+          "atr": 83.85714285714286,
+          "turnover": 518097000.0,
+          "close": 1865.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6412.T",
+          "sector": "機械",
+          "atr": 44.5,
+          "turnover": 853914400.0,
+          "close": 1973.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "9519.T",
+          "sector": "電気・ガス業",
+          "atr": 25.214285714285715,
+          "turnover": 930298600.0,
+          "close": 626.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 886449.8901295001
+    }
+  ],
+  "fills": [
+    {
+      "date": "2026-11-25",
+      "ticker": "7012.T",
+      "side": "buy",
+      "shares": 300,
+      "price": 1519.4557,
+      "fee": 478.6285455,
+      "signal_date": "2026-11-24",
+      "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "strategy_kind": "bb",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-25",
+      "ticker": "5713.T",
+      "side": "buy",
+      "shares": 100,
+      "price": 5268.5801,
+      "fee": 553.2009105,
+      "signal_date": "2026-11-24",
+      "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "strategy_kind": "bb",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-25",
+      "ticker": "5838.T",
+      "side": "buy",
+      "shares": 100,
+      "price": 3886.1655,
+      "fee": 408.0473775,
+      "signal_date": "2026-11-24",
+      "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "strategy_kind": "bb",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-25",
+      "ticker": "5711.T",
+      "side": "buy",
+      "shares": 100,
+      "price": 3481.044,
+      "fee": 365.5096199999999,
+      "signal_date": "2026-11-24",
+      "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "strategy_kind": "bb",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-25",
+      "ticker": "6674.T",
+      "side": "buy",
+      "shares": 100,
+      "price": 3919.1754,
+      "fee": 411.513417,
+      "signal_date": "2026-11-24",
+      "decision_recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "strategy_kind": "bb",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    }
+  ],
+  "equity": [
+    {
+      "date": "2026-11-24",
+      "equity": 3000000.0,
+      "cash": 3000000.0,
+      "positions": 0,
+      "coverage": 0.9964798266991606,
+      "recorded_at": "2026-11-25T06:18:13.219067+09:00"
+    },
+    {
+      "date": "2026-11-25",
+      "equity": 2964091.93797125,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9888979149742757,
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-26",
+      "equity": 3019017.70529625,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9888979149742757,
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-27",
+      "equity": 3159777.4671955,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9888979149742757,
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00"
+    },
+    {
+      "date": "2026-11-30",
+      "equity": 3223491.3572925003,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9989168697535878,
+      "recorded_at": "2026-12-01T09:08:10.788748+09:00"
+    },
+    {
+      "date": "2026-12-01",
+      "equity": 3263037.9097665,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9910641754670999,
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
+    },
+    {
+      "date": "2026-12-02",
+      "equity": 3254199.8544787504,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9910641754670999,
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00"
+    },
+    {
+      "date": "2026-12-03",
+      "equity": 3333542.6220055,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.991334958028703,
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-04",
+      "equity": 3223141.82968225,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9926888708367181,
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00"
+    }
+  ],
+  "events": [],
+  "issues": [],
+  "status": "observing",
+  "last_attempt_at": "2026-12-05T01:07:15.181362+09:00",
+  "latest_data_session": "2026-12-04",
+  "coverage": 0.9929596533983212,
+  "observations": [
+    {
+      "date": "2026-11-24",
+      "recorded_at": "2026-11-25T06:18:13.219067+09:00",
+      "bars": {
+        "5253.T": {
+          "open": 1261.0,
+          "high": 1268.0,
+          "low": 1202.0,
+          "close": 1202.0,
+          "volume": 995700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6250.T": {
+          "open": 3455.0,
+          "high": 3545.0,
+          "low": 3440.0,
+          "close": 3500.0,
+          "volume": 192800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "3993.T": {
+          "open": 2725.0,
+          "high": 2731.0,
+          "low": 2588.0,
+          "close": 2609.0,
+          "volume": 589000.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7456.T": {
+          "open": 4545.0,
+          "high": 4615.0,
+          "low": 4480.0,
+          "close": 4530.0,
+          "volume": 158300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7047.T": {
+          "open": 1150.0,
+          "high": 1166.0,
+          "low": 1093.0,
+          "close": 1105.0,
+          "volume": 472800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1560.5,
+          "high": 1611.5,
+          "low": 1522.0,
+          "close": 1565.5,
+          "volume": 22260100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4072.0,
+          "high": 4124.0,
+          "low": 3962.0,
+          "close": 3967.0,
+          "volume": 624500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 4050.0,
+          "high": 4147.0,
+          "low": 3912.0,
+          "close": 3980.0,
+          "volume": 3675600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "8508.T": {
+          "open": 635.0,
+          "high": 635.0,
+          "low": 618.0,
+          "close": 621.0,
+          "volume": 1235900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4275.T": {
+          "open": 1457.0,
+          "high": 1490.0,
+          "low": 1414.0,
+          "close": 1441.0,
+          "volume": 630300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "2780.T": {
+          "open": 3125.0,
+          "high": 3200.0,
+          "low": 3065.0,
+          "close": 3095.0,
+          "volume": 202700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "215A.T": {
+          "open": 1263.0,
+          "high": 1271.0,
+          "low": 1239.0,
+          "close": 1239.0,
+          "volume": 1112700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "3498.T": {
+          "open": 6340.0,
+          "high": 6340.0,
+          "low": 6150.0,
+          "close": 6200.0,
+          "volume": 240500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "8600.T": {
+          "open": 894.0,
+          "high": 910.0,
+          "low": 891.0,
+          "close": 902.0,
+          "volume": 680400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "9722.T": {
+          "open": 2672.0,
+          "high": 2681.0,
+          "low": 2617.0,
+          "close": 2644.0,
+          "volume": 218500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7868.T": {
+          "open": 451.0,
+          "high": 452.0,
+          "low": 441.0,
+          "close": 443.0,
+          "volume": 1156300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4165.T": {
+          "open": 333.0,
+          "high": 333.0,
+          "low": 276.0,
+          "close": 282.0,
+          "volume": 5407900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5702.T": {
+          "open": 1392.0,
+          "high": 1403.0,
+          "low": 1371.0,
+          "close": 1374.0,
+          "volume": 375200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "8698.T": {
+          "open": 554.0,
+          "high": 556.0,
+          "low": 543.0,
+          "close": 543.0,
+          "volume": 2190900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 5668.0,
+          "high": 5749.0,
+          "low": 5516.0,
+          "close": 5567.0,
+          "volume": 3354600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5703.T": {
+          "open": 2350.0,
+          "high": 2390.0,
+          "low": 2330.0,
+          "close": 2340.0,
+          "volume": 419300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6432.T": {
+          "open": 6930.0,
+          "high": 6940.0,
+          "low": 6730.0,
+          "close": 6800.0,
+          "volume": 231300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 392.0,
+          "high": 398.20001220703125,
+          "low": 391.20001220703125,
+          "close": 395.8999938964844,
+          "volume": 27614150.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "290A.T": {
+          "open": 913.0,
+          "high": 932.0,
+          "low": 888.0,
+          "close": 896.0,
+          "volume": 1017900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5541.T": {
+          "open": 2037.0,
+          "high": 2067.0,
+          "low": 1988.0,
+          "close": 1997.0,
+          "volume": 352700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "9247.T": {
+          "open": 1333.0,
+          "high": 1357.0,
+          "low": 1317.0,
+          "close": 1333.0,
+          "volume": 574500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "2980.T": {
+          "open": 1670.0,
+          "high": 1672.0,
+          "low": 1543.0,
+          "close": 1565.0,
+          "volume": 540900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5741.T": {
+          "open": 1660.0,
+          "high": 1681.0,
+          "low": 1636.0,
+          "close": 1648.0,
+          "volume": 1190200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 605.7999877929688,
+          "high": 617.2999877929688,
+          "low": 603.0,
+          "close": 610.2000122070312,
+          "volume": 39655070.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5246.T": {
+          "open": 780.0,
+          "high": 794.0,
+          "low": 747.0,
+          "close": 767.0,
+          "volume": 756900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3722.0,
+          "high": 3735.0,
+          "low": 3615.0,
+          "close": 3640.0,
+          "volume": 1578400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9964798266991606,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-25",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "bars": {
+        "5713.T": {
+          "open": 5267.0,
+          "high": 5432.0,
+          "low": 5198.0,
+          "close": 5422.0,
+          "volume": 3661000.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 3918.0,
+          "high": 3948.0,
+          "low": 3712.0,
+          "close": 3738.0,
+          "volume": 1072400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 3885.0,
+          "high": 3897.0,
+          "low": 3645.0,
+          "close": 3682.0,
+          "volume": 5618900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3480.0,
+          "high": 3537.0,
+          "low": 3464.0,
+          "close": 3524.0,
+          "volume": 1601700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 595.0,
+          "high": 597.7999877929688,
+          "low": 588.7000122070312,
+          "close": 595.0,
+          "volume": 34037310.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 392.5,
+          "high": 395.79998779296875,
+          "low": 390.8999938964844,
+          "close": 394.70001220703125,
+          "volume": 15855710.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1519.0,
+          "high": 1519.0,
+          "low": 1462.0,
+          "close": 1479.5,
+          "volume": 19308500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9888979149742757,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "bars": {
+        "5713.T": {
+          "open": 5619.0,
+          "high": 5860.0,
+          "low": 5580.0,
+          "close": 5747.0,
+          "volume": 3183700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 3795.0,
+          "high": 3860.0,
+          "low": 3753.0,
+          "close": 3760.0,
+          "volume": 601300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 3612.0,
+          "high": 3835.0,
+          "low": 3608.0,
+          "close": 3756.0,
+          "volume": 5023300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3642.0,
+          "high": 3699.0,
+          "low": 3607.0,
+          "close": 3617.0,
+          "volume": 1192200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 600.0,
+          "high": 606.9000244140625,
+          "low": 596.5,
+          "close": 598.9000244140625,
+          "volume": 25589720.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 396.8999938964844,
+          "high": 398.70001220703125,
+          "low": 393.6000061035156,
+          "close": 394.6000061035156,
+          "volume": 17100680.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1500.0,
+          "high": 1511.5,
+          "low": 1470.0,
+          "close": 1491.5,
+          "volume": 10632100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9888979149742757,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-27",
+      "recorded_at": "2026-11-28T05:00:09.323137+09:00",
+      "bars": {
+        "6674.T": {
+          "open": 3780.0,
+          "high": 3947.0,
+          "low": 3779.0,
+          "close": 3939.0,
+          "volume": 614800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6753.T": {
+          "open": 459.0,
+          "high": 466.0,
+          "low": 452.0,
+          "close": 454.0,
+          "volume": 4098600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 602.0,
+          "high": 612.0,
+          "low": 598.2000122070312,
+          "close": 611.2999877929688,
+          "volume": 14634300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "9627.T": {
+          "open": 5180.0,
+          "high": 5240.0,
+          "low": 5110.0,
+          "close": 5110.0,
+          "volume": 192900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4996.T": {
+          "open": 588.0,
+          "high": 595.0,
+          "low": 583.0,
+          "close": 592.0,
+          "volume": 904300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 5847.0,
+          "high": 6190.0,
+          "low": 5785.0,
+          "close": 6140.0,
+          "volume": 2810800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 3750.0,
+          "high": 4080.0,
+          "low": 3692.0,
+          "close": 4080.0,
+          "volume": 7731100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3654.0,
+          "high": 3848.0,
+          "low": 3646.0,
+          "close": 3841.0,
+          "volume": 1326700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 397.0,
+          "high": 402.3999938964844,
+          "low": 397.0,
+          "close": 401.3999938964844,
+          "volume": 14016470.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1510.0,
+          "high": 1596.5,
+          "low": 1503.5,
+          "close": 1588.0,
+          "volume": 15904800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9888979149742757,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-11-30",
+      "recorded_at": "2026-12-01T09:08:10.788748+09:00",
+      "bars": {
+        "5838.T": {
+          "open": 4136.0,
+          "high": 4146.0,
+          "low": 3901.0,
+          "close": 3915.0,
+          "volume": 3077700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4050.0,
+          "high": 4084.0,
+          "low": 3991.0,
+          "close": 4032.0,
+          "volume": 946600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 407.29998779296875,
+          "high": 409.20001220703125,
+          "low": 405.5,
+          "close": 407.8999938964844,
+          "volume": 17958220.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6753.T": {
+          "open": 457.0,
+          "high": 458.0,
+          "low": 434.0,
+          "close": 434.0,
+          "volume": 8095600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 621.2999877929688,
+          "high": 626.0,
+          "low": 617.5999755859375,
+          "close": 624.7000122070312,
+          "volume": 18272020.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3945.0,
+          "high": 4004.0,
+          "low": 3913.0,
+          "close": 3978.0,
+          "volume": 1430700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6340.0,
+          "high": 6567.0,
+          "low": 6288.0,
+          "close": 6542.0,
+          "volume": 4802700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1622.0,
+          "high": 1652.5,
+          "low": 1602.5,
+          "close": 1645.0,
+          "volume": 17312100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9989168697535878,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-01",
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00",
+      "bars": {
+        "5711.T": {
+          "open": 3940.0,
+          "high": 4007.0,
+          "low": 3871.0,
+          "close": 3963.0,
+          "volume": 997200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 3862.0,
+          "high": 4079.0,
+          "low": 3845.0,
+          "close": 4040.0,
+          "volume": 2631200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4082.0,
+          "high": 4335.0,
+          "low": 4032.0,
+          "close": 4259.0,
+          "volume": 1121900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6392.0,
+          "high": 6522.0,
+          "low": 6287.0,
+          "close": 6424.0,
+          "volume": 3761400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1660.0,
+          "high": 1710.0,
+          "low": 1639.0,
+          "close": 1704.0,
+          "volume": 15460800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 626.0,
+          "high": 630.9000244140625,
+          "low": 621.0999755859375,
+          "close": 628.2999877929688,
+          "volume": 15789020.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 407.6000061035156,
+          "high": 411.5,
+          "low": 406.6000061035156,
+          "close": 411.0,
+          "volume": 21434510.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9910641754670999,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-02",
+      "recorded_at": "2026-12-02T18:05:39.972936+09:00",
+      "bars": {
+        "6753.T": {
+          "open": 420.0,
+          "high": 428.0,
+          "low": 418.0,
+          "close": 423.0,
+          "volume": 4873000.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4967.T": {
+          "open": 6145.0,
+          "high": 6154.0,
+          "low": 6027.0,
+          "close": 6070.0,
+          "volume": 400200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4345.0,
+          "high": 4405.0,
+          "low": 4243.0,
+          "close": 4253.0,
+          "volume": 820200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1419.T": {
+          "open": 2148.0,
+          "high": 2150.0,
+          "low": 2077.0,
+          "close": 2079.0,
+          "volume": 424700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 4080.0,
+          "high": 4081.0,
+          "low": 3920.0,
+          "close": 3920.0,
+          "volume": 1384500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6624.0,
+          "high": 6638.0,
+          "low": 6316.0,
+          "close": 6316.0,
+          "volume": 2802300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 414.29998779296875,
+          "high": 415.3999938964844,
+          "low": 411.8999938964844,
+          "close": 411.8999938964844,
+          "volume": 22340980.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 4110.0,
+          "high": 4182.0,
+          "low": 4032.0,
+          "close": 4047.0,
+          "volume": 1886500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4071.T": {
+          "open": 1953.0,
+          "high": 1956.0,
+          "low": 1901.0,
+          "close": 1901.0,
+          "volume": 305900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4776.T": {
+          "open": 2626.0,
+          "high": 2648.0,
+          "low": 2596.0,
+          "close": 2617.0,
+          "volume": 254700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 636.5999755859375,
+          "high": 643.5,
+          "low": 630.7999877929688,
+          "close": 632.0999755859375,
+          "volume": 22832020.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1743.5,
+          "high": 1768.5,
+          "low": 1717.5,
+          "close": 1724.5,
+          "volume": 16440900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "2590.T": {
+          "open": 2750.0,
+          "high": 2773.0,
+          "low": 2724.0,
+          "close": 2743.0,
+          "volume": 206400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9910641754670999,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-03",
+      "recorded_at": "2026-12-03T22:33:12.729518+09:00",
+      "bars": {
+        "5838.T": {
+          "open": 4102.0,
+          "high": 4126.0,
+          "low": 3862.0,
+          "close": 3933.0,
+          "volume": 2621900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4360.0,
+          "high": 4496.0,
+          "low": 4324.0,
+          "close": 4465.0,
+          "volume": 1060200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4071.T": {
+          "open": 1902.0,
+          "high": 1932.0,
+          "low": 1879.0,
+          "close": 1924.0,
+          "volume": 340800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1758.0,
+          "high": 1824.0,
+          "low": 1755.0,
+          "close": 1806.0,
+          "volume": 15860700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "9166.T": {
+          "open": 611.0,
+          "high": 615.0,
+          "low": 603.0,
+          "close": 609.0,
+          "volume": 1106600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 414.1000061035156,
+          "high": 419.29998779296875,
+          "low": 414.1000061035156,
+          "close": 418.79998779296875,
+          "volume": 15062140.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6666.0,
+          "high": 6748.0,
+          "low": 6469.0,
+          "close": 6622.0,
+          "volume": 2944100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6072.T": {
+          "open": 749.0,
+          "high": 820.0,
+          "low": 740.0,
+          "close": 749.0,
+          "volume": 2400500.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4967.T": {
+          "open": 6074.0,
+          "high": 6465.0,
+          "low": 6037.0,
+          "close": 6144.0,
+          "volume": 546300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1419.T": {
+          "open": 2052.0,
+          "high": 2082.0,
+          "low": 2015.0,
+          "close": 2037.0,
+          "volume": 578700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 631.2999877929688,
+          "high": 643.2999877929688,
+          "low": 631.2999877929688,
+          "close": 641.5999755859375,
+          "volume": 19310780.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "2590.T": {
+          "open": 2735.0,
+          "high": 2755.0,
+          "low": 2695.0,
+          "close": 2700.0,
+          "volume": 244700.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7261.T": {
+          "open": 1059.0,
+          "high": 1063.5,
+          "low": 1035.0,
+          "close": 1039.0,
+          "volume": 13851100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 3983.0,
+          "high": 4097.0,
+          "low": 3980.0,
+          "close": 4066.0,
+          "volume": 1276800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.991334958028703,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-04",
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00",
+      "bars": {
+        "2590.T": {
+          "open": 2673.0,
+          "high": 2713.0,
+          "low": 2627.0,
+          "close": 2696.0,
+          "volume": 198400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4071.T": {
+          "open": 1918.0,
+          "high": 1930.0,
+          "low": 1865.0,
+          "close": 1865.0,
+          "volume": 277800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "9519.T": {
+          "open": 650.0,
+          "high": 650.0,
+          "low": 621.0,
+          "close": 626.0,
+          "volume": 1486100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1419.T": {
+          "open": 2016.0,
+          "high": 2023.0,
+          "low": 1974.0,
+          "close": 1998.0,
+          "volume": 583200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 644.0,
+          "high": 647.2999877929688,
+          "low": 622.4000244140625,
+          "close": 623.9000244140625,
+          "volume": 40207930.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 4089.0,
+          "high": 4099.0,
+          "low": 3869.0,
+          "close": 3869.0,
+          "volume": 1656100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4475.0,
+          "high": 4529.0,
+          "low": 4258.0,
+          "close": 4299.0,
+          "volume": 783900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6412.T": {
+          "open": 1970.0,
+          "high": 1982.0,
+          "low": 1943.0,
+          "close": 1973.0,
+          "volume": 432800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1849.5,
+          "high": 1864.0,
+          "low": 1766.0,
+          "close": 1771.5,
+          "volume": 17399600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "3350.T": {
+          "open": 150.0,
+          "high": 156.0,
+          "low": 139.0,
+          "close": 140.0,
+          "volume": 40802300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "2685.T": {
+          "open": 2900.0,
+          "high": 2923.0,
+          "low": 2841.0,
+          "close": 2902.0,
+          "volume": 382200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 417.79998779296875,
+          "high": 419.20001220703125,
+          "low": 411.1000061035156,
+          "close": 411.20001220703125,
+          "volume": 17701130.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 3863.0,
+          "high": 3863.0,
+          "low": 3620.0,
+          "close": 3643.0,
+          "volume": 4182900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6750.0,
+          "high": 6803.0,
+          "low": 6258.0,
+          "close": 6273.0,
+          "volume": 3391100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9926888708367181,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    }
+  ]
+}

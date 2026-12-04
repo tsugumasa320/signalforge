@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>フォワードテスト — DUKE 第2ステージ・5分割</title>
+  <style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 2rem;
+  background: #0b1220;
+  border-bottom: 1px solid #334155;
+  font-size: 0.875rem;
+}
+nav a { color: var(--accent); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .active { color: var(--text); font-weight: 600; }
+header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #334155;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.metric {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  border: 1px solid #334155;
+}
+.metric label { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+.metric value { display: block; font-size: 1.35rem; font-weight: 600; margin-top: 0.25rem; }
+.metric small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+.metric.positive value { color: var(--green); }
+.metric.negative value { color: var(--red); }
+section, .card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid #334155;
+}
+section h2, .card h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--muted); }
+section h3 { margin: 1rem 0 0.5rem; font-size: 0.95rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #334155; }
+th { color: var(--muted); font-weight: 500; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.muted { color: var(--muted); }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: #334155;
+}
+.badge.positive { color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+.badge.negative { color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.equity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.equity-card {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.equity-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.equity-card-head a { color: var(--text); text-decoration: none; }
+.equity-card-head a:hover { color: var(--accent); text-decoration: underline; }
+.equity-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.equity-card-stats strong { color: var(--text); }
+.equity-svg-wrap { width: 100%; line-height: 0; }
+.equity-svg-wrap svg { width: 100%; height: auto; display: block; }
+ul.compact { margin: 0.25rem 0; padding-left: 1.25rem; }
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+a { color: var(--accent); }
+.info-box {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  max-width: 100%;
+}
+.tip-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #64748b;
+  color: #cbd5e1;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  flex: 0 0 auto;
+  background: rgba(15, 23, 42, 0.55);
+}
+.tip-mark:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tip-bubble {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 40;
+  width: min(18rem, 70vw);
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #020617;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+.tip:hover .tip-bubble,
+.tip:focus-within .tip-bubble { display: block; }
+th .tip-bubble, .metric .tip-bubble { left: 0; }
+@media (max-width: 640px) {
+  .tip-bubble { width: min(16rem, 85vw); }
+}
+</style>
+</head>
+<body>
+<nav>
+<a href="../index.html">🏠 ホーム</a>
+<a href="../index.html#paper" class="active">📈 フォワードテスト</a>
+<a href="../screen/trend.html">🔍 トレンド・スクリーニング</a>
+<a href="../ai/index.html">AIトライアル</a>
+<a href="../research/index.html">🔎 最新の検証状況</a>
+<a href="../index.html#guides">📚 戦略解説</a>
+</nav>
+<header>
+  <h1>フォワードテスト — DUKE 第2ステージ・5分割</h1>
+  <p>日々の判断と仮想約定を保存</p>
+</header>
+<main>
+
+    <div class="metrics">
+      <div class="metric"><label>評価額</label><value>¥3,000,000</value></div>
+      <div class="metric"><label>リターン</label><value>+0.00%</value></div>
+      <div class="metric"><label>最大DD</label><value>0.00%</value></div>
+      <div class="metric" title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）"><label>PF</label><value>—</value><small>決済なし</small></div>
+      <div class="metric" title="日次リターン8日（変動なし・標準偏差0のため算出不可）"><label>Sharpe</label><value>—</value><small>変動なし</small></div>
+      <div class="metric"><label>保有銘柄数</label><value>0</value></div>
+      <div class="metric"><label>約定件数</label><value>0</value></div>
+      <div class="metric"><label>現金</label><value>¥3,000,000</value></div>
+    </div>
+    
+        <section id="equity-curve"><h2>資産曲線 &amp; ドローダウン</h2><p class="muted">初期資金 ¥3,000,000 からの評価額推移とピークからの下落率です。比較用に指数ETF保有を点線で重ねています。</p><div style="height:460px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="equity-curve-duke_stage2" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("equity-curve-duke_stage2")) {                    Plotly.newPlot(                        "equity-curve-duke_stage2",                        [{"customdata":[[0.0,0],[0.0,0],[0.0,0],[0.0,0],[0.0,0],[0.0,0],[0.0,0],[0.0,0],[0.0,0]],"hovertemplate":"\u003cb\u003e%{fullData.name}\u003c\u002fb\u003e\u003cbr\u003e\u8a55\u4fa1\u984d: \u00a5%{y:,.0f} (%{customdata[0]:+.2f}%) \u00b7 \u4fdd\u6709 %{customdata[1]}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#38bdf8","width":2.8},"marker":{"size":6},"mode":"lines+markers","name":"DUKE \u7b2c2\u30b9\u30c6\u30fc\u30b8\u30fb5\u5206\u5272","x":["2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04"],"y":[3000000.0,3000000.0,3000000.0,3000000.0,3000000.0,3000000.0,3000000.0,3000000.0,3000000.0],"type":"scatter","xaxis":"x","yaxis":"y"},{"customdata":[0.0,-0.26239500000000415,0.3737492329031644,2.396343030844239,4.582059669189076,5.169262072160907,5.789089043213513,7.338661448655159,4.451571352486505],"hovertemplate":"\u003cb\u003e%{fullData.name}\u003c\u002fb\u003e\u003cbr\u003e\u8a55\u4fa1\u984d: \u00a5%{y:,.0f} (%{customdata:+.2f}%)\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#94a3b8","dash":"dash","width":1.6},"mode":"lines","name":"\u65e5\u7d4c225 ETF\u4fdd\u6709","x":["2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04"],"y":[3000000.0,2992128.15,3011212.476987095,3071890.290925327,3137461.7900756723,3155077.8621648275,3173672.671296405,3220159.843459655,3133547.140574595],"type":"scatter","xaxis":"x","yaxis":"y"},{"customdata":[0.0,0.2865978066560082,0.2614302827080195,1.972714390472019,3.608503606442004,4.388650768529989,4.615143123962007,6.351594755673995,4.438985816426011],"hovertemplate":"\u003cb\u003e%{fullData.name}\u003c\u002fb\u003e\u003cbr\u003e\u8a55\u4fa1\u984d: \u00a5%{y:,.0f} (%{customdata:+.2f}%)\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#cbd5e1","dash":"dot","width":1.6},"mode":"lines","name":"TOPIX ETF\u4fdd\u6709","x":["2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04"],"y":[3000000.0,3008597.9341996806,3007842.9084812403,3059181.4317141604,3108255.10819326,3131659.5230559,3138454.29371886,3190547.84267022,3133169.5744927805],"type":"scatter","xaxis":"x","yaxis":"y"},{"fill":"tozeroy","fillcolor":"rgba(249,115,22,0.18)","hovertemplate":"\u30c9\u30ed\u30fc\u30c0\u30a6\u30f3: %{y:.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#f97316","width":1.8},"mode":"lines","name":"\u30c9\u30ed\u30fc\u30c0\u30a6\u30f3 (%)","showlegend":false,"x":["2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04"],"y":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"type":"scatter","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"matches":"x2","showticklabels":false,"gridcolor":"rgba(148,163,184,0.12)"},"yaxis":{"anchor":"x","domain":[0.3676,1.0],"title":{"text":"\u8a55\u4fa1\u984d\uff08\u5186\uff09"},"tickprefix":"\u00a5","tickformat":",","range":[2964764.3467848413,3247523.6466748137],"gridcolor":"rgba(148,163,184,0.15)"},"xaxis2":{"anchor":"y2","domain":[0.0,1.0],"gridcolor":"rgba(148,163,184,0.12)"},"yaxis2":{"anchor":"x2","domain":[0.0,0.2976],"title":{"text":"DD (%)"},"ticksuffix":"%","range":[-5.0,0.5],"gridcolor":"rgba(148,163,184,0.15)"},"shapes":[{"line":{"color":"#64748b","dash":"dot"},"opacity":0.75,"type":"line","x0":0,"x1":1,"xref":"x domain","y0":3000000.0,"y1":3000000.0,"yref":"y"},{"line":{"color":"#64748b","dash":"dot"},"opacity":0.7,"type":"line","x0":0,"x1":1,"xref":"x2 domain","y0":0,"y1":0,"yref":"y2"}],"margin":{"l":78,"r":24,"t":48,"b":36},"legend":{"font":{"size":11},"orientation":"h","yanchor":"bottom","y":1.03,"xanchor":"left","x":0},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(15,23,42,0.55)","height":460,"hovermode":"x unified"},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div></section>
+        <section><h2>DUKE 第2ステージ・5分割</h2><p>登録日：2026-11-21。状態：観測中</p>
+        <p>登録後の取引日から判断を記録し、保存した注文を次の取引日の始値で仮想約定します。初期資金は各300万円。過去の研究リターンを引き継ぎません。</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>戦略</th><th>状態</th><th>登録日</th><th>最終観測日</th><th>評価額</th><th>リターン</th><th>最大DD</th><th title="プロフィットファクター（確定決済の総利益 ÷ 総損失。決済なしは —、損失0は ∞）">PF</th><th title="シャープレシオ（日次評価額リターン・年率換算√252・無リスク金利0%。変動なし/観測不足は —）">Sharpe</th><th>約定件数</th></tr></thead><tbody><tr><td><a href='../forward/bb_rsi_120.html'>BB下限＋RSI・120日保有</a></td><td>観測中</td><td>2026-11-21</td><td>2026-12-04</td><td>¥3,000,000</td><td>+0.00%</td><td>0.00%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td title="日次リターン8日（変動なし・標準偏差0のため算出不可）">—</td><td>0</td></tr><tr><td><a href='../forward/duke_bull_bb_bear.html'>地合い切替 SMA200：上昇DUKE／下落BB＋RSI</a></td><td>観測中</td><td>2026-11-22</td><td>2026-12-04</td><td>¥3,223,142</td><td>+7.44%</td><td>-3.31%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td class="positive" title="日次リターン8日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい">5.99</td><td>5</td></tr><tr><td><a href='../forward/duke_bull_bb_bear_sma150.html'>地合い切替 SMA150：上昇DUKE／下落BB＋RSI</a></td><td>観測中</td><td>2026-11-22</td><td>2026-12-04</td><td>¥3,223,142</td><td>+7.44%</td><td>-3.31%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td class="positive" title="日次リターン8日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい">5.99</td><td>5</td></tr><tr><td><a href='../forward/duke_bull_bb_bear_sma250.html'>地合い切替 SMA250：上昇DUKE／下落BB＋RSI</a></td><td>観測中</td><td>2026-11-22</td><td>2026-12-04</td><td>¥3,321,659</td><td>+10.72%</td><td>-1.20%</td><td class="positive" title="確定5件（総利益 ¥321,659 / 総損失 ¥0）">∞</td><td class="positive" title="日次リターン8日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい">11.32</td><td>10</td></tr><tr><td><a href='../forward/duke_stage2.html'>DUKE 第2ステージ・5分割</a></td><td>観測中</td><td>2026-11-21</td><td>2026-12-04</td><td>¥3,000,000</td><td>+0.00%</td><td>0.00%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td title="日次リターン8日（変動なし・標準偏差0のため算出不可）">—</td><td>0</td></tr><tr><td><a href='../forward/nikkei_hold.html'>日経225 ETF保有</a></td><td>観測中</td><td>2026-11-21</td><td>2026-12-04</td><td>¥3,133,547</td><td>+4.45%</td><td>-2.69%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td class="positive" title="日次リターン8日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい">5.73</td><td>1</td></tr><tr><td><a href='../forward/rsi_recovery_120.html'>200日線上のRSI回復・120日保有</a></td><td>観測中</td><td>2026-11-21</td><td>2026-12-04</td><td>¥3,000,000</td><td>+0.00%</td><td>0.00%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td title="日次リターン8日（変動なし・標準偏差0のため算出不可）">—</td><td>0</td></tr><tr><td><a href='../forward/topix_hold.html'>TOPIX ETF保有</a></td><td>観測中</td><td>2026-11-21</td><td>2026-12-04</td><td>¥3,133,170</td><td>+4.44%</td><td>-1.80%</td><td title="確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）">—</td><td class="positive" title="日次リターン8日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい">7.41</td><td>1</td></tr></tbody></table></div><p class="muted" style="font-size:0.8rem;margin-top:0.4rem;">※ PF（プロフィットファクター）は確定決済の総利益 ÷ 総損失（手数料・滑り込み。決済なしは —、損失0で利益のみは ∞）。Sharpe（シャープレシオ）は日次評価額リターンの年率換算（√252、無リスク金利0%、変動なし・観測不足は —。観測日数が少ない期間はブレが大きくなります）。</p></section><p class="muted">本検証は研究目的で、投資助言ではありません。<a href="../research/index.html">正しい方法による検証結果を見る →</a></p><section><h2>売買条件</h2><p>DUKEは財務条件なし・第2ステージ・最大5銘柄・1銘柄20%を5分割・同業種2銘柄まで・100株単位。日経225とTOPIXは各ETFを10口単位で購入して保有します。全口座で配当・分配金を除いた価格ベースの成績です。</p>
+        <p>片道費用0.105%・滑り0.03%。日足による約定推定で、実際の約定記録ではありません。分割は保存データで調整し、欠損や不明な大幅変動が出た口座は要確認として停止します。</p>
+        <p>DUKEは日経225 ETFが200日線より上のとき、移動平均線が上昇基調の銘柄から、持ち合い後の52週高値突破・前日の出来高増・売買代金5億円以上を選びます。利益がある場合に分割して追加し、損切り線または252取引日で売却します。</p>
+        <p>BB下限＋RSIは終値が前日時点の20日ボリンジャーバンド下限（−2σ）以下、前日のRSI14が30以下で購入候補。RSI回復は前々日から前日にRSI14が35を上抜き、当日終値が前日時点の200日EMAより上の銘柄を選びます。RSIは単純平均式です。両戦略とも日経225 ETFが200日線より上・売買代金5億円以上が条件。最大5銘柄・同業種2銘柄・100株単位・1銘柄20%を一括購入。追加購入・固定利確なし、前日時点のATR14の2倍で損切り、最大120取引日で売却します。</p>
+        <p>個別株3戦略の対象は登録時の国内株一覧全件。毎回の取得率が95%未満なら新規注文を停止します。長期参考比較とは数量・配当調整の条件が異なり、実用的な条件での再検証です。</p></section>
+        <section><h2>保有</h2><ul><li>保有なし</li></ul><h2>次回の注文</h2><ul><li>注文なし</li></ul></section>
+        <section><h2>約定記録</h2><div style="overflow-x:auto"><table><thead><tr><th>日付</th><th>銘柄</th><th>戦略種別</th><th>売買</th><th>数量</th><th>価格</th><th>費用</th><th>確定損益</th></tr></thead><tbody><tr><td colspan="8">まだ約定はありません</td></tr></tbody></table></div></section>
+        <section><h2>確認が必要な事項</h2><ul><li>記録された停止理由はありません。企業行動を完全に検証したことを意味しません。</li></ul></section>
+        <p><a href="duke_stage2.json">判断・注文・約定の記録</a></p>
+</main>
+<footer>
+  Generated 2026-12-04 17:39 UTC ·
+  <a href="https://github.com/tsugumasa320/signalforge">SignalForge</a>
+</footer>
+</body>
+</html>

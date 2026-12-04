@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>正しい方法による検証結果 — SignalForge</title>
+  <style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 2rem;
+  background: #0b1220;
+  border-bottom: 1px solid #334155;
+  font-size: 0.875rem;
+}
+nav a { color: var(--accent); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .active { color: var(--text); font-weight: 600; }
+header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #334155;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.metric {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  border: 1px solid #334155;
+}
+.metric label { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+.metric value { display: block; font-size: 1.35rem; font-weight: 600; margin-top: 0.25rem; }
+.metric small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+.metric.positive value { color: var(--green); }
+.metric.negative value { color: var(--red); }
+section, .card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid #334155;
+}
+section h2, .card h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--muted); }
+section h3 { margin: 1rem 0 0.5rem; font-size: 0.95rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #334155; }
+th { color: var(--muted); font-weight: 500; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.muted { color: var(--muted); }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: #334155;
+}
+.badge.positive { color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+.badge.negative { color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.equity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.equity-card {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.equity-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.equity-card-head a { color: var(--text); text-decoration: none; }
+.equity-card-head a:hover { color: var(--accent); text-decoration: underline; }
+.equity-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.equity-card-stats strong { color: var(--text); }
+.equity-svg-wrap { width: 100%; line-height: 0; }
+.equity-svg-wrap svg { width: 100%; height: auto; display: block; }
+ul.compact { margin: 0.25rem 0; padding-left: 1.25rem; }
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+a { color: var(--accent); }
+.info-box {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  max-width: 100%;
+}
+.tip-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #64748b;
+  color: #cbd5e1;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  flex: 0 0 auto;
+  background: rgba(15, 23, 42, 0.55);
+}
+.tip-mark:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tip-bubble {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 40;
+  width: min(18rem, 70vw);
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #020617;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+.tip:hover .tip-bubble,
+.tip:focus-within .tip-bubble { display: block; }
+th .tip-bubble, .metric .tip-bubble { left: 0; }
+@media (max-width: 640px) {
+  .tip-bubble { width: min(16rem, 85vw); }
+}
+</style>
+</head>
+<body>
+<nav>
+<a href="../index.html">🏠 ホーム</a>
+<a href="../index.html#paper">📈 フォワードテスト</a>
+<a href="../screen/trend.html">🔍 トレンド・スクリーニング</a>
+<a href="../ai/index.html">AIトライアル</a>
+<a href="../research/index.html" class="active">🔎 最新の検証状況</a>
+<a href="../index.html#guides">📚 戦略解説</a>
+</nav>
+<header>
+  <h1>正しい方法による検証結果 — SignalForge</h1>
+  <p>月次時点ユニバース・実手数料・イザナミ式</p>
+</header>
+<main>
+<section><h1>正しい方法による検証結果</h1>
+    <p>検証日：2026-12-05</p>
+    <div class="info-box"><strong>旧バックテストにルックアヘッドバイアス（固定ユニバース）・生存者バイアス・再現性問題があり削除しました。正しい方法（月次時点ユニバース・翌日始値約定・実手数料・イザナミ式、2008年〜）で再検証した結果、1321/1306配当込み保有が最も安定（年率12.2%、Sharpe 0.66、最大DD -31%）。SignalForge由来の戦略で指数を上回るものはありませんでした。</strong></div>
+    </section>
+    <section><h2>検証方法</h2><ul><li><strong>検証期間:</strong> 2008-01-04〜2026-11-30</li><li><strong>ユニバース:</strong> 月次時点で過去20日売買代金上位300銘柄を再選定（ルックアヘッド回避）</li><li><strong>約定:</strong> シグナルは前日終値まで、約定は翌日始値（未来情報の遮断）</li><li><strong>コスト:</strong> 手数料0円（三菱UFJ eスマート証券SOR）+ スリッページ（流動性別段階式＋市場影響、実測でなく仮定値）</li><li><strong>ルール:</strong> イザナミ式（株数はシグナル日終値で決定、単元切捨て、張付き日は未約定、逆指値+0.3%、仕掛け日損切り不可、優先順揺らぎ40通り）</li><li><strong>資金:</strong> 資金300万円・100株単位・最大5銘柄</li><li><strong>上場廃止:</strong> 上場廃止損失1%/年（無料データに廃止銘柄株価なし、シナリオ補正）</li></ul></section>
+    <section><h2>検証結果</h2><div style="overflow-x:auto"><table><thead><tr><th>戦略</th><th>年率</th><th>Sharpe</th><th>最大DD</th><th>OOS Sharpe</th><th>備考</th></tr></thead><tbody><tr><td>1321保有（配当込み）</td><td class="positive">+12.2%</td><td>0.66</td><td class="negative">-31.0%</td><td>0.77</td><td>ベンチマーク。最も安定。</td></tr><tr><td>DUKE第2ステージ</td><td class="positive">+11.3%</td><td>0.65</td><td class="negative">-37.0%</td><td>0.52</td><td>全期間年率は1321に近いがOOS劣化。上位3銘柄除外でOOS Sharpe 0.005。資金100万円で年率6.3%、1000万円で10.9%。優先順揺らぎ（40通り）で7.2〜13.7%と不安定。勝率20%、期待値+4.6%。取引数2,000回未満。</td></tr><tr><td>切替SMA200</td><td class="positive">+2.4%</td><td>0.22</td><td class="negative">-52.0%</td><td>0.43</td><td>上昇時DUKE・下落時BB+RSI。期待値≈0%。取引数2,000回未満。</td></tr><tr><td>BB+RSI</td><td class="negative">-0.6%</td><td>0.06</td><td class="negative">-47.0%</td><td>0.29</td><td>期待値+0.2%。取引数2,000回未満。</td></tr><tr><td>トレンド上位5</td><td class="negative">-2.9%</td><td>0.09</td><td class="negative">-82.0%</td><td>0.35</td><td>月次時点ユニバース再選定で優位性消失。上位5銘柄除外で年率-9.6%。取引数2,000回未満。</td></tr></tbody></table></div></section>
+    <section><h2>結論</h2><ul><li><strong>結論:</strong> 検証済みの範囲では、1321/1306の配当込み保有が最も安定していました。SignalForge由来のアイデアで指数を上回るものはありませんでした。</li><li><strong>取引回数:</strong> 全戦略が取引2,000回未満で統計的に不十分（イザナミ推奨：2,000回以上、期待値+0.5%以上）。</li><li><strong>注意:</strong> 本検証は研究目的で、投資助言ではありません。</li></ul></section>
+    <section><h2>検証の限界</h2><ul><li>上場廃止銘柄の実株価データなし（無料データでは取得不可。年1%損失シナリオで補正）。</li><li>2018年以前の1,000株単位、値幅制限表、当時の市場区分は未再現。</li><li>スリッページは流動性別段階式＋市場影響の仮定値。実測ではない。</li><li>税金（約20%）は除く。配当は1321/1306のみ込み。</li><li>手数料は現行体系を全期間適用（2008〜2022年の実手数料はもっと高かった）。</li></ul></section>
+    <section><h2>削除した旧結果</h2><p>以下の旧結果はルックアヘッドバイアス（固定の現在上位300銘柄）・生存者バイアス・端数株・再現性問題があるため表示から削除しました。データファイル自体は保持しています。</p><ul><li>matched_comparison（地合い切替の旧比較）</li><li>bear_market（下落局面の旧検証）</li><li>regime_switch（SMA150/200/250の旧比較）</li><li>long_results（端数株・固定ユニバースの旧結果）</li><li>sensitivity（旧条件での感度分析）</li></ul></section>
+    <section><h2>フォワードテストについて</h2><p>フォワードテストは過去の研究成績（バイアスあり）に基づき開始されたため、参考値です。今後は正しい方法で検証した戦略のみを推奨候補とします。</p><p><a href="../index.html#paper">フォワード成績を見る</a></p></section>
+    <p class="muted">本検証は研究目的で、投資助言ではありません。<a href="snapshot.json">検証データ（JSON）</a></p>
+</main>
+<footer>
+  Generated 2026-12-04 17:39 UTC ·
+  <a href="https://github.com/tsugumasa320/signalforge">SignalForge</a>
+</footer>
+</body>
+</html>

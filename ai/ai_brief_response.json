@@ -1,0 +1,192 @@
+{
+  "as_of": "2026-12-04",
+  "generator": "rules/v1",
+  "market_regime": {
+    "overall": "mixed",
+    "jp": "mixed",
+    "us": "mixed",
+    "takeaway": "まちまち · 日経225先物:20日+5.4%/まちまち · ダウ先物:20日-0.9%/まちまち · S&P500先物:20日-0.7%/まちまち · NASDAQ100先物:20日+1.0%/まちまち · 日経平均（1321 ETF）:20日-1.8%/まちまち · TOPIX（1306 ETF）:20日-1.1%/まちまち · NYダウ:20日-0.8%/まちまち"
+  },
+  "market_take": "トレンド通過 44 / 目標 5。紙上当月超過は -0.9%。 地合い: まちまち · 日経225先物:20日+5.4%/まちまち · ダウ先物:20日-0.9%/まちまち · S&P500先物:20日-0.7%/まちまち · NASDAQ100先物:20日+1.0%/まちまち · 日経平均（1321 ETF）:20日-1.8%/まちまち · TOPIX（1306 ETF）:20日-1.1%/まちまち · NYダウ:20日-0.8%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
+  "watch": [
+    {
+      "ticker": "4588.T",
+      "name": "オンコリスバイオファーマ",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 1 位 · 1年+796.4% · 20日+33.0% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/oncolys-biopharma-tse-4588-stock-151530351.html",
+          "published_at": "2026-11-12T15:15:30Z"
+        },
+        {
+          "title": "Oncolys BioPharma (TSE:4588) Stock May Trade At A Premium On Book Value",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/oncolys-biopharma-tse-4588-stock-220733787.html",
+          "published_at": "2026-10-25T22:07:33Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
+      "ticker": "7826.T",
+      "name": "フルヤ金属",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 2 位 · 1年+169.4% · 20日+5.8% · ニュース: Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/furuya-metal-tse-7826-stock-042127411.html",
+          "published_at": "2026-11-30T04:21:27Z"
+        },
+        {
+          "title": "Learn Why The Bull Case For Furuya Metal Stock Could Change Following Earnings Beat",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/learn-why-bull-case-furuya-231830503.html",
+          "published_at": "2026-11-18T23:18:30Z"
+        },
+        {
+          "title": "Furuya Metal (TSE:7826) Stock Looks In Line With Fair Value On Cash Flow",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/furuya-metal-tse-7826-stock-221429877.html",
+          "published_at": "2026-11-11T22:14:29Z"
+        },
+        {
+          "title": "Assessing Furuya Metal (TSE:7826) Valuation After Its Latest Half Year Earnings Release",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/news/assessing-furuya-metal-tse-7826-180648763.html",
+          "published_at": "2026-02-16T18:06:48Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
+      "ticker": "4565.T",
+      "name": "ネクセラファーマ",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 3 位 · 1年+157.7% · 20日+26.3% · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/healthcare/articles/abbvie-deal-altering-investment-case-160929267.html",
+          "published_at": "2026-11-12T16:09:29Z"
+        },
+        {
+          "title": "Nxera Pharma (TSE:4565) Stock Could Be 18% Overvalued On Licensing Deal",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nxera-pharma-tse-4565-stock-101505157.html",
+          "published_at": "2026-11-11T10:15:05Z"
+        },
+        {
+          "title": "Why Is AbbVie (ABBV) Spending $1.37 Billion On Pipeline And UK Research?",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/healthcare/articles/why-abbvie-abbv-spending-1-071141631.html",
+          "published_at": "2026-11-07T07:11:41Z"
+        },
+        {
+          "title": "AbbVie bolsters UK R&D presence, inks $1.38bn IBD deal with Nxera",
+          "publisher": "Pharmaceutical Technology",
+          "link": "https://www.pharmaceutical-technology.com/news/abbvie-bolsters-uk-rd-presence-inks-ibd-deal-nxera/",
+          "published_at": "2026-11-04T12:36:25Z"
+        },
+        {
+          "title": "Nxera Pharma (TSE:4565) Q2 Earnings Put Margin Credibility In Focus",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nxera-pharma-tse-4565-q2-081440276.html",
+          "published_at": "2026-11-01T08:14:40Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
+      "ticker": "4475.T",
+      "name": "ＨＥＮＮＧＥ",
+      "stance": "AVOID",
+      "confidence": 72,
+      "why": "目標入りだが20日+66.5%で過熱。",
+      "risk": "追撃よりサイズ管理。",
+      "surprise": null,
+      "news": null,
+      "content_data": "missing"
+    },
+    {
+      "ticker": "6532.T",
+      "name": "ベイカレント",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 5 位 · 1年+126.4% · 20日+20.3% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Tech Rebound Amid General Caution Roils Asian Stock Markets",
+          "publisher": "MT Newswires",
+          "link": "https://finance.yahoo.com/markets/world-indices/articles/tech-rebound-amid-general-caution-104226877.html",
+          "published_at": "2026-11-09T10:42:26Z"
+        },
+        {
+          "title": "Learn Why The Bull Case For Baycurrent Stock Could Change Following Half Year Earnings",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/learn-why-bull-case-baycurrent-051628554.html",
+          "published_at": "2026-10-24T05:16:28Z"
+        },
+        {
+          "title": "Tech Rebound Lifts Asian Stock Markets",
+          "publisher": "MT Newswires",
+          "link": "https://finance.yahoo.com/markets/world-indices/articles/tech-rebound-lifts-asian-stock-103546692.html",
+          "published_at": "2026-10-16T10:35:46Z"
+        },
+        {
+          "title": "BayCurrent’s Strong FY2026 Results and Dividend Hike Might Change The Case For Investing In BayCurrent (TSE:6532)",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/baycurrent-strong-fy2026-results-dividend-110525780.html",
+          "published_at": "2026-04-23T11:05:25Z"
+        },
+        {
+          "title": "Middle East Outlook Elevates Asian Stock Markets",
+          "publisher": "MT Newswires",
+          "link": "https://finance.yahoo.com/markets/world-indices/articles/middle-east-outlook-elevates-asian-103743533.html",
+          "published_at": "2026-04-15T10:37:43Z"
+        }
+      ],
+      "content_data": "news"
+    }
+  ],
+  "paper_notes": [
+    "trend_paper open=True · month_excess=-0.9%",
+    "diversified papers=7 口座を参照",
+    "内容: surprise=earnings_surprise/fins · news=data/alt/news（あれば why に併記）"
+  ],
+  "skip_today": [
+    "過熱銘柄（20日リターンが極端）の追撃",
+    "分散ペーパーが弱い局面でのサイズ拡大"
+  ],
+  "actions_for_human": [
+    "ADOPT 提案を `ai pending` で確認し、`ai approve` / `ai reject` でゲートする",
+    "ADOPT / REDUCE 銘柄のチャート確認（Yahoo JP リンク）",
+    "紙上ドロー銘柄の出口ルール確認",
+    "サプライズ悪材料・ネガティブ見出しの銘柄は一次情報を確認",
+    "追跡は adoption ログ＋hash 台帳（`ai ledger`）で自動"
+  ],
+  "committee_roles": [
+    "analyst_score",
+    "brief_summarizer",
+    "bull_researcher",
+    "bear_researcher",
+    "risk_officer",
+    "human_approver"
+  ]
+}

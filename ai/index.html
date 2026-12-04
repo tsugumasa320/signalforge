@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>AIトライアル</title>
+  <style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 2rem;
+  background: #0b1220;
+  border-bottom: 1px solid #334155;
+  font-size: 0.875rem;
+}
+nav a { color: var(--accent); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .active { color: var(--text); font-weight: 600; }
+header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #334155;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.metric {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  border: 1px solid #334155;
+}
+.metric label { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+.metric value { display: block; font-size: 1.35rem; font-weight: 600; margin-top: 0.25rem; }
+.metric small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+.metric.positive value { color: var(--green); }
+.metric.negative value { color: var(--red); }
+section, .card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid #334155;
+}
+section h2, .card h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--muted); }
+section h3 { margin: 1rem 0 0.5rem; font-size: 0.95rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #334155; }
+th { color: var(--muted); font-weight: 500; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.muted { color: var(--muted); }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: #334155;
+}
+.badge.positive { color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+.badge.negative { color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.equity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.equity-card {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.equity-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.equity-card-head a { color: var(--text); text-decoration: none; }
+.equity-card-head a:hover { color: var(--accent); text-decoration: underline; }
+.equity-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.equity-card-stats strong { color: var(--text); }
+.equity-svg-wrap { width: 100%; line-height: 0; }
+.equity-svg-wrap svg { width: 100%; height: auto; display: block; }
+ul.compact { margin: 0.25rem 0; padding-left: 1.25rem; }
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+a { color: var(--accent); }
+.info-box {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  max-width: 100%;
+}
+.tip-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #64748b;
+  color: #cbd5e1;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  flex: 0 0 auto;
+  background: rgba(15, 23, 42, 0.55);
+}
+.tip-mark:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tip-bubble {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 40;
+  width: min(18rem, 70vw);
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #020617;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+.tip:hover .tip-bubble,
+.tip:focus-within .tip-bubble { display: block; }
+th .tip-bubble, .metric .tip-bubble { left: 0; }
+@media (max-width: 640px) {
+  .tip-bubble { width: min(16rem, 85vw); }
+}
+</style>
+</head>
+<body>
+<nav>
+<a href="../index.html">🏠 ホーム</a>
+<a href="../index.html#paper">📈 フォワードテスト</a>
+<a href="../screen/trend.html">🔍 トレンド・スクリーニング</a>
+<a href="../ai/index.html" class="active">AIトライアル</a>
+<a href="../research/index.html">🔎 最新の検証状況</a>
+<a href="../index.html#guides">📚 戦略解説</a>
+</nav>
+<header>
+  <h1>AIトライアル</h1>
+  <p>地合い · Brief · Score · Debate · Approval · Ledger · Adoption（参考意見・非自動売買）</p>
+</header>
+<main>
+
+    <div class="info-box">
+      GitHub Pages 用の AIトライアル結果です。発注には接続しません。
+      日次 Actions が <code>ai daily</code>（ルールベース generator=<strong>rules/v1</strong>）で更新します。
+      <code>ai discover</code> はトレンド通過を外した発掘比較です。
+      ADOPT は承認ゲート（<code>ai approve</code>）経由。基準日の目安: <strong>2026-12-04</strong>
+    </div>
+    
+    <section id="market">
+      <h2>地合い — 現金指数 + 先物</h2>
+      <p class="muted">基準日 2026-12-04 ·
+        ラベルにマウスを乗せると解説が出ます（? でも可）。</p>
+      <p><span class="tip"><strong>overall</strong> まちまち <code>mixed</code><button type="button" class="tip-mark" aria-label="overallの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span> · <span class="tip"><strong>JP</strong> まちまち <code>mixed</code><button type="button" class="tip-mark" aria-label="JPの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span> · <span class="tip"><strong>US</strong> まちまち <code>mixed</code><button type="button" class="tip-mark" aria-label="USの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span> · <span class="tip"><strong>先物</strong> まちまち <code>mixed</code><button type="button" class="tip-mark" aria-label="先物の説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></p>
+      <p>まちまち · 日経225先物:20日+5.4%/まちまち · ダウ先物:20日-0.9%/まちまち · S&amp;P500先物:20日-0.7%/まちまち · NASDAQ100先物:20日+1.0%/まちまち · 日経平均（1321 ETF）:20日-1.8%/まちまち · TOPIX（1306 ETF）:20日-1.1%/まちまち · NYダウ:20日-0.8%/まちまち</p>
+      <p class="muted">凡例（ホバーで詳細）</p>
+      <ul class="compact"><li><span class="tip"><code>risk_on</code><button type="button" class="tip-mark" aria-label="risk_onの説明">?</button><span class="tip-bubble" role="tooltip">直近20日がおおむね上昇し、価格が200日線の上 → 資金がリスク資産に向かいやすい局面の目安</span></span> — 強気（リスクオン）</li><li><span class="tip"><code>mixed_on</code><button type="button" class="tip-mark" aria-label="mixed_onの説明">?</button><span class="tip-bubble" role="tooltip">強気寄りだが指数間でバラつきあり</span></span> — やや強気</li><li><span class="tip"><code>mixed</code><button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span> — まちまち</li><li><span class="tip"><code>mixed_off</code><button type="button" class="tip-mark" aria-label="mixed_offの説明">?</button><span class="tip-bubble" role="tooltip">弱気寄りだが指数間でバラつきあり</span></span> — やや弱気</li><li><span class="tip"><code>risk_off</code><button type="button" class="tip-mark" aria-label="risk_offの説明">?</button><span class="tip-bubble" role="tooltip">直近20日がおおむね下落し、価格が200日線の下 → 守り・現金寄りになりやすい局面の目安</span></span> — 弱気（リスクオフ）</li></ul>
+      <table><thead><tr><th>index</th><th>asset</th><th>region</th><th>1d</th><th>5d</th><th>20d</th><th>vsMA</th><th>stance</th></tr></thead><tbody><tr><td><a href="https://finance.yahoo.co.jp/quote/1321.T" target="_blank" rel="noopener">日経平均（1321 ETF）</a></td><td>spot</td><td>jp</td><td>-2.8%</td><td>+2.1%</td><td>-1.8%</td><td>-3.1%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/1306.T" target="_blank" rel="noopener">TOPIX（1306 ETF）</a></td><td>spot</td><td>jp</td><td>-1.8%</td><td>+2.4%</td><td>-1.1%</td><td>+1.6%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/%5EDJI" target="_blank" rel="noopener">NYダウ</a></td><td>spot</td><td>us</td><td>-0.1%</td><td>+0.6%</td><td>-0.8%</td><td>+0.5%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/%5EGSPC" target="_blank" rel="noopener">S&amp;P 500</a></td><td>spot</td><td>us</td><td>-1.1%</td><td>+0.3%</td><td>-0.4%</td><td>-0.6%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/%5EIXIC" target="_blank" rel="noopener">NASDAQ総合</a></td><td>spot</td><td>us</td><td>-2.1%</td><td>+0.5%</td><td>-0.2%</td><td>-3.8%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/NIY%3DF" target="_blank" rel="noopener">日経225先物</a></td><td>future</td><td>jp</td><td>-2.5%</td><td>+2.2%</td><td>+5.4%</td><td>-3.9%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/YM%3DF" target="_blank" rel="noopener">ダウ先物</a></td><td>future</td><td>us</td><td>-0.1%</td><td>+0.7%</td><td>-0.9%</td><td>+0.4%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/ES%3DF" target="_blank" rel="noopener">S&amp;P500先物</a></td><td>future</td><td>us</td><td>-1.1%</td><td>+0.3%</td><td>-0.7%</td><td>-0.9%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr><tr><td><a href="https://finance.yahoo.co.jp/quote/NQ%3DF" target="_blank" rel="noopener">NASDAQ100先物</a></td><td>future</td><td>us</td><td>-2.3%</td><td>+1.0%</td><td>+1.0%</td><td>-4.5%</td><td><span class="tip"><span class="badge">mixed</span> まちまち<button type="button" class="tip-mark" aria-label="mixedの説明">?</button><span class="tip-bubble" role="tooltip">上げ下げ・線上下が混在。方向感が薄い</span></span></td></tr></tbody></table>
+    </section>
+    
+    
+    <section id="brief">
+      <h2>Brief — 日次ブリーフィング</h2>
+      <p class="muted">基準日 2026-12-04</p>
+      <p>トレンド通過 44 / 目標 5。紙上当月超過は -0.9%。 地合い: まちまち · 日経225先物:20日+5.4%/まちまち · ダウ先物:20日-0.9%/まちまち · S&amp;P500先物:20日-0.7%/まちまち · NASDAQ100先物:20日+1.0%/まちまち · 日経平均（1321 ETF）:20日-1.8%/まちまち · TOPIX（1306 ETF）:20日-1.1%/まちまち · NYダウ:20日-0.8%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。</p>
+      <table><thead><tr><th>stance</th><th>ticker</th><th>name</th><th>conf</th><th>why</th><th>risk</th></tr></thead><tbody><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/4588.T" target="_blank" rel="noopener">4588.T</a></td><td>オンコリスバイオファーマ</td><td>62</td><td>目標 1 位 · 1年+796.4% · 20日+33.0% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags</td><td>イベント日付はパケット次第。</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/7826.T" target="_blank" rel="noopener">7826.T</a></td><td>フルヤ金属</td><td>62</td><td>目標 2 位 · 1年+169.4% · 20日+5.8% · ニュース: Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow</td><td>イベント日付はパケット次第。</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/4565.T" target="_blank" rel="noopener">4565.T</a></td><td>ネクセラファーマ</td><td>62</td><td>目標 3 位 · 1年+157.7% · 20日+26.3% · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?</td><td>イベント日付はパケット次第。</td></tr><tr><td><span class="badge negative">AVOID</span></td><td><a href="https://finance.yahoo.co.jp/quote/4475.T" target="_blank" rel="noopener">4475.T</a></td><td>ＨＥＮＮＧＥ</td><td>72</td><td>目標入りだが20日+66.5%で過熱。</td><td>追撃よりサイズ管理。</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/6532.T" target="_blank" rel="noopener">6532.T</a></td><td>ベイカレント</td><td>62</td><td>目標 5 位 · 1年+126.4% · 20日+20.3% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets</td><td>イベント日付はパケット次第。</td></tr></tbody></table>
+      <h3>ペーパーメモ</h3>
+      <ul class="compact"><li>trend_paper open=True · month_excess=-0.9%</li><li>diversified papers=7 口座を参照</li><li>内容: surprise=earnings_surprise/fins · news=data/alt/news（あれば why に併記）</li></ul>
+      <h3>今日やらないこと</h3>
+      <ul class="compact"><li>過熱銘柄（20日リターンが極端）の追撃</li><li>分散ペーパーが弱い局面でのサイズ拡大</li></ul>
+      <h3>人がやること</h3>
+      <ul class="compact"><li>ADOPT 提案を `ai pending` で確認し、`ai approve` / `ai reject` でゲートする</li><li>ADOPT / REDUCE 銘柄のチャート確認（Yahoo JP リンク）</li><li>紙上ドロー銘柄の出口ルール確認</li><li>サプライズ悪材料・ネガティブ見出しの銘柄は一次情報を確認</li><li>追跡は adoption ログ＋hash 台帳（`ai ledger`）で自動</li></ul>
+    </section>
+    
+    
+    <section id="score">
+      <h2>Score — 候補採点</h2>
+      <p class="muted">基準日 2026-12-04</p>
+      <p class="positive"><strong>ADOPT:</strong> <a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></p>
+      <table><thead><tr><th>decision</th><th>ticker</th><th>name</th><th>total</th><th>trend</th><th>mom</th><th>risk</th><th>liq</th><th>event</th></tr></thead><tbody><tr><td><span class="badge positive">ADOPT</span></td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a></td><td>川崎汽船</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/4502.T" target="_blank" rel="noopener">4502.T</a></td><td>武田薬品工業</td><td>81</td><td>17</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/7832.T" target="_blank" rel="noopener">7832.T</a></td><td>バンダイナムコホールディングス</td><td>81</td><td>17</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/4503.T" target="_blank" rel="noopener">4503.T</a></td><td>アステラス製薬</td><td>81</td><td>17</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/4911.T" target="_blank" rel="noopener">4911.T</a></td><td>資生堂</td><td>78</td><td>17</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/8630.T" target="_blank" rel="noopener">8630.T</a></td><td>ＳＯＭＰＯホールディングス</td><td>78</td><td>20</td><td>12</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/6448.T" target="_blank" rel="noopener">6448.T</a></td><td>ブラザー工業</td><td>76</td><td>20</td><td>18</td><td>16</td><td>10</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/2702.T" target="_blank" rel="noopener">2702.T</a></td><td>日本マクドナルドホールディングス</td><td>75</td><td>17</td><td>12</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/9147.T" target="_blank" rel="noopener">9147.T</a></td><td>ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳホールディングス</td><td>74</td><td>20</td><td>12</td><td>16</td><td>14</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/7867.T" target="_blank" rel="noopener">7867.T</a></td><td>タカラトミー</td><td>70</td><td>20</td><td>12</td><td>16</td><td>10</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/9706.T" target="_blank" rel="noopener">9706.T</a></td><td>日本空港ビルデング</td><td>67</td><td>17</td><td>12</td><td>16</td><td>10</td><td>12</td></tr><tr><td><span class="badge negative">SKIP</span></td><td><a href="https://finance.yahoo.co.jp/quote/4588.T" target="_blank" rel="noopener">4588.T</a></td><td>オンコリスバイオファーマ</td><td>64</td><td>20</td><td>9</td><td>5</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/6532.T" target="_blank" rel="noopener">6532.T</a></td><td>ベイカレント</td><td>62</td><td>17</td><td>9</td><td>6</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td><a href="https://finance.yahoo.co.jp/quote/2737.T" target="_blank" rel="noopener">2737.T</a></td><td>トーメンデバイス</td><td>62</td><td>20</td><td>18</td><td>2</td><td>10</td><td>12</td></tr><tr><td><span class="badge negative">SKIP</span></td><td><a href="https://finance.yahoo.co.jp/quote/7826.T" target="_blank" rel="noopener">7826.T</a></td><td>フルヤ金属</td><td>59</td><td>17</td><td>18</td><td>2</td><td>10</td><td>12</td></tr><tr><td><span class="badge negative">SKIP</span></td><td><a href="https://finance.yahoo.co.jp/quote/4565.T" target="_blank" rel="noopener">4565.T</a></td><td>ネクセラファーマ</td><td>57</td><td>17</td><td>9</td><td>9</td><td>10</td><td>12</td></tr><tr><td><span class="badge negative">SKIP</span></td><td><a href="https://finance.yahoo.co.jp/quote/4475.T" target="_blank" rel="noopener">4475.T</a></td><td>ＨＥＮＮＧＥ</td><td>52</td><td>17</td><td>4</td><td>9</td><td>10</td><td>12</td></tr></tbody></table>
+      <h3>SKIP方針</h3>
+      <ul class="compact"><li>20日リターンが概ね35%超、または vol_1y&gt;0.9 は SKIP</li><li>決算7日以内（earnings_next_days≤7）は SKIP</li><li>決算カレンダー欠損は event を中立点（event_data=missing）</li><li>直近サプライズ悪材料 + ネガティブ見出しは慎重に SKIP/WATCH</li><li>ADOPT は最大 4 銘柄</li></ul>
+    </section>
+    
+    
+    <section id="discover">
+      <h2>Discover — トレンド通過なしの独自発掘</h2>
+      <p class="muted">
+        基準日 2026-12-04 · generator rules/discover-v1 ·
+        母集団 300/308
+        （売買代金 ≥ 500000000.0）
+      </p>
+      <p><strong>ADOPT:</strong> <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/4502.T" target="_blank" rel="noopener">4502.T</a>, <a href="https://finance.yahoo.co.jp/quote/7832.T" target="_blank" rel="noopener">7832.T</a>, <a href="https://finance.yahoo.co.jp/quote/4503.T" target="_blank" rel="noopener">4503.T</a>, <a href="https://finance.yahoo.co.jp/quote/8411.T" target="_blank" rel="noopener">8411.T</a></p>
+      <p class="positive"><strong>discover_only（スクリーニング非通過）:</strong>
+        <a href="https://finance.yahoo.co.jp/quote/8411.T" target="_blank" rel="noopener">8411.T</a></p>
+      <p><strong>overlap（スクリーニング通過と一致）:</strong>
+        <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/4502.T" target="_blank" rel="noopener">4502.T</a>, <a href="https://finance.yahoo.co.jp/quote/7832.T" target="_blank" rel="noopener">7832.T</a>, <a href="https://finance.yahoo.co.jp/quote/4503.T" target="_blank" rel="noopener">4503.T</a></p>
+      <table><thead><tr><th>decision</th><th>tag</th><th>ticker</th><th>name</th><th>total</th><th>trend</th><th>mom</th><th>risk</th><th>liq</th><th>event</th></tr></thead><tbody><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a></td><td>川崎汽船</td><td>84</td><td>20</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4502.T" target="_blank" rel="noopener">4502.T</a></td><td>武田薬品工業</td><td>81</td><td>17</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/7832.T" target="_blank" rel="noopener">7832.T</a></td><td>バンダイナムコホールディングス</td><td>81</td><td>17</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4503.T" target="_blank" rel="noopener">4503.T</a></td><td>アステラス製薬</td><td>81</td><td>17</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">ADOPT</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/8411.T" target="_blank" rel="noopener">8411.T</a></td><td>みずほフィナンシャルグループ</td><td>80</td><td>16</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/9735.T" target="_blank" rel="noopener">9735.T</a></td><td>セコム</td><td>80</td><td>16</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/8630.T" target="_blank" rel="noopener">8630.T</a></td><td>ＳＯＭＰＯホールディングス</td><td>78</td><td>20</td><td>12</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4911.T" target="_blank" rel="noopener">4911.T</a></td><td>資生堂</td><td>78</td><td>17</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6861.T" target="_blank" rel="noopener">6861.T</a></td><td>キーエンス</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/9432.T" target="_blank" rel="noopener">9432.T</a></td><td>ＮＴＴ</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/5401.T" target="_blank" rel="noopener">5401.T</a></td><td>日本製鉄</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/5108.T" target="_blank" rel="noopener">5108.T</a></td><td>ブリヂストン</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/7751.T" target="_blank" rel="noopener">7751.T</a></td><td>キヤノン</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6902.T" target="_blank" rel="noopener">6902.T</a></td><td>デンソー</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4452.T" target="_blank" rel="noopener">4452.T</a></td><td>花王</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/2502.T" target="_blank" rel="noopener">2502.T</a></td><td>アサヒグループホールディングス</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6988.T" target="_blank" rel="noopener">6988.T</a></td><td>日東電工</td><td>77</td><td>13</td><td>18</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6869.T" target="_blank" rel="noopener">6869.T</a></td><td>シスメックス</td><td>77</td><td>17</td><td>18</td><td>16</td><td>14</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/8697.T" target="_blank" rel="noopener">8697.T</a></td><td>日本取引所グループ</td><td>76</td><td>16</td><td>18</td><td>16</td><td>14</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/2269.T" target="_blank" rel="noopener">2269.T</a></td><td>明治ホールディングス</td><td>76</td><td>16</td><td>18</td><td>16</td><td>14</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/6448.T" target="_blank" rel="noopener">6448.T</a></td><td>ブラザー工業</td><td>76</td><td>20</td><td>18</td><td>16</td><td>10</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/7182.T" target="_blank" rel="noopener">7182.T</a></td><td>ゆうちょ銀行</td><td>75</td><td>17</td><td>12</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/2702.T" target="_blank" rel="noopener">2702.T</a></td><td>日本マクドナルドホールディングス</td><td>75</td><td>17</td><td>12</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td>74</td><td>20</td><td>8</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6503.T" target="_blank" rel="noopener">6503.T</a></td><td>三菱電機</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/4063.T" target="_blank" rel="noopener">4063.T</a></td><td>信越化学工業</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6701.T" target="_blank" rel="noopener">6701.T</a></td><td>日本電気</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6273.T" target="_blank" rel="noopener">6273.T</a></td><td>ＳＭＣ</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/7741.T" target="_blank" rel="noopener">7741.T</a></td><td>ＨＯＹＡ</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/9766.T" target="_blank" rel="noopener">9766.T</a></td><td>コナミグループ</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/8750.T" target="_blank" rel="noopener">8750.T</a></td><td>第一ライフグループ</td><td>74</td><td>20</td><td>8</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/1802.T" target="_blank" rel="noopener">1802.T</a></td><td>大林組</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4684.T" target="_blank" rel="noopener">4684.T</a></td><td>オービック</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/2503.T" target="_blank" rel="noopener">2503.T</a></td><td>キリンホールディングス</td><td>74</td><td>16</td><td>12</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/6178.T" target="_blank" rel="noopener">6178.T</a></td><td>日本郵政</td><td>74</td><td>20</td><td>8</td><td>16</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>screen</td><td><a href="https://finance.yahoo.co.jp/quote/4507.T" target="_blank" rel="noopener">4507.T</a></td><td>塩野義製薬</td><td>74</td><td>13</td><td>18</td><td>13</td><td>18</td><td>12</td></tr><tr><td><span class="badge positive">WATCH</span></td><td>discover</td><td><a href="https://finance.yahoo.co.jp/quote/3099.T" target="_blank" rel="noopener">3099.T</a></td><td>三越伊勢丹ホールディングス</td><td>74</td><td>17</td><td>18</td><td>13</td><td>14</td><td>12</td></tr></tbody></table>
+    </section>
+    
+    
+    <section id="debate">
+      <h2>Debate — ブル／ベア議論</h2>
+      <p class="muted">基準日 2026-12-04</p>
+      <p>ルールベース議論（TradingAgents 型の役割分け）。BUY は過熱・直近決算を避けた候補のみ。人が ai approve / reject で最終ゲートし、発注には接続しない。</p>
+      
+            <div class="card">
+              <h2><span class="badge positive">BUY</span> <a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>
+                川崎汽船
+                <span class="muted">(64)</span>
+              </h2>
+              <p><strong>Bull</strong> スクリーニング通過・1年+62.7%・20日+2.4%。 内容: ニュース: Kawasaki Kisen Kaisha (TSE:9107) Could Be 17% Undervalued Following Fresh Earnin</p>
+              <p><strong>Bear</strong> vol_1y=0.33 · mdd_1y=-0.14943181818181817 · earnings_next_days=None。</p>
+              <p><strong>Risk</strong> 参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。</p>
+              <p class="muted"><strong>Invalidation</strong> vs_ma25 が負転、または20日リターンが急反落。</p>
+              <p class="muted"><strong>Fail</strong> スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。</p>
+            </div>
+            
+            <div class="card">
+              <h2><span class="badge positive">BUY</span> <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>
+                ＭＳ＆ＡＤインシュアランスグループホールディングス
+                <span class="muted">(64)</span>
+              </h2>
+              <p><strong>Bull</strong> スクリーニング通過・1年+62.6%・20日+4.0%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now</p>
+              <p><strong>Bear</strong> vol_1y=0.27 · mdd_1y=-0.11106030203395145 · earnings_next_days=None。</p>
+              <p><strong>Risk</strong> 参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。</p>
+              <p class="muted"><strong>Invalidation</strong> vs_ma25 が負転、または20日リターンが急反落。</p>
+              <p class="muted"><strong>Fail</strong> スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。</p>
+            </div>
+            
+            <div class="card">
+              <h2><span class="badge positive">BUY</span> <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>
+                大塚ホールディングス
+                <span class="muted">(64)</span>
+              </h2>
+              <p><strong>Bull</strong> スクリーニング通過・1年+55.9%・20日+7.2%。 内容: ニュース: Otsuka Holdings (TSE:4578) Stock May Be Reasonable As Cash Flow Supports Growth</p>
+              <p><strong>Bear</strong> vol_1y=0.32 · mdd_1y=-0.1416765053128689 · earnings_next_days=None。</p>
+              <p><strong>Risk</strong> 参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。</p>
+              <p class="muted"><strong>Invalidation</strong> vs_ma25 が負転、または20日リターンが急反落。</p>
+              <p class="muted"><strong>Fail</strong> スクリーニング遅行やイベントギャップ・決算内容の織り込み遅れ。</p>
+            </div>
+            
+    </section>
+    
+    
+    <section id="approvals">
+      <h2>Approval — 人のゲート</h2>
+      <p class="muted">システムは提案のみ。承認は CLI（<code>ai pending</code>）。発注には接続しません。</p>
+      <div class="metrics">
+        <div class="metric"><label>pending</label><value>40</value></div>
+        <div class="metric"><label>approved</label><value>4</value></div>
+        <div class="metric"><label>rejected</label><value>0</value></div>
+      </div>
+      <table><thead><tr><th>as_of</th><th>ticker</th><th>name</th><th>total</th><th>status</th><th>note</th></tr></thead><tbody><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a></td><td>川崎汽船</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/7272.T" target="_blank" rel="noopener">7272.T</a></td><td>ヤマハ発動機</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a></td><td>良品計画</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td>84</td><td><span class="badge">pending</span></td><td></td></tr></tbody></table>
+    </section>
+    
+    
+    <section id="ledger">
+      <h2>Ledger — hash 連鎖監査</h2>
+      <p class="muted">改ざん検知用の決定台帳。検証: <strong>OK</strong>
+        · tip <code>cdbd1e9be913d8bb…</code> · events 76</p>
+      <table><thead><tr><th>#</th><th>kind</th><th>as_of</th><th>detail</th><th>hash</th></tr></thead><tbody><tr><td>61</td><td>adopt_proposed</td><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>9f2f96bf3300…</td></tr><tr><td>62</td><td>adopt_proposed</td><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>01615761b5a0…</td></tr><tr><td>63</td><td>daily_run</td><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/7272.T" target="_blank" rel="noopener">7272.T</a>, <a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>21b153d8882c…</td></tr><tr><td>64</td><td>adopt_proposed</td><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>73bc4249f39e…</td></tr><tr><td>65</td><td>adopt_proposed</td><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>9ba0af58fab9…</td></tr><tr><td>66</td><td>adopt_proposed</td><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>557a255f9362…</td></tr><tr><td>67</td><td>adopt_proposed</td><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>48f368e0f068…</td></tr><tr><td>68</td><td>daily_run</td><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>01a0f3db4ed0…</td></tr><tr><td>69</td><td>adopt_proposed</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a></td><td>9023d337aff9…</td></tr><tr><td>70</td><td>adopt_proposed</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>e18f13806eaf…</td></tr><tr><td>71</td><td>adopt_proposed</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>88ec691bacb8…</td></tr><tr><td>72</td><td>adopt_proposed</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>0985abfcfb48…</td></tr><tr><td>73</td><td>daily_run</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>02fbc26dca66…</td></tr><tr><td>74</td><td>daily_run</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>b2a0c53a4dc8…</td></tr><tr><td>75</td><td>daily_run</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>375a71075e75…</td></tr><tr><td>76</td><td>daily_run</td><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>cdbd1e9be913…</td></tr></tbody></table>
+    </section>
+    
+    
+    <section id="adoption">
+      <h2>Adoption — 採択ログとフォワード成績</h2>
+      <p class="muted">提案全体と、<strong>approved のみの paper intent</strong> を分けて集計。
+        キャッシュ日足で 5/20 営業日リターン。不足は pending。発注なし。</p>
+      
+      <h3>Paper intent（approved のみ）</h3>
+      <div class="metrics">
+        <div class="metric"><label>承認行数</label><value>4</value></div>
+        <div class="metric"><label>5日 評価数</label><value>4</value></div>
+        <div class="metric"><label>5日 平均</label><value>-8.2%</value></div>
+        <div class="metric"><label>5日 的中</label><value>+0.0%</value></div>
+        <div class="metric"><label>20日 平均</label><value>—</value></div>
+        <div class="metric"><label>20日 的中</label><value>—</value></div>
+      </div>
+      <h3>提案全体（システム性能）</h3>
+      <div class="metrics">
+        <div class="metric"><label>採択行数</label><value>44</value></div>
+        <div class="metric"><label>5日 評価数</label><value>28</value></div>
+        <div class="metric"><label>5日 平均</label><value>-1.8%</value></div>
+        <div class="metric"><label>5日 的中</label><value>+46.4%</value></div>
+        <div class="metric"><label>20日 平均</label><value>—</value></div>
+        <div class="metric"><label>20日 的中</label><value>—</value></div>
+      </div>
+    
+      <h3>最近の採択</h3>
+      <table><thead><tr><th>as_of</th><th>source</th><th>adopted</th><th>skipped</th></tr></thead><tbody><tr><td>2026-12-04</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>3</td></tr><tr><td>2026-12-03</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>3</td></tr><tr><td>2026-12-02</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/7272.T" target="_blank" rel="noopener">7272.T</a>, <a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>3</td></tr><tr><td>2026-12-01</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>2</td></tr><tr><td>2026-11-27</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a>, <a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>2</td></tr><tr><td>2026-11-26</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a>, <a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>1</td></tr><tr><td>2026-11-20</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a>, <a href="https://finance.yahoo.co.jp/quote/4502.T" target="_blank" rel="noopener">4502.T</a>, <a href="https://finance.yahoo.co.jp/quote/7832.T" target="_blank" rel="noopener">7832.T</a></td><td>1</td></tr><tr><td>2026-11-18</td><td>rules/v1</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a>, <a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a>, <a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a>, <a href="https://finance.yahoo.co.jp/quote/8630.T" target="_blank" rel="noopener">8630.T</a></td><td>2</td></tr></tbody></table>
+      <h3>銘柄別フォワード</h3>
+      <table><thead><tr><th>as_of</th><th>ticker</th><th>name</th><th>gate</th><th>paper</th><th>ret_5d</th><th>5d</th><th>ret_20d</th><th>20d</th></tr></thead><tbody><tr><td>2026-11-18</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td><span class="badge">pending</span></td><td></td><td>-3.2%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-18</td><td><a href="https://finance.yahoo.co.jp/quote/8630.T" target="_blank" rel="noopener">8630.T</a></td><td>ＳＯＭＰＯホールディングス</td><td><span class="badge">pending</span></td><td></td><td>+1.3%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-20</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td><span class="badge">pending</span></td><td></td><td>+1.9%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-20</td><td><a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a></td><td>良品計画</td><td><span class="badge">pending</span></td><td></td><td>+3.7%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-20</td><td><a href="https://finance.yahoo.co.jp/quote/4502.T" target="_blank" rel="noopener">4502.T</a></td><td>武田薬品工業</td><td><span class="badge">pending</span></td><td></td><td>+3.0%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-20</td><td><a href="https://finance.yahoo.co.jp/quote/7832.T" target="_blank" rel="noopener">7832.T</a></td><td>バンダイナムコホールディングス</td><td><span class="badge">pending</span></td><td></td><td>+3.6%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-26</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td><span class="badge">pending</span></td><td></td><td>-6.9%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-26</td><td><a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a></td><td>良品計画</td><td><span class="badge">pending</span></td><td></td><td>-7.6%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-26</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>+2.3%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-26</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>+2.6%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td><span class="badge">pending</span></td><td></td><td>-3.6%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>+1.8%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/7453.T" target="_blank" rel="noopener">7453.T</a></td><td>良品計画</td><td><span class="badge">pending</span></td><td></td><td>-6.2%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-11-27</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td><span class="badge">pending</span></td><td></td><td>+1.2%</td><td>ok</td><td>—</td><td>pending</td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-01</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/3563.T" target="_blank" rel="noopener">3563.T</a></td><td>ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/7272.T" target="_blank" rel="noopener">7272.T</a></td><td>ヤマハ発動機</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-02</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8766.T" target="_blank" rel="noopener">8766.T</a></td><td>東京海上ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-03</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/9107.T" target="_blank" rel="noopener">9107.T</a></td><td>川崎汽船</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/8725.T" target="_blank" rel="noopener">8725.T</a></td><td>ＭＳ＆ＡＤインシュアランスグループホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/4578.T" target="_blank" rel="noopener">4578.T</a></td><td>大塚ホールディングス</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr><tr><td>2026-12-04</td><td><a href="https://finance.yahoo.co.jp/quote/8309.T" target="_blank" rel="noopener">8309.T</a></td><td>三井住友トラストグループ</td><td><span class="badge">pending</span></td><td></td><td>—</td><td>pending</td><td>—</td><td>pending</td></tr></tbody></table>
+    </section>
+    
+    
+</main>
+<footer>
+  Generated 2026-12-04 17:39 UTC ·
+  <a href="https://github.com/tsugumasa320/signalforge">SignalForge</a>
+</footer>
+</body>
+</html>
