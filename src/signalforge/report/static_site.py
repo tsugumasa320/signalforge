@@ -340,7 +340,7 @@ def export_hub(
     diversified_rows: list[dict] | None = None,
 ) -> Path:
     from signalforge.report.research_review import review_banner
-    from signalforge.report.forward_test_page import summary_html
+    from signalforge.report.forward_test_page import forward_equity_overview_html, summary_html
     guide_ids = sorted({r['strategy'] for r in diversified_rows or []})
     guide_links = "".join(
         f'<a href="guide/{k}.html">{escape(strategy_display_title(k))}</a> '
@@ -362,6 +362,7 @@ def export_hub(
       <p>各300万円で新規開始。登録後の判断・注文・約定を保存し、日足で仮想売買します。過去の研究リターンは引き継ぎません。</p>
       <p class="muted">GitHub Actionsで毎日20:17 JSTに更新予定。取引のない日は成績が進みません。配当・分配金を除いた価格ベースの比較です。</p>
       {summary_html()}
+      {forward_equity_overview_html(depth=0)}
     </section>
 
     <section id="screen">
