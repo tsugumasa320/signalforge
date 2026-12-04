@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-ledger/v1",
-  "updated_at": "2026-12-04T20:02:05+00:00",
+  "updated_at": "2026-12-04T21:52:21+00:00",
   "events": [
     {
       "ts": "2026-11-15T13:35:35+00:00",
@@ -1487,6 +1487,33 @@
       "prev_hash": "6b93751814eb78e8d6e35b904773c62d644e5576e581d526256a3a658f4bac36",
       "hash": "17b93d84277bc821575bf45e8e13b248a54a54412b1e30fd9f3095a3782af0e8",
       "seq": 78
+    },
+    {
+      "ts": "2026-12-04T21:52:21+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-04",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "9107.T",
+          "8725.T",
+          "4578.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "17b93d84277bc821575bf45e8e13b248a54a54412b1e30fd9f3095a3782af0e8",
+      "hash": "4df5cb770bde7f674b8ec0bdaa18eb7e6194b3e6d139573661d10af8095e3683",
+      "seq": 79
     }
   ]
 }
