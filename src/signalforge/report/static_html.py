@@ -45,7 +45,7 @@ header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.5rem;
 }
@@ -57,6 +57,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 }
 .metric label { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 .metric value { display: block; font-size: 1.35rem; font-weight: 600; margin-top: 0.25rem; }
+.metric small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
 .metric.positive value { color: var(--green); }
 .metric.negative value { color: var(--red); }
 section, .card {
