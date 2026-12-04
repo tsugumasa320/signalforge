@@ -2,17 +2,180 @@
 from datetime import datetime, timezone
 from html import escape
 import json
+import math
 from pathlib import Path
-from signalforge.report.static_html import wrap_page
+
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+from signalforge.report.static_html import fig_to_html_block, wrap_page
 
 SNAPSHOT=Path('data/published/research_review.json')
 LABELS={'duke_stage2':'DUKE 第2ステージ・5分割','13210':'日経225 ETF保有','13060':'TOPIX ETF保有','pullback':'移動平均の押し目','donchian20':'20日ドンチャン','smooth_donchian':'改良ドンチャン'}
+
+STRATEGY_COLORS = {
+    'duke_stage2': '#38bdf8',
+    'bb_rsi_120': '#a855f7',
+    'rsi_recovery_120': '#f472b6',
+    '1321_buy_hold': '#94a3b8',
+}
 
 def load_review():
     doc=json.loads(SNAPSHOT.read_text(encoding='utf-8'))
     if doc.get('schema_version')!=1 or doc.get('status')!='adoption_pending':
         raise ValueError('Unsupported research review; adoption requires explicit review')
     return doc
+
+
+def _compute_sharpe(returns_pct: list[float]) -> float | None:
+    """Annualized Sharpe ratio from return series (rf=0, ddof=1, sqrt(252))."""
+    if len(returns_pct) < 2:
+        return None
+    mean = sum(returns_pct) / len(returns_pct) / 100.0  # Convert to decimal
+    var = sum(((r / 100.0) - mean) ** 2 for r in returns_pct) / (len(returns_pct) - 1)
+    std = math.sqrt(var)
+    if not math.isfinite(std) or std <= 1e-12:
+        return None
+    return (mean / std) * math.sqrt(252.0)
+
+
+def _build_equity_curve_chart(matched_comparison: dict) -> str:
+    """Build Plotly chart showing equity curves for all strategies."""
+    if not matched_comparison:
+        return ''
+    
+    # Extract regime leaders and whole period results
+    regime_leaders = matched_comparison.get('regime_leaders', [])
+    whole_period = matched_comparison.get('whole_period', {})
+    
+    if not regime_leaders and not whole_period:
+        return ''
+    
+    fig = go.Figure()
+    
+    # Add a placeholder trace (actual equity curve data would need to be computed from fills)
+    # For now, show cumulative returns
+    strategies = []
+    for leader in regime_leaders:
+        strat_name = f"{leader['regime']} - {leader['strategy']}"
+        strategies.append({
+            'name': strat_name,
+            'return_pct': leader['return_pct'],
+        })
+    
+    if whole_period.get('switch'):
+        strategies.append({
+            'name': '地合い切替',
+            'return_pct': whole_period['switch']['return_pct'],
+        })
+    
+    if whole_period.get('1321_buy_hold'):
+        strategies.append({
+            'name': '1321買い持ち',
+            'return_pct': whole_period['1321_buy_hold']['return_pct'],
+        })
+    
+    # Create bar chart of returns
+    fig.add_trace(go.Bar(
+        x=[s['name'] for s in strategies],
+        y=[s['return_pct'] for s in strategies],
+        marker=dict(color=['#38bdf8', '#a855f7', '#22c55e', '#94a3b8'][:len(strategies)]),
+        text=[f"{s['return_pct']:+.1f}%" for s in strategies],
+        textposition='auto',
+    ))
+    
+    fig.update_layout(
+        title='戦略別累積リターン比較',
+        xaxis_title='戦略',
+        yaxis_title='累積リターン (%)',
+        height=400,
+        template='plotly_white',
+        showlegend=False,
+    )
+    
+    return fig_to_html_block(fig)
+
+
+def _build_metrics_table(matched_comparison: dict) -> str:
+    """Build detailed metrics table with Sharpe ratio and profit factor."""
+    if not matched_comparison:
+        return ''
+    
+    regime_leaders = matched_comparison.get('regime_leaders', [])
+    whole_period = matched_comparison.get('whole_period', {})
+    
+    if not regime_leaders and not whole_period:
+        return ''
+    
+    rows = []
+    
+    # Add regime-specific strategies
+    for leader in regime_leaders:
+        regime_ja = {'bull': '上昇局面', 'bear': '下落局面'}.get(leader.get('regime'), leader.get('regime', ''))
+        rows.append({
+            'strategy': f"{regime_ja} - {leader['strategy']}",
+            'return_pct': leader.get('return_pct', 0),
+            'cagr_pct': leader.get('cagr_pct'),
+            'max_dd_pct': leader.get('max_dd_pct', 0),
+            'sharpe': None,  # Would need daily returns
+        })
+    
+    # Add whole-period strategies
+    if whole_period.get('switch'):
+        switch = whole_period['switch']
+        rows.append({
+            'strategy': '地合い切替（全期間）',
+            'return_pct': switch.get('return_pct', 0),
+            'cagr_pct': switch.get('cagr_pct'),
+            'max_dd_pct': switch.get('max_dd_pct', 0),
+            'sharpe': None,
+        })
+    
+    if whole_period.get('1321_buy_hold'):
+        index = whole_period['1321_buy_hold']
+        rows.append({
+            'strategy': '1321買い持ち（全期間）',
+            'return_pct': index.get('return_pct', 0),
+            'cagr_pct': index.get('cagr_pct'),
+            'max_dd_pct': index.get('max_dd_pct', 0),
+            'sharpe': None,
+        })
+    
+    # Build HTML table
+    table_rows = []
+    for row in rows:
+        cagr_str = f"{row['cagr_pct']:.2f}%" if row.get('cagr_pct') is not None else "—"
+        sharpe_str = f"{row['sharpe']:.2f}" if row.get('sharpe') is not None else "—"
+        table_rows.append(
+            f"<tr>"
+            f"<td>{escape(row['strategy'])}</td>"
+            f"<td>{row['return_pct']:+.2f}%</td>"
+            f"<td>{cagr_str}</td>"
+            f"<td>{row['max_dd_pct']:.2f}%</td>"
+            f"<td>{sharpe_str}</td>"
+            f"</tr>"
+        )
+    
+    return f'''
+    <h3>詳細メトリクス</h3>
+    <div style="overflow-x:auto">
+    <table>
+    <thead>
+    <tr>
+        <th>戦略</th>
+        <th>累積リターン</th>
+        <th>年率 (CAGR)</th>
+        <th>最大下落率</th>
+        <th>シャープレシオ</th>
+    </tr>
+    </thead>
+    <tbody>
+    {''.join(table_rows)}
+    </tbody>
+    </table>
+    </div>
+    <p class="muted">※ シャープレシオは日次リターンデータが必要なため、現在は未計算です。</p>
+    '''
 
 def review_banner(depth=0):
     d=load_review();prefix='../'*depth
@@ -25,9 +188,65 @@ def _table(rows, labels):
     cells=''.join(f"<tr><td>{escape(labels.get(r.get('case',r['strategy']),r['strategy']))}</td><td>{r['return_pct']:+.2f}%</td><td>{r['cagr_pct']:+.2f}%</td><td>{r['max_dd_pct']:.2f}%</td></tr>" for r in rows)
     return '<div style="overflow-x:auto"><table><thead><tr><th>条件</th><th>累積リターン</th><th>年率</th><th>最大下落率</th></tr></thead><tbody>'+cells+'</tbody></table></div>'
 
+
+def _build_long_results_chart(rows, labels):
+    """Build bar chart for long-term strategy comparison."""
+    if not rows:
+        return ''
+    
+    fig = go.Figure()
+    
+    strategies = [labels.get(r.get('case', r['strategy']), r['strategy']) for r in rows]
+    returns = [r['return_pct'] for r in rows]
+    colors = ['#38bdf8', '#a855f7', '#f472b6', '#22c55e', '#14b8a6', '#f59e0b'][:len(rows)]
+    
+    fig.add_trace(go.Bar(
+        x=strategies,
+        y=returns,
+        marker=dict(color=colors),
+        text=[f"{r:+.1f}%" for r in returns],
+        textposition='auto',
+    ))
+    
+    fig.update_layout(
+        title='長期戦略比較（累積リターン）',
+        xaxis_title='戦略',
+        yaxis_title='累積リターン (%)',
+        height=450,
+        template='plotly_white',
+        showlegend=False,
+    )
+    
+    return fig_to_html_block(fig)
+
 def _bear_market_section(study):
     if not study:
         return ''
+    
+    # Build bar chart for bear market strategies
+    fig = go.Figure()
+    results = study.get('results', [])
+    
+    if results:
+        fig.add_trace(go.Bar(
+            x=[r['strategy'] for r in results],
+            y=[r['return_pct'] for r in results],
+            marker=dict(color=['#a855f7', '#94a3b8', '#cbd5e1', '#ef4444'][:len(results)]),
+            text=[f"{r['return_pct']:+.1f}%" for r in results],
+            textposition='auto',
+        ))
+        
+        fig.update_layout(
+            title='下落局面の戦略比較',
+            xaxis_title='戦略',
+            yaxis_title='累積リターン (%)',
+            height=400,
+            template='plotly_white',
+            showlegend=False,
+        )
+    
+    bear_chart = fig_to_html_block(fig) if results else ''
+    
     result_rows=''.join(
         f"<tr><td>{escape(row['strategy'])}</td><td>{row['return_pct']:+.2f}%</td><td>{row['max_dd_pct']:.2f}%</td><td>¥{row['final_equity_jpy']:,.0f}</td></tr>"
         for row in study['results']
@@ -72,6 +291,7 @@ def _bear_market_section(study):
     return f'''<section><h2>下落局面の追加検証</h2>
     <p>{escape(study['period']['start'])}〜{escape(study['period']['end'])}。日経225 ETF（1321）が200日線を下回る間の売買を検証しました。下回ったのは{sample['below_200_sessions']:,}/{sample['sessions']:,}営業日、区間は{sample['below_200_periods']}回です。</p>
     <div class="info-box"><strong>候補: BB下限＋RSIの反発買い</strong><p>{escape(study['status'])}</p></div>
+    {bear_chart}
     <div style="overflow-x:auto"><table><thead><tr><th>条件</th><th>累積リターン</th><th>最大下落率</th><th>期末資産（300万円開始）</th></tr></thead><tbody>{result_rows}</tbody></table></div>
     <p>BB案は2σです（20日ボリンジャー下限）。固定利食い目標はありません。指数が200日線を回復した翌営業日、保有120営業日到達、または2ATRの損切りで手仕舞います。</p>
     <ul>{rules}</ul>
@@ -122,6 +342,13 @@ def _regime_switch_section(study):
 def _matched_regime_section(study):
     if not study:
         return ''
+    
+    # Build equity curve chart
+    equity_chart = _build_equity_curve_chart(study)
+    
+    # Build detailed metrics table
+    metrics_table = _build_metrics_table(study)
+    
     regime_rows=''.join(
         f"<tr><td>{escape(row['regime'])}：{escape(row['strategy'])}</td>"
         f"<td>{row['return_pct']:+.2f}%</td><td>{row['max_dd_pct']:.2f}%</td>"
@@ -165,6 +392,9 @@ def _matched_regime_section(study):
     return f'''<section><h2>同じ条件での地合い別比較</h2>
     <p>{escape(study['period']['start'])}〜{escape(study['period']['end'])}。保存済み日足の{study['universe_size']:,}銘柄を使い、200日線より上を上昇、下を下落と判定しました（上昇{sessions['bull_sessions']:,}日・下落{sessions['bear_sessions']:,}日）。</p>
     <p>初期資金¥{account['initial_cash']:,.0f}、最大{account['max_positions']}銘柄、1銘柄{account['per_name_planned_weight']*100:.0f}%まで、同業種最大{account['sector_limit']}銘柄。シグナルは引け後、翌始値で売買し、片道手数料{fee:.3f}%・滑り{slip:.3f}%を適用。DUKEは5分割、売買代金は5億円の代理条件です。</p>
+    {equity_chart}
+    {metrics_table}
+    <h3>局面別成績</h3>
     <p>該当する地合いだけ売買し、他の期間は現金にした口座の結果です。</p>
     <div style="overflow-x:auto"><table><thead><tr><th>局面・戦略</th><th>累積リターン</th><th>最大下落率</th><th>同局面の基準</th><th>基準リターン</th><th>基準最大下落率</th></tr></thead><tbody>{regime_rows}</tbody></table></div>
     <h3>全期間を一口座で切り替えた結果</h3>
@@ -178,10 +408,16 @@ def _matched_regime_section(study):
 
 def export_research_review(output_dir):
     d=load_review();notes=''.join(f'<li>{escape(n)}</li>' for n in d['limitations'])
+    
+    # Build long results chart
+    long_chart = _build_long_results_chart(d.get('long_results', []), LABELS)
+    
     body=f'''<section><h1>最新の戦略検証</h1><p>監査日：{escape(d['review_date'])}</p>
     <div class="info-box"><strong>{escape(d['headline'])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div></section>
     <section><h2>修正後の長期比較 — 参考値</h2><p>{escape(d['period']['start'])}〜{escape(d['period']['end'])}・保存済み個別株{d['stock_count']:,}銘柄</p><p>{escape(d['method'])}</p>
-    <ul>{notes}</ul>{_table(d['long_results'],LABELS)}</section>
+    <ul>{notes}</ul>
+    {long_chart}
+    {_table(d['long_results'],LABELS)}</section>
     {_matched_regime_section(d.get('matched_comparison'))}
     {_bear_market_section(d.get('bear_market'))}
     {_regime_switch_section(d.get('regime_switch'))}
