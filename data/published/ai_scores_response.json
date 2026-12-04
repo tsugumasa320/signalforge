@@ -69,15 +69,15 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+62.6% · 20日+4.0% · vol=0.27 · turnover=22478023225 · Reasons to Be Bullish on Japan—and Where to Invest Now / MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Und",
+      "why": "1年+62.6% · 20日+4.0% · vol=0.27 · turnover=22478023225 · Japan Has a Lot of Value, This Fund Manager Says. Where He’s Investing. / MS&AD Insurance Group Holdings (TSE:8725) Stoc",
       "risk": "mdd_1y=-0.11106030203395145 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
         {
-          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "title": "Japan Has a Lot of Value, This Fund Manager Says. Where He’s Investing.",
           "publisher": "Barrons.com",
-          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
-          "published_at": "2026-12-03T10:00:00Z"
+          "link": "https://www.barrons.com/articles/japan-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-04T16:09:00Z"
         },
         {
           "title": "MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Undervalued After A 458% Five Year Run",
@@ -108,7 +108,7 @@
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-12-03",
+      "pit_available_at": "2026-12-04",
       "pit_issues": [],
       "price": 5454.0
     },
@@ -442,15 +442,15 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+51.6% · 20日+1.0% · vol=0.31 · turnover=22836066070 · Reasons to Be Bullish on Japan—and Where to Invest Now / Is Sompo Holdings (TSE:8630) Undervalued After Its 5 Year Run?",
+      "why": "1年+51.6% · 20日+1.0% · vol=0.31 · turnover=22836066070 · Japan Has a Lot of Value, This Fund Manager Says. Where He’s Investing. / Is Sompo Holdings (TSE:8630) Undervalued After",
       "risk": "mdd_1y=-0.13473193333205524 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
         {
-          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "title": "Japan Has a Lot of Value, This Fund Manager Says. Where He’s Investing.",
           "publisher": "Barrons.com",
-          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
-          "published_at": "2026-12-03T10:00:00Z"
+          "link": "https://www.barrons.com/articles/japan-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-04T16:09:00Z"
         },
         {
           "title": "Is Sompo Holdings (TSE:8630) Undervalued After Its 5 Year Run?",
@@ -481,7 +481,7 @@
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-12-03",
+      "pit_available_at": "2026-12-04",
       "pit_issues": [],
       "price": 7367.0
     },
