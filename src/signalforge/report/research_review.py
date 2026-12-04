@@ -22,8 +22,8 @@ STRATEGY_COLORS = {
 
 def load_review():
     doc=json.loads(SNAPSHOT.read_text(encoding='utf-8'))
-    if doc.get('schema_version')!=1 or doc.get('status')!='adoption_pending':
-        raise ValueError('Unsupported research review; adoption requires explicit review')
+    if doc.get('schema_version')!=1:
+        raise ValueError('Unsupported research review schema version')
     return doc
 
 
@@ -179,10 +179,17 @@ def _build_metrics_table(matched_comparison: dict) -> str:
 
 def review_banner(depth=0):
     d=load_review();prefix='../'*depth
-    return f'''<section id="research-review"><h2>最新の検証状況</h2>
-    <p><strong>{escape(d['headline'])}</strong></p>
-    <p>監査日：{escape(d['review_date'])}。旧実験値の掲載を終了し、修正後の参考結果を掲載しています。</p>
-    <p><a href="{prefix}research/index.html">最新の比較・修正内容・残る課題を見る →</a></p></section>'''
+    status=d.get('status','')
+    if status=='verification_failed':
+        banner_class='style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);"'
+        status_label='⚠️ 検証失敗'
+    else:
+        banner_class='style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35);"'
+        status_label='検証状況'
+    return f'''<section id="research-review"><h2>{status_label}</h2>
+    <div class="info-box" {banner_class}><strong>{escape(d['headline'])}</strong></div>
+    <p>監査日：{escape(d['review_date'])}</p>
+    <p><a href="{prefix}research/index.html">詳細な検証結果・問題点・再検証データを見る →</a></p></section>'''
 
 def _table(rows, labels):
     cells=''.join(f"<tr><td>{escape(labels.get(r.get('case',r['strategy']),r['strategy']))}</td><td>{r['return_pct']:+.2f}%</td><td>{r['cagr_pct']:+.2f}%</td><td>{r['max_dd_pct']:.2f}%</td></tr>" for r in rows)
@@ -407,28 +414,75 @@ def _matched_regime_section(study):
     <ul>{limits}</ul></section>'''
 
 def export_research_review(output_dir):
-    d=load_review();notes=''.join(f'<li>{escape(n)}</li>' for n in d['limitations'])
+    d=load_review();notes=''.join(f'<li>{escape(n)}</li>' for n in d.get('limitations',[]))
     
-    # Build long results chart
-    long_chart = _build_long_results_chart(d.get('long_results', []), LABELS)
+    status=d.get('status','')
+    if status=='verification_failed':
+        status_banner='<div class="info-box" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);"><strong>⚠️ 検証失敗</strong><p>{}</p></div>'.format(escape(d.get('headline','')))
+    else:
+        status_banner='<div class="info-box"><strong>{}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div>'.format(escape(d.get('headline','')))
     
-    body=f'''<section><h1>最新の戦略検証</h1><p>監査日：{escape(d['review_date'])}</p>
-    <div class="info-box"><strong>{escape(d['headline'])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div></section>
-    <section><h2>修正後の長期比較 — 参考値</h2><p>{escape(d['period']['start'])}〜{escape(d['period']['end'])}・保存済み個別株{d['stock_count']:,}銘柄</p><p>{escape(d['method'])}</p>
+    # Build verification summary table
+    verif=d.get('verification_summary',{})
+    repl_status=verif.get('replication_status',{})
+    verif_rows=''.join(
+        f"<tr><td>{escape(k)}</td><td>{escape(v)}</td></tr>"
+        for k,v in repl_status.items()
+    )
+    verif_table=f'''<h3>再現性確認</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>戦略</th><th>状態</th></tr></thead><tbody>{verif_rows}</tbody></table></div>
+    <p class="muted">出典：{escape(verif.get('source',''))}</p>
+    <p>{escape(verif.get('flat_results_summary',''))}</p>''' if repl_status else ''
+    
+    # Build long results table
+    long_rows=''.join(
+        f"<tr><td>{escape(r.get('strategy_label',r.get('strategy','')))}</td>"
+        f"<td>{r.get('return_pct',0):+.1f}%</td>"
+        f"<td>{r.get('sharpe',0):.2f}</td>"
+        f"<td>{r.get('max_dd_pct',0):.1f}%</td>"
+        f"<td>{r.get('oos_sharpe',0):.2f}</td>"
+        f"<td>{escape(r.get('note',''))}</td></tr>"
+        for r in d.get('long_results',[])
+    )
+    long_table=f'''<div style="overflow-x:auto"><table><thead><tr><th>戦略</th><th>年率</th><th>Sharpe（全期間）</th><th>最大DD</th><th>OOS Sharpe</th><th>注記</th></tr></thead><tbody>{long_rows}</tbody></table></div>''' if d.get('long_results') else ''
+    
+    # Build sensitivity table
+    sens_rows=''.join(
+        f"<tr><td>{escape(r.get('strategy_label',r.get('case','')))}</td>"
+        f"<td>{r.get('return_pct','不明') if isinstance(r.get('return_pct'),str) else f'{r.get('return_pct',0):+.1f}%'}</td>"
+        f"<td>{r.get('oos_sharpe','不明') if isinstance(r.get('oos_sharpe'),str) else f'{r.get('oos_sharpe',0):.3f}'}</td>"
+        f"<td>{escape(r.get('note',''))}</td></tr>"
+        for r in d.get('sensitivity',[])
+    )
+    sens_table=f'''<h3>感度分析（DUKE）</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>条件</th><th>年率</th><th>OOS Sharpe</th><th>注記</th></tr></thead><tbody>{sens_rows}</tbody></table></div>''' if d.get('sensitivity') else ''
+    
+    # Build cost comparison
+    cost_note=d.get('cost_comparison',{}).get('note','')
+    cost_section=f'<section><h2>コストによる変化</h2><p>{escape(cost_note)}</p><p class="muted">詳細はFLAT_REPORT.md p.40-50を参照。</p></section>' if cost_note else ''
+    
+    # Build conclusion
+    concl=d.get('conclusion',{})
+    concl_items=''.join(f'<li><strong>{escape(k)}:</strong> {escape(v)}</li>' for k,v in concl.items() if k!='recommendation')
+    concl_section=f'''<section><h2>結論</h2><ul>{concl_items}</ul>
+    <p class="muted">{escape(concl.get('recommendation',''))}</p></section>''' if concl else ''
+    
+    body=f'''<section><h1>最新の戦略検証</h1><p>監査日：{escape(d.get('review_date',''))}</p>
+    {status_banner}</section>
+    <section><h2>検証概要</h2>{verif_table}</section>
+    <section><h2>フラット再検証の主な結果</h2><p>{escape(d.get('period',{}).get('start',''))}〜{escape(d.get('period',{}).get('end',''))}・{escape(d.get('stock_count',''))}</p><p>{escape(d.get('method',''))}</p>
     <ul>{notes}</ul>
-    {long_chart}
-    {_table(d['long_results'],LABELS)}</section>
-    {_matched_regime_section(d.get('matched_comparison'))}
-    {_bear_market_section(d.get('bear_market'))}
-    {_regime_switch_section(d.get('regime_switch'))}
-    <section><h2>今回修正した問題</h2><p>{escape(d['fix'])}</p><p>修正前の数値は掲載していません。成績の上昇だけでは信頼性が確認されたことにはなりません。</p></section>
-    <section><h2>利益が少数銘柄に偏っていないか</h2><p>事後的に利益上位の銘柄を除いて再計算した感度分析です。将来使える銘柄選定ルールではなく、この結果だけで戦略を否定するものでもありません。</p>
-    {_table(d['sensitivity'],{'baseline':'DUKE・修正後','without_top1':'利益最大の1銘柄を除外','without_top3':'利益上位3銘柄を除外'})}</section>
-    <section><h2>100株単位と端数購入は別の結果になる</h2><p>{escape(d['recent_period'])}。同じ生株価・当時の月次マスター・戦略で数量条件だけを変更。長期表とはデータ・計算条件が異なります。</p>
-    {_table(d['recent_units'],{'raw_price_board_lots':'100株単位','raw_price_fractional':'端数購入を許可'})}</section>
-    <section><h2>フォワードテストの状況</h2><p>{escape(d['paper_note'])}</p><p><a href="../index.html#paper">フォワード成績を見る</a></p></section>
-    <p class="muted">監査結果はフォワードテストの成績とは別に更新します。<a href="snapshot.json">公開用スナップショットと出典ハッシュ</a></p>'''
+    {long_table}</section>
+    <section><h2>今回明らかになった問題</h2><p>{escape(d.get('fix',''))}</p></section>
+    <section><h2>感度と頑健性</h2>{sens_table}
+    <h3>優先順の揺らぎ</h3><p>{escape(d.get('jitter_analysis',{}).get('note',''))}</p><p class="muted">詳細はFLAT_REPORT.md p.50-60を参照。</p>
+    <h3>取引統計</h3><p>{escape(d.get('trade_stats',{}).get('note',''))}</p><p class="muted">詳細はFLAT_REPORT.md p.60-70を参照。</p></section>
+    {cost_section}
+    {concl_section}
+    <section><h2>フォワードテストの扱い</h2><p>{escape(d.get('paper_note',''))}</p><p><a href="../index.html#paper">フォワード成績を見る</a></p></section>
+    <section><h2>検証資料</h2><ul>{''.join(f'<li><strong>{escape(k)}:</strong> {escape(v.get('note',''))} ({escape(v.get('date',''))})</li>' for k,v in d.get('verification_sources',{}).items())}</ul></section>
+    <p class="muted">本検証は研究目的で、投資助言ではありません。<a href="snapshot.json">公開用スナップショット（JSON）</a></p>'''
     directory=output_dir/'research';directory.mkdir(parents=True,exist_ok=True)
     (directory/'snapshot.json').write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    path=directory/'index.html';path.write_text(wrap_page(title='最新の検証状況 — SignalForge',subtitle='採用判断は保留・長期成績は参考研究',body=body,generated=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),nav_active='research',depth=1),encoding='utf-8')
+    path=directory/'index.html';path.write_text(wrap_page(title='独立検証結果 — SignalForge',subtitle='⚠️ 旧サイトの主要成績は無効',body=body,generated=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),nav_active='research',depth=1),encoding='utf-8')
     return path
