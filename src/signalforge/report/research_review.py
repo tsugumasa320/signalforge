@@ -1185,7 +1185,10 @@ def review_banner(depth: int = 0) -> str:
     d = load_review()
     prefix = "../" * depth
     status = d.get("status", "")
-    if status == "verification_failed":
+    if status == "corrected":
+        banner_class = 'style="background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35);"'
+        status_label = "訂正のお知らせ"
+    elif status == "verification_failed":
         banner_class = 'style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);"'
         status_label = "⚠️ 検証失敗"
     else:
@@ -1194,8 +1197,8 @@ def review_banner(depth: int = 0) -> str:
     return (
         f'<section id="research-review"><h2>{status_label}</h2>'
         f'<div class="info-box" {banner_class}><strong>{escape(d["headline"])}</strong></div>'
-        f"<p>監査日：{escape(d['review_date'])}</p>"
-        f'<p><a href="{prefix}research/index.html">詳細な検証結果・問題点・再検証データを見る →</a></p></section>'
+        f"<p>検証日：{escape(d['review_date'])}</p>"
+        f'<p><a href="{prefix}research/index.html">正しい方法による検証結果を見る →</a></p></section>'
     )
 
 
@@ -1440,98 +1443,95 @@ def _matched_regime_section(study: dict[str, Any] | None, loader: _PlotlyLoader)
 
 def export_research_review(output_dir: Path) -> Path:
     d = load_review()
-    notes = "".join(f"<li>{escape(n)}</li>" for n in d["limitations"])
-
-    loader = _PlotlyLoader()
-    kpi_cards = _build_kpi_cards(d)
-    regime_ratio_chart = _build_regime_ratio_chart(d.get("matched_comparison") or {}, loader)
-
-    long_chart = _build_long_results_chart(d.get("long_results", []), LABELS, loader)
-    risk_return_chart = _build_risk_return_scatter(
-        d.get("long_results", []),
-        d.get("matched_comparison") or {},
-        LABELS,
-        loader,
-    )
-    matched_section = _matched_regime_section(d.get("matched_comparison"), loader)
-    bear_section = _bear_market_section(d.get("bear_market"), loader)
-    regime_section = _regime_switch_section(
-        d.get("regime_switch"),
-        d.get("recent_units", []),
-        loader,
-    )
-    sensitivity_chart = _build_sensitivity_chart(
-        d.get("sensitivity", []),
-        d.get("long_results", []),
-        loader,
-    )
-
-    # Build status banner
     status = d.get("status", "")
-    if status == "verification_failed":
-        status_banner = (
-            '<div class="info-box" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);">'
-            f'<strong>⚠️ 検証失敗</strong><p>{escape(d["headline"])}</p></div>'
+    
+    # Build verification method section
+    method = d.get("verification_method", {})
+    method_items = "".join(
+        f"<li><strong>{key}:</strong> {escape(value)}</li>"
+        for key, value in [
+            ("検証期間", method.get("period", "")),
+            ("ユニバース", method.get("universe", "")),
+            ("約定", method.get("execution", "")),
+            ("コスト", method.get("costs", "")),
+            ("ルール", method.get("rules", "")),
+            ("資金", method.get("capital", "")),
+            ("上場廃止", method.get("delisting", ""))
+        ]
+        if value
+    )
+    method_section = f'<section><h2>検証方法</h2><ul>{method_items}</ul></section>' if method_items else ""
+    
+    # Build verified results table
+    verified_results = d.get("verified_results", [])
+    result_rows = "".join(
+        f"<tr>"
+        f"<td>{escape(r.get('strategy_label', r.get('strategy', '')))}</td>"
+        f"<td class=\"{_ratio_cls(r.get('cagr_pct'))}\">{r.get('cagr_pct', 0):+.1f}%</td>"
+        f"<td>{r.get('sharpe', 0):.2f}</td>"
+        f"<td class=\"negative\">{r.get('max_dd_pct', 0):.1f}%</td>"
+        f"<td>{r.get('oos_sharpe', 0):.2f}</td>"
+        f"<td>{escape(r.get('note', ''))}</td>"
+        f"</tr>"
+        for r in verified_results
+    )
+    results_table = (
+        '<div style="overflow-x:auto"><table><thead><tr>'
+        '<th>戦略</th><th>年率</th><th>Sharpe</th><th>最大DD</th><th>OOS Sharpe</th><th>備考</th>'
+        f'</tr></thead><tbody>{result_rows}</tbody></table></div>'
+    ) if verified_results else ""
+    
+    # Build conclusion
+    concl = d.get("conclusion", {})
+    concl_items = "".join(
+        f"<li><strong>{key}:</strong> {escape(value)}</li>"
+        for key, value in [
+            ("結論", concl.get("summary", "")),
+            ("取引回数", concl.get("trade_count", "")),
+            ("注意", concl.get("recommendation", ""))
+        ]
+        if value
+    )
+    conclusion_section = f'<section><h2>結論</h2><ul>{concl_items}</ul></section>' if concl_items else ""
+    
+    # Build limitations
+    notes = "".join(f"<li>{escape(n)}</li>" for n in d.get("limitations", []))
+    limitations_section = f'<section><h2>検証の限界</h2><ul>{notes}</ul></section>' if notes else ""
+    
+    # Build removed results notice
+    removed = d.get("removed_biased_results", {})
+    if removed:
+        removed_items = "".join(f"<li>{escape(s)}</li>" for s in removed.get("removed_sections", []))
+        removed_section = (
+            f'<section><h2>削除した旧結果</h2>'
+            f'<p>{escape(removed.get("reason", ""))}</p>'
+            f'<ul>{removed_items}</ul></section>'
         )
-        # Show verification_summary if present
-        verif = d.get("verification_summary", {})
-        verif_section = ""
-        if verif:
-            repl_status = verif.get("replication_status", {})
-            verif_rows = "".join(
-                f"<tr><td>{escape(k)}</td><td>{escape(v)}</td></tr>"
-                for k, v in repl_status.items()
-            )
-            if verif_rows:
-                verif_section = (
-                    f'<section><h2>独立検証の結果</h2>'
-                    f'<p><strong>出典:</strong> {escape(verif.get("source", ""))}</p>'
-                    f'<p><strong>期間:</strong> {escape(verif.get("flat_period", ""))}</p>'
-                    f'<p><strong>条件:</strong> {escape(verif.get("flat_conditions", ""))}</p>'
-                    f'<div style="overflow-x:auto"><table><thead><tr><th>戦略</th><th>状態</th></tr></thead><tbody>{verif_rows}</tbody></table></div>'
-                    f'<p>{escape(verif.get("flat_results_summary", ""))}</p></section>'
-                )
     else:
-        status_banner = f'<div class="info-box"><strong>{escape(d["headline"])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div>'
-        verif_section = ""
-
-    body = f"""<section><h1>最新の戦略検証</h1><p>監査日：{escape(d['review_date'])}</p>
-    {status_banner}
-    {kpi_cards}
-    {regime_ratio_chart}</section>
-    {verif_section}
-    <section><h2>修正後の長期比較 — 参考値</h2><p>{escape(d['period']['start'])}〜{escape(d['period']['end'])}・保存済み個別株{d['stock_count']:,}銘柄</p><p>{escape(d['method'])}</p>
-    <ul>{notes}</ul>
-    {long_chart}
-    {risk_return_chart}
-    {_table(d['long_results'], LABELS)}</section>
-    {matched_section}
-    {bear_section}
-    {regime_section}
-    <section><h2>今回修正した問題</h2><p>{escape(d['fix'])}</p><p>修正前の数値は掲載していません。成績の上昇だけでは信頼性が確認されたことにはなりません。</p></section>
-    <section><h2>利益が少数銘柄に偏っていないか</h2><p>事後的に利益上位の銘柄を除いて再計算した感度分析です。将来使える銘柄選定ルールではなく、この結果だけで戦略を否定するものでもありません。</p>
-    {sensitivity_chart}
-    {_table(d['sensitivity'], {'baseline': 'DUKE・修正後', 'without_top1': '利益最大の1銘柄を除外', 'without_top3': '利益上位3銘柄を除外'})}</section>
-    <section><h2>100株単位と端数購入は別の結果になる</h2><p>{escape(d['recent_period'])}。同じ生株価・当時の月次マスター・戦略で数量条件だけを変更。長期表とはデータ・計算条件が異なります（上の「直近1年・実売買条件での比較」グラフにも並べて表示しています）。</p>
-    {_table(d['recent_units'], {'raw_price_board_lots': '100株単位', 'raw_price_fractional': '端数購入を許可'})}</section>
-    <section><h2>フォワードテストの状況</h2><p>{escape(d['paper_note'])}</p><p><a href="../index.html#paper">フォワード成績を見る</a></p></section>
-    <p class="muted">監査結果はフォワードテストの成績とは別に更新します。<a href="snapshot.json">公開用スナップショットと出典ハッシュ</a></p>"""
+        removed_section = ""
+    
+    body = f"""<section><h1>正しい方法による検証結果</h1>
+    <p>検証日：{escape(d.get('review_date', ''))}</p>
+    <div class="info-box"><strong>{escape(d.get("headline", ""))}</strong></div>
+    </section>
+    {method_section}
+    <section><h2>検証結果</h2>{results_table}</section>
+    {conclusion_section}
+    {limitations_section}
+    {removed_section}
+    <section><h2>フォワードテストについて</h2><p>{escape(d.get('paper_note', ''))}</p><p><a href="../index.html#paper">フォワード成績を見る</a></p></section>
+    <p class="muted">本検証は研究目的で、投資助言ではありません。<a href="snapshot.json">検証データ（JSON）</a></p>"""
+    
     directory = output_dir / "research"
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "snapshot.json").write_text(
         json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     path = directory / "index.html"
-    if status == "verification_failed":
-        title_str = "独立検証結果 — SignalForge"
-        subtitle_str = "⚠️ 旧サイトの主要成績は無効"
-    else:
-        title_str = "最新の検証状況 — SignalForge"
-        subtitle_str = "採用判断は保留・長期成績は参考研究"
     path.write_text(
         wrap_page(
-            title=title_str,
-            subtitle=subtitle_str,
+            title="正しい方法による検証結果 — SignalForge",
+            subtitle="月次時点ユニバース・実手数料・イザナミ式",
             body=body,
             generated=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             nav_active="research",

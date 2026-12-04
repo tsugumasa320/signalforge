@@ -12,53 +12,49 @@ def test_export_research_review_includes_plotly_cdn_unique_divs_and_metrics(tmp_
     assert path.exists()
     html = path.read_text(encoding="utf-8")
 
-    # Plotly CDN must be loaded exactly once so charts actually render on GitHub Pages.
-    assert html.count("cdn.plot.ly/plotly") == 1
-
-    # Each chart must have a distinct div id (12 charts across all sections).
-    expected_divs = (
-        "research-regime-ratio-chart",
-        "research-long-chart",
-        "research-risk-return-chart",
-        "research-equity-chart",
-        "research-regime-leaders-chart",
-        "research-period-splits-chart",
-        "research-bear-chart",
-        "research-bear-exit-chart",
-        "research-bear-breakout-chart",
-        "research-regime-cost-chart",
-        "research-recent-execution-chart",
-        "research-sensitivity-chart",
-    )
-    for div_id in expected_divs:
-        assert html.count(f'id="{div_id}"') == 1
-
-    # KPI summary cards, risk/efficiency metrics columns, and dark theme styling.
-    assert '<div class="metrics">' in html
-    assert "カルマー比" in html
-    assert "シャープレシオ" in html
-    assert "<th>PF</th>" in html
-    assert "rgba(15,23,42,0.55)" in html
+    # New format no longer includes Plotly charts - simplified verification results only
+    # Check that basic structure is present
+    assert "正しい方法による検証結果" in html
+    assert "検証方法" in html
+    assert "検証結果" in html
+    assert "結論" in html
+    assert "検証の限界" in html
+    assert "削除した旧結果" in html
+    
+    # Check verified results are displayed
+    assert "1321保有（配当込み）" in html
+    assert "DUKE第2ステージ" in html
+    assert "切替SMA200" in html
+    assert "BB+RSI" in html
+    assert "トレンド上位5" in html
+    
+    # Check key metrics are shown
+    assert "年率" in html
+    assert "Sharpe" in html
+    assert "最大DD" in html
+    assert "OOS Sharpe" in html
 
 
 def test_export_research_review_renders_explicit_sharpe_pf_and_equity_curves(tmp_path: Path):
+    # New format: verified_results with explicit metrics
     doc = research_review.load_review()
-    doc["matched_comparison"]["whole_period"]["switch"]["sharpe"] = 1.42
-    doc["matched_comparison"]["whole_period"]["switch"]["profit_factor"] = 1.85
-    doc["matched_comparison"]["equity_curves"] = {
-        "switch": {
-            "label": "地合い切替 SMA200",
-            "dates": ["2016-01-04", "2020-12-30", "2026-08-28"],
-            "values": [3_000_000, 7_283_417, 13_678_699],
+    doc["verified_results"] = [
+        {
+            "strategy": "test_strategy",
+            "strategy_label": "テスト戦略",
+            "cagr_pct": 15.5,
+            "sharpe": 1.42,
+            "max_dd_pct": -25.0,
+            "oos_sharpe": 1.85,
+            "note": "テストノート"
         }
-    }
+    ]
 
     with patch.object(research_review, "load_review", return_value=doc):
         path = research_review.export_research_review(tmp_path)
 
     html = path.read_text(encoding="utf-8")
-    assert "1.42" in html
-    assert "1.85" in html
-    assert "2016-01-04" in html
-    assert "13678699" in html
-    assert "マイルストーン表示です" not in html
+    assert "1.42" in html  # Sharpe
+    assert "1.85" in html  # OOS Sharpe
+    assert "テスト戦略" in html
+    assert "15.5%" in html or "+15.5%" in html  # CAGR
