@@ -190,10 +190,16 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+69.8% · 20日+7.3% · vol=0.24 · turnover=39980933700 · Takeda chooses new R&D chief as Andy Plump plans to retire / argenx Soars 17% on Positive Phase 3 Nerve Disease Trial Re",
+      "why": "1年+69.8% · 20日+7.3% · vol=0.24 · turnover=39980933700 · Asian Equities Traded in the US as American Depositary Receipts Fall in Friday Trading / Takeda chooses new R&D chief as",
       "risk": "mdd_1y=-0.19388788056717232 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
+        {
+          "title": "Asian Equities Traded in the US as American Depositary Receipts Fall in Friday Trading",
+          "publisher": "MT Newswires",
+          "link": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154744930.html",
+          "published_at": "2026-12-04T15:47:44Z"
+        },
         {
           "title": "Takeda chooses new R&D chief as Andy Plump plans to retire",
           "publisher": "Pharma Voice",
@@ -205,19 +211,13 @@
           "publisher": "TIKR",
           "link": "https://www.tikr.com/blog/argenx-soars-17-on-positive-phase-3-nerve-disease-trial-results-truly-transformational?ref=yahoofinance&tlnk=yf-261202-66rfj957",
           "published_at": "2026-12-02T14:39:24Z"
-        },
-        {
-          "title": "Takeda: 3 Key Takeaways for Long-Term Investors",
-          "publisher": "Motley Fool",
-          "link": "https://www.fool.com/earnings/takeaways/2026/11/30/takeda-3-key-takeaways-for-long-term-investors/",
-          "published_at": "2026-11-30T19:00:12Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-12-03",
+      "pit_available_at": "2026-12-04",
       "pit_issues": [],
       "screen_passed": true,
       "price": 7394.0
@@ -3036,10 +3036,16 @@
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年+58.7% · 20日+16.5% · vol=0.26 · turnover=4829889915 · Japan Airport Terminal (TSE:9706) Stock May Be Overvalued On Current Earnings / Japan Airport Terminal (TSE:9706) Stock ",
+      "why": "1年+58.7% · 20日+16.5% · vol=0.26 · turnover=4829889915 · Japan Airport Terminal (TSE:9706) Stock Looks Rich After A 61% Run / Japan Airport Terminal (TSE:9706) Stock May Be Over",
       "risk": "mdd_1y=-0.19054283485324064 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
+        {
+          "title": "Japan Airport Terminal (TSE:9706) Stock Looks Rich After A 61% Run",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/japan-airport-terminal-tse-9706-131601823.html",
+          "published_at": "2026-12-04T13:16:01Z"
+        },
         {
           "title": "Japan Airport Terminal (TSE:9706) Stock May Be Overvalued On Current Earnings",
           "publisher": "Simply Wall St.",
@@ -3057,7 +3063,7 @@
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-11-11",
+      "pit_available_at": "2026-12-04",
       "pit_issues": [],
       "screen_passed": true,
       "price": 6969.0
@@ -7802,19 +7808,19 @@
       "price": 3585.0
     },
     {
-      "ticker": "4483.T",
-      "name": "ＪＭＤＣ",
+      "ticker": "3350.T",
+      "name": "メタプラネット",
       "total": 42,
       "decision": "SKIP",
       "factors": {
         "trend": 10,
         "momentum": 8,
-        "risk": 6,
-        "liquidity": 6,
+        "risk": 2,
+        "liquidity": 10,
         "event": 12
       },
-      "why": "1年-14.7% · 20日-9.7% · vol=0.52 · turnover=1267319175",
-      "risk": "mdd_1y=-0.40899679109370923 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "why": "1年-63.2% · 20日-45.9% · vol=0.88 · turnover=3421957015",
+      "risk": "mdd_1y=-0.7716150081566069 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
       "surprise": null,
       "news": null,
       "news_sentiment": null,
@@ -7824,7 +7830,7 @@
       "pit_available_at": null,
       "pit_issues": [],
       "screen_passed": false,
-      "price": 3480.0
+      "price": 140.0
     }
   ],
   "adopted": [

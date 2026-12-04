@@ -222,10 +222,16 @@
         "liquidity": 18,
         "event": 12
       },
-      "why": "1年+69.8% · 20日+7.3% · vol=0.24 · turnover=39980933700 · Takeda chooses new R&D chief as Andy Plump plans to retire / argenx Soars 17% on Positive Phase 3 Nerve Disease Trial Re",
+      "why": "1年+69.8% · 20日+7.3% · vol=0.24 · turnover=39980933700 · Asian Equities Traded in the US as American Depositary Receipts Fall in Friday Trading / Takeda chooses new R&D chief as",
       "risk": "mdd_1y=-0.19388788056717232 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
+        {
+          "title": "Asian Equities Traded in the US as American Depositary Receipts Fall in Friday Trading",
+          "publisher": "MT Newswires",
+          "link": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154744930.html",
+          "published_at": "2026-12-04T15:47:44Z"
+        },
         {
           "title": "Takeda chooses new R&D chief as Andy Plump plans to retire",
           "publisher": "Pharma Voice",
@@ -249,19 +255,13 @@
           "publisher": "MT Newswires",
           "link": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154056709.html",
           "published_at": "2026-11-20T15:40:56Z"
-        },
-        {
-          "title": "Takeda (TSE:4502) Stock May Look Reasonable Despite Its ORZEYFUL Launch",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/healthcare/articles/takeda-tse-4502-stock-may-181656317.html",
-          "published_at": "2026-11-19T18:16:56Z"
         }
       ],
       "news_sentiment": "neutral",
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-12-03",
+      "pit_available_at": "2026-12-04",
       "pit_issues": [],
       "price": 7394.0
     },
@@ -656,10 +656,16 @@
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年+58.7% · 20日+16.5% · vol=0.26 · turnover=4829889915 · Japan Airport Terminal (TSE:9706) Stock May Be Overvalued On Current Earnings / Japan Airport Terminal (TSE:9706) Stock ",
+      "why": "1年+58.7% · 20日+16.5% · vol=0.26 · turnover=4829889915 · Japan Airport Terminal (TSE:9706) Stock Looks Rich After A 61% Run / Japan Airport Terminal (TSE:9706) Stock May Be Over",
       "risk": "mdd_1y=-0.19054283485324064 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
       "surprise": null,
       "news": [
+        {
+          "title": "Japan Airport Terminal (TSE:9706) Stock Looks Rich After A 61% Run",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/japan-airport-terminal-tse-9706-131601823.html",
+          "published_at": "2026-12-04T13:16:01Z"
+        },
         {
           "title": "Japan Airport Terminal (TSE:9706) Stock May Be Overvalued On Current Earnings",
           "publisher": "Simply Wall St.",
@@ -677,7 +683,7 @@
       "content_data": "news",
       "pit_ok": true,
       "pit_status": "ok",
-      "pit_available_at": "2026-11-11",
+      "pit_available_at": "2026-12-04",
       "pit_issues": [],
       "price": 6969.0
     },
