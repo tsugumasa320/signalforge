@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch pre-close intraday prices and notify Discord of provisional forward buys.
+"""Fetch post-close prices and notify Discord of forward buy candidates for the next open.
 
 Never modifies ``data/paper/forward_tests/*.json`` and never writes an unfinished
 current-day bar to ``data/forward_cache``.
@@ -322,7 +322,7 @@ def run_preclose_alert(
 
 def main(argv: list[str] | None = None) -> int:
     load_dotenv(ROOT / ".env")
-    parser = argparse.ArgumentParser(description="Pre-close forward-test buy alert for Discord")
+    parser = argparse.ArgumentParser(description="Post-close forward-test buy candidates for Discord")
     parser.add_argument("--dry-run", action="store_true", help="Print Discord message without sending")
     parser.add_argument("--only-if-signals", action="store_true", help="Send only when buy/sell signals exist")
     parser.add_argument(

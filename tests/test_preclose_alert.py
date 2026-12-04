@@ -299,6 +299,18 @@ def test_build_preclose_messages_formatting_cap_and_chunking():
     assert "売買代金 30.0億円" in joined
     assert "ほか 5 件" in joined
     assert "資金・枠上限なし" in joined
+    assert "引け後 翌寄り付き買い候補" in joined
+    assert "終値 `2,500円`" in joined
+    assert "引け前" not in joined
+
+
+def test_postclose_workflow_runs_after_close_only():
+    workflows = Path(__file__).parents[1] / ".github/workflows"
+    assert not (workflows / "preclose-discord-alert.yml").exists()
+    text = (workflows / "postclose-discord-alert.yml").read_text(encoding="utf-8")
+    assert '"10 8 * * 1-5"' in text
+    assert "--cutoff-jst" not in text
+    assert "14:47" not in text and "15:12" not in text
 
 
 def test_notify_preclose_env_precedence_and_post(monkeypatch: pytest.MonkeyPatch):

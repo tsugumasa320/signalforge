@@ -2625,7 +2625,7 @@ def paper_preclose_alert(
     strategies: str | None,
     as_json: bool,
 ) -> None:
-    """引け前の暫定価格でフォワード戦略の買い候補を判定し Discord に通知する。"""
+    """引け後の確定終値でフォワード戦略の買い候補（翌寄り付き購入）を判定し Discord に通知する。"""
     import importlib.util
     from pathlib import Path
 
