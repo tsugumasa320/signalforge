@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 from typing import Any
@@ -90,6 +91,78 @@ def _initial_cash(book: dict[str, Any]) -> float:
     return float((book.get("rules") or {}).get("initial_cash") or 3_000_000.0)
 
 
+def _trade_stats(book: dict[str, Any]) -> dict[str, Any]:
+    """Compute realized profit factor and win/loss totals from closed (sell) fills."""
+    pnls: list[float] = []
+    for fill in book.get("fills") or []:
+        if fill.get("side") != "sell" or fill.get("pnl") is None:
+            continue
+        val = float(fill["pnl"])
+        if math.isfinite(val):
+            pnls.append(val)
+
+    closed_trades = len(pnls)
+    wins = [p for p in pnls if p > 0]
+    losses = [p for p in pnls if p < 0]
+    gross_profit = sum(wins)
+    gross_loss = abs(sum(losses))
+
+    if closed_trades == 0:
+        pf: float | None = None
+    elif gross_loss > 0:
+        pf = gross_profit / gross_loss
+    elif gross_profit > 0:
+        pf = math.inf
+    else:
+        pf = None
+
+    return {
+        "closed_trades": closed_trades,
+        "wins": len(wins),
+        "losses": len(losses),
+        "gross_profit": gross_profit,
+        "gross_loss": gross_loss,
+        "win_rate": (len(wins) / closed_trades) if closed_trades > 0 else None,
+        "profit_factor": pf,
+    }
+
+
+def _format_profit_factor(stats: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Return (display_text, css_class, tooltip, subtext) for a strategy's profit factor."""
+    pf = stats["profit_factor"]
+    closed = stats["closed_trades"]
+    gp = stats["gross_profit"]
+    gl = stats["gross_loss"]
+    if pf is None:
+        if closed == 0:
+            return (
+                "—",
+                "",
+                "確定決済トレードなし（PFは決済済みの総利益 ÷ 総損失）",
+                "決済なし",
+            )
+        return (
+            "—",
+            "",
+            f"確定{closed}件（損益ゼロ）",
+            f"確定{closed}件",
+        )
+    if math.isinf(pf):
+        return (
+            "∞",
+            "positive",
+            f"確定{closed}件（総利益 ¥{gp:,.0f} / 総損失 ¥0）",
+            f"確定{closed}件・損失0",
+        )
+    cls = "positive" if pf > 1.0 else "negative" if pf < 1.0 else ""
+    return (
+        f"{pf:.2f}",
+        cls,
+        f"確定{closed}件（総利益 ¥{gp:,.0f} / 総損失 ¥{gl:,.0f}）",
+        f"確定{closed}件",
+    )
+
+
 def _equity_series(book: dict[str, Any]) -> dict[str, Any]:
     """Extract aligned dates, equity values, returns (%), drawdowns (%), and position counts."""
     init = _initial_cash(book)
@@ -123,7 +196,58 @@ def _equity_series(book: dict[str, Any]) -> dict[str, Any]:
         "drawdowns_pct": drawdowns_pct,
         "positions": positions,
         "max_dd_pct": min(drawdowns_pct) if drawdowns_pct else None,
+        **_sharpe_stats(values),
     }
+
+
+def _sharpe_stats(values: list[float]) -> dict[str, Any]:
+    """Annualized Sharpe ratio from daily equity returns (rf=0, ddof=1, sqrt(252))."""
+    daily_returns = [
+        (values[i] / values[i - 1]) - 1.0
+        for i in range(1, len(values))
+        if values[i - 1] > 0
+    ]
+    n = len(daily_returns)
+    if n < 2:
+        return {"sharpe": None, "sharpe_days": n, "sharpe_reason": "insufficient"}
+    mean = sum(daily_returns) / n
+    var = sum((r - mean) ** 2 for r in daily_returns) / (n - 1)
+    std = math.sqrt(var)
+    if not math.isfinite(std) or std <= 1e-12:
+        return {"sharpe": None, "sharpe_days": n, "sharpe_reason": "flat"}
+    return {
+        "sharpe": (mean / std) * math.sqrt(252.0),
+        "sharpe_days": n,
+        "sharpe_reason": "ok",
+    }
+
+
+def _format_sharpe(series: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Return (display_text, css_class, tooltip, subtext) for annualized Sharpe ratio."""
+    sharpe = series.get("sharpe")
+    days = int(series.get("sharpe_days") or 0)
+    reason = str(series.get("sharpe_reason") or "")
+    if sharpe is None:
+        if reason == "flat":
+            return (
+                "—",
+                "",
+                f"日次リターン{days}日（変動なし・標準偏差0のため算出不可）",
+                "変動なし",
+            )
+        return (
+            "—",
+            "",
+            "観測日数不足（シャープレシオ算出には日次リターン2日以上が必要）",
+            "観測不足",
+        )
+    cls = "positive" if sharpe > 0 else "negative" if sharpe < 0 else ""
+    return (
+        f"{sharpe:.2f}",
+        cls,
+        f"日次リターン{days}日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい",
+        f"日次{days}日・年率",
+    )
 
 
 def _padded_y_range(values: list[float], initial_cash: float) -> list[float]:
@@ -514,6 +638,10 @@ def strategy_equity_grid_html(
             dd_str = "—"
 
         status_ja = STATUS.get(b.get("status", ""), str(b.get("status") or ""))
+        pf_str, pf_cls, pf_tip, _ = _format_profit_factor(_trade_stats(b))
+        pf_val_html = f'<strong class="{pf_cls}">{pf_str}</strong>' if pf_cls else f"<strong>{pf_str}</strong>"
+        sr_str, sr_cls, sr_tip, _ = _format_sharpe(series)
+        sr_val_html = f'<strong class="{sr_cls}">{sr_str}</strong>' if sr_cls else f"<strong>{sr_str}</strong>"
         svg = _mini_equity_svg(b, idx)
         cards.append(
             f'<div class="equity-card" data-strategy="{escape(strategy)}">'
@@ -524,6 +652,8 @@ def strategy_equity_grid_html(
             f'<div class="equity-card-stats">'
             f"<span>評価額 <strong>{money}</strong> ({ret_html})</span>"
             f"<span>最大DD {dd_str}</span>"
+            f'<span title="{escape(pf_tip)}">PF {pf_val_html}</span>'
+            f'<span title="{escape(sr_tip)}">Sharpe {sr_val_html}</span>'
             f"<span>約定 {len(b.get('fills') or [])}件</span>"
             f"</div>"
             f"{svg}"
@@ -567,18 +697,36 @@ def summary_html(depth: int = 0) -> str:
         ret = f"{(eq['equity'] / b['rules']['initial_cash'] - 1) * 100:+.2f}%" if eq else "—（観測前）"
         money = f"¥{(eq['equity'] if eq else b['cash']):,.0f}"
         dd = f"{series['max_dd_pct']:.2f}%" if series["max_dd_pct"] is not None else "—"
+        pf_str, pf_cls, pf_tip, _ = _format_profit_factor(_trade_stats(b))
+        pf_cell = (
+            f'<td class="{pf_cls}" title="{escape(pf_tip)}">{pf_str}</td>'
+            if pf_cls
+            else f'<td title="{escape(pf_tip)}">{pf_str}</td>'
+        )
+        sr_str, sr_cls, sr_tip, _ = _format_sharpe(series)
+        sr_cell = (
+            f'<td class="{sr_cls}" title="{escape(sr_tip)}">{sr_str}</td>'
+            if sr_cls
+            else f'<td title="{escape(sr_tip)}">{sr_str}</td>'
+        )
         rows.append(
             f"<tr><td><a href='{prefix}forward/{b['strategy']}.html'>{escape(b['label'])}</a></td>"
             f"<td>{escape(STATUS.get(b['status'], b['status']))}</td>"
             f"<td>{escape(b['start_date'])}</td>"
             f"<td>{escape(b['last_session'] or '—')}</td>"
-            f"<td>{money}</td><td>{ret}</td><td>{dd}</td><td>{len(b['fills'])}</td></tr>"
+            f"<td>{money}</td><td>{ret}</td><td>{dd}</td>{pf_cell}{sr_cell}<td>{len(b['fills'])}</td></tr>"
         )
     return (
         '<div style="overflow-x:auto"><table><thead><tr>'
         "<th>戦略</th><th>状態</th><th>登録日</th><th>最終観測日</th>"
-        "<th>評価額</th><th>リターン</th><th>最大DD</th><th>約定件数</th>"
+        "<th>評価額</th><th>リターン</th><th>最大DD</th>"
+        '<th title="プロフィットファクター（確定決済の総利益 ÷ 総損失。決済なしは —、損失0は ∞）">PF</th>'
+        '<th title="シャープレシオ（日次評価額リターン・年率換算√252・無リスク金利0%。変動なし/観測不足は —）">Sharpe</th>'
+        "<th>約定件数</th>"
         "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>"
+        '<p class="muted" style="font-size:0.8rem;margin-top:0.4rem;">'
+        "※ PF（プロフィットファクター）は確定決済の総利益 ÷ 総損失（手数料・滑り込み。決済なしは —、損失0で利益のみは ∞）。"
+        "Sharpe（シャープレシオ）は日次評価額リターンの年率換算（√252、無リスク金利0%、変動なし・観測不足は —。観測日数が少ない期間はブレが大きくなります）。</p>"
     )
 
 
@@ -597,6 +745,11 @@ def _strategy_metrics_html(book: dict[str, Any]) -> str:
         ret_str = "—（観測前）"
         dd_str = "—"
 
+    stats = _trade_stats(book)
+    pf_str, pf_cls, pf_tip, pf_sub = _format_profit_factor(stats)
+    pf_metric_cls = f" {pf_cls}" if pf_cls else ""
+    sr_str, sr_cls, sr_tip, sr_sub = _format_sharpe(series)
+    sr_metric_cls = f" {sr_cls}" if sr_cls else ""
     cash_val = float(book.get("cash", 0.0))
     n_pos = len(book.get("positions") or {})
     n_fills = len(book.get("fills") or [])
@@ -605,6 +758,8 @@ def _strategy_metrics_html(book: dict[str, Any]) -> str:
       <div class="metric"><label>評価額</label><value>¥{last_val:,.0f}</value></div>
       <div class="metric{ret_cls}"><label>リターン</label><value>{ret_str}</value></div>
       <div class="metric"><label>最大DD</label><value>{dd_str}</value></div>
+      <div class="metric{pf_metric_cls}" title="{escape(pf_tip)}"><label>PF</label><value>{pf_str}</value><small>{escape(pf_sub)}</small></div>
+      <div class="metric{sr_metric_cls}" title="{escape(sr_tip)}"><label>Sharpe</label><value>{sr_str}</value><small>{escape(sr_sub)}</small></div>
       <div class="metric"><label>保有銘柄数</label><value>{n_pos}</value></div>
       <div class="metric"><label>約定件数</label><value>{n_fills}</value></div>
       <div class="metric"><label>現金</label><value>¥{cash_val:,.0f}</value></div>
@@ -649,12 +804,20 @@ def export_forward_pages(out: Path) -> None:
                 f"登録後の取引日が記録されると資産曲線を表示します。</p></section>"
             )
 
+        def _fill_pnl_cell(fill: dict[str, Any]) -> str:
+            if fill.get("side") != "sell" or fill.get("pnl") is None:
+                return '<td class="muted">—</td>'
+            pnl = float(fill["pnl"])
+            cls = "positive" if pnl > 0 else "negative" if pnl < 0 else ""
+            return f'<td class="{cls}">{pnl:+,.0f}円</td>' if cls else f"<td>{pnl:+,.0f}円</td>"
+
         fills = "".join(
             f"<tr><td>{escape(f['date'])}</td>"
             f"<td>{yahoo_jp_anchor(f['ticker'], label=_holding_label(f['ticker'], ticker_names))}</td>"
             f"<td>{'DUKE' if f.get('strategy_kind') == 'duke' else 'BB＋RSI' if f.get('strategy_kind') == 'bb' else '—'}</td>"
             f"<td>{'買い' if f['side'] == 'buy' else '売り'}</td>"
-            f"<td>{f['shares']:,.0f}</td><td>{f['price']:,.2f}</td><td>{f['fee']:,.2f}</td></tr>"
+            f"<td>{f['shares']:,.0f}</td><td>{f['price']:,.2f}</td><td>{f['fee']:,.2f}</td>"
+            f"{_fill_pnl_cell(f)}</tr>"
             for f in reversed(b["fills"])
         )
         pending = (
@@ -714,7 +877,7 @@ def export_forward_pages(out: Path) -> None:
         <p>{escape(reversion_rule)}</p>
         <p>個別株3戦略の対象は登録時の国内株一覧全件。毎回の取得率が95%未満なら新規注文を停止します。長期参考比較とは数量・配当調整の条件が異なり、実用的な条件での再検証です。</p></section>
         <section><h2>保有</h2><ul>{held}</ul><h2>次回の注文</h2><ul>{pending}</ul></section>
-        <section><h2>約定記録</h2><div style="overflow-x:auto"><table><thead><tr><th>日付</th><th>銘柄</th><th>戦略種別</th><th>売買</th><th>数量</th><th>価格</th><th>費用</th></tr></thead><tbody>{fills or '<tr><td colspan="7">まだ約定はありません</td></tr>'}</tbody></table></div></section>
+        <section><h2>約定記録</h2><div style="overflow-x:auto"><table><thead><tr><th>日付</th><th>銘柄</th><th>戦略種別</th><th>売買</th><th>数量</th><th>価格</th><th>費用</th><th>確定損益</th></tr></thead><tbody>{fills or '<tr><td colspan="8">まだ約定はありません</td></tr>'}</tbody></table></div></section>
         <section><h2>確認が必要な事項</h2><ul>{issues or '<li>記録された停止理由はありません。企業行動を完全に検証したことを意味しません。</li>'}</ul></section>
         <p><a href="{b['strategy']}.json">判断・注文・約定の記録</a></p>"""
         (directory / f"{b['strategy']}.json").write_text(
