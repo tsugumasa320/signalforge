@@ -350,14 +350,22 @@ def export_hub(
         guide_links += f'<span class="muted"> …他 {len(guide_ids) - 40} 件（guide/ 配下）</span>'
 
     body = f"""
-    <div class="info-box">
-      日本株戦略の長期研究と、登録後の仮想売買を記録するフォワードテストを掲載しています。
+    <div class="info-box" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);">
+      <strong>⚠️ 重要な更新</strong>
+      <p>独立検証により、旧サイトの主要な成績（トレンド戦略の+360%、DUKE、BB+RSI、切替SMA200）はルックアヘッドバイアス・再現性の問題・少数銘柄依存のため無効と判明しました。</p>
+      <p>フラット再検証では、<strong>1321/1306配当込み保有が最も安定</strong>（年率12.2%、Sharpe 0.66、最大DD -31%）という結論に至りました。</p>
+      <p>本検証は研究目的で、投資助言ではありません。</p>
     </div>
 
     {review_banner()}
 
     <section id="paper"><span id="forward"></span>
-      <h2>📈 フォワードテスト</h2>
+      <h2>📈 フォワードテスト（参考値）</h2>
+      <div class="info-box" style="background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35);">
+        <strong>⚠️ 注意</strong>
+        <p>以下のフォワードテストは、ルックアヘッドバイアス・再現性問題のある研究成績に基づいて開始されたため、参考値としてのみ掲載します。</p>
+        <p>今後は時点ユニバース・実手数料・イザナミ式約定の条件で再検証した戦略のみを推奨候補とします。</p>
+      </div>
       <p>DUKE第2ステージ、BB下限＋RSI、RSI回復、上昇時DUKE・下落時BB＋RSIの一口座切替、日経225・TOPIXのETF保有を観測します。切替はSMA150・200・250の3定義で並行記録し、各口座は同値・判定不能時に現金です。</p>
       <p>各300万円で新規開始。登録後の判断・注文・約定を保存し、日足で仮想売買します。過去の研究リターンは引き継ぎません。</p>
       <p class="muted">GitHub Actionsで毎日20:17 JSTに更新予定。取引のない日は成績が進みません。配当・分配金を除いた価格ベースの比較です。</p>
@@ -367,8 +375,13 @@ def export_hub(
 
     <section id="screen">
       <h2>🔍 長期上昇トレンド・スクリーニング</h2>
+      <div class="info-box" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);">
+        <strong>⚠️ ルックアヘッドバイアス</strong>
+        <p>旧サイトで掲載されていたトレンド戦略の+360%は、固定の現在上位300銘柄を使用したルックアヘッドバイアスによるものでした。</p>
+        <p>月次時点ユニバース再選定によるフラット再検証（2008年〜、資金300万円、手数料0円、イザナミ式約定）では年率-2.9%となり、優位性は消失しました。</p>
+      </div>
       <p class="muted">流動性上位ユニバースを採用ルールで全件ランキング。保有は上位5・等金額。</p>
-      <p><a href="screen/trend.html">全銘柄ランキングを見る →</a></p>
+      <p><a href="screen/trend.html">全銘柄ランキングを見る（参考値）→</a></p>
     </section>
 
     <section id="ai">

@@ -65,8 +65,8 @@ class _PlotlyLoader:
 
 def load_review() -> dict[str, Any]:
     doc = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    if doc.get("schema_version") != 1 or doc.get("status") != "adoption_pending":
-        raise ValueError("Unsupported research review; adoption requires explicit review")
+    if doc.get("schema_version") != 1:
+        raise ValueError("Unsupported research review schema version")
     return doc
 
 
@@ -1184,11 +1184,18 @@ def _build_sensitivity_chart(
 def review_banner(depth: int = 0) -> str:
     d = load_review()
     prefix = "../" * depth
+    status = d.get("status", "")
+    if status == "verification_failed":
+        banner_class = 'style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);"'
+        status_label = "⚠️ 検証失敗"
+    else:
+        banner_class = 'style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35);"'
+        status_label = "検証状況"
     return (
-        '<section id="research-review"><h2>最新の検証状況</h2>'
-        f"<p><strong>{escape(d['headline'])}</strong></p>"
-        f"<p>監査日：{escape(d['review_date'])}。旧実験値の掲載を終了し、修正後の参考結果を掲載しています。</p>"
-        f'<p><a href="{prefix}research/index.html">最新の比較・修正内容・残る課題を見る →</a></p></section>'
+        f'<section id="research-review"><h2>{status_label}</h2>'
+        f'<div class="info-box" {banner_class}><strong>{escape(d["headline"])}</strong></div>'
+        f"<p>監査日：{escape(d['review_date'])}</p>"
+        f'<p><a href="{prefix}research/index.html">詳細な検証結果・問題点・再検証データを見る →</a></p></section>'
     )
 
 
@@ -1459,10 +1466,40 @@ def export_research_review(output_dir: Path) -> Path:
         loader,
     )
 
+    # Build status banner
+    status = d.get("status", "")
+    if status == "verification_failed":
+        status_banner = (
+            '<div class="info-box" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);">'
+            f'<strong>⚠️ 検証失敗</strong><p>{escape(d["headline"])}</p></div>'
+        )
+        # Show verification_summary if present
+        verif = d.get("verification_summary", {})
+        verif_section = ""
+        if verif:
+            repl_status = verif.get("replication_status", {})
+            verif_rows = "".join(
+                f"<tr><td>{escape(k)}</td><td>{escape(v)}</td></tr>"
+                for k, v in repl_status.items()
+            )
+            if verif_rows:
+                verif_section = (
+                    f'<section><h2>独立検証の結果</h2>'
+                    f'<p><strong>出典:</strong> {escape(verif.get("source", ""))}</p>'
+                    f'<p><strong>期間:</strong> {escape(verif.get("flat_period", ""))}</p>'
+                    f'<p><strong>条件:</strong> {escape(verif.get("flat_conditions", ""))}</p>'
+                    f'<div style="overflow-x:auto"><table><thead><tr><th>戦略</th><th>状態</th></tr></thead><tbody>{verif_rows}</tbody></table></div>'
+                    f'<p>{escape(verif.get("flat_results_summary", ""))}</p></section>'
+                )
+    else:
+        status_banner = f'<div class="info-box"><strong>{escape(d["headline"])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div>'
+        verif_section = ""
+
     body = f"""<section><h1>最新の戦略検証</h1><p>監査日：{escape(d['review_date'])}</p>
-    <div class="info-box"><strong>{escape(d['headline'])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div>
+    {status_banner}
     {kpi_cards}
     {regime_ratio_chart}</section>
+    {verif_section}
     <section><h2>修正後の長期比較 — 参考値</h2><p>{escape(d['period']['start'])}〜{escape(d['period']['end'])}・保存済み個別株{d['stock_count']:,}銘柄</p><p>{escape(d['method'])}</p>
     <ul>{notes}</ul>
     {long_chart}
@@ -1485,10 +1522,16 @@ def export_research_review(output_dir: Path) -> Path:
         json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     path = directory / "index.html"
+    if status == "verification_failed":
+        title_str = "独立検証結果 — SignalForge"
+        subtitle_str = "⚠️ 旧サイトの主要成績は無効"
+    else:
+        title_str = "最新の検証状況 — SignalForge"
+        subtitle_str = "採用判断は保留・長期成績は参考研究"
     path.write_text(
         wrap_page(
-            title="最新の検証状況 — SignalForge",
-            subtitle="採用判断は保留・長期成績は参考研究",
+            title=title_str,
+            subtitle=subtitle_str,
             body=body,
             generated=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             nav_active="research",

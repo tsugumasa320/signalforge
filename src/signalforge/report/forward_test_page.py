@@ -774,18 +774,30 @@ def export_forward_pages(out: Path) -> None:
     ticker_names = _load_ticker_names()
     all_books = books()
 
+    verification_warning = (
+        '<div class="info-box" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);">'
+        '<strong>⚠️ 検証失敗</strong>'
+        '<p>独立検証により、このフォワードテストの開始根拠となった研究成績は、ルックアヘッドバイアス・再現性の問題・少数銘柄依存のため無効と判明しました。</p>'
+        '<p>フラット再検証（時点ユニバース・実手数料・イザナミ式約定、2008年〜）では、1321/1306配当込み保有が最も安定（年率12.2%、Sharpe 0.66、最大DD -31%）という結論に至りました。</p>'
+        '<p>本成績は参考値としてのみ掲載します。<a href="../research/index.html">詳細な検証結果を見る →</a></p>'
+        '</div>'
+    )
+
     for b in all_books:
         evidence = selection["strategies"].get(b["strategy"])
         rationale = ""
         if evidence:
             rationale = (
                 f"<section><h2>追加した根拠（過去の参考検証）</h2>"
+                f"{verification_warning}"
                 f"<p>{escape(selection['period'])}：リターン {evidence['return_pct']:+.2f}%、"
                 f"最大下落 {evidence['max_dd_pct']:.2f}%、決済 {evidence['closed_trades']}件。"
                 f"未解決の企業行動・期末評価フラグなし。</p>"
                 f"<p>広範囲の検証でプラスを残した、DUKEと異なる反発型の候補です。"
                 f"{escape(selection['note'])} この数値をフォワード成績には加算しません。</p></section>"
             )
+        else:
+            rationale = verification_warning
 
         fig = plot_forward_strategy_equity(b, all_books=all_books, ticker_names=ticker_names)
         if fig is not None:
