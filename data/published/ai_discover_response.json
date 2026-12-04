@@ -5383,6 +5383,31 @@
       "price": 2483.0
     },
     {
+      "ticker": "6508.T",
+      "name": "明電舎",
+      "total": 59,
+      "decision": "SKIP",
+      "factors": {
+        "trend": 13,
+        "momentum": 18,
+        "risk": 6,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年+40.1% · 20日+5.9% · vol=0.61 · turnover=3443121005",
+      "risk": "mdd_1y=-0.5155580932627061 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "screen_passed": false,
+      "price": 7658.0
+    },
+    {
       "ticker": "7974.T",
       "name": "任天堂",
       "total": 58,
@@ -7575,31 +7600,6 @@
       "pit_issues": [],
       "screen_passed": false,
       "price": 2035.0
-    },
-    {
-      "ticker": "4194.T",
-      "name": "ビジョナル",
-      "total": 49,
-      "decision": "SKIP",
-      "factors": {
-        "trend": 13,
-        "momentum": 8,
-        "risk": 10,
-        "liquidity": 6,
-        "event": 12
-      },
-      "why": "1年-3.9% · 20日-5.1% · vol=0.42 · turnover=1254319295",
-      "risk": "mdd_1y=-0.410677808727948 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
-      "surprise": null,
-      "news": null,
-      "news_sentiment": null,
-      "content_data": "missing",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": null,
-      "pit_issues": [],
-      "screen_passed": false,
-      "price": 9981.0
     },
     {
       "ticker": "6324.T",
