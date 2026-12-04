@@ -1,30 +1,26 @@
-name: Pre-close Discord buy alert
+name: Post-close Discord buy candidates
 
 on:
-  # スケジュール実行は無効化（引け後の daily-forward-discord.yml に統合）
+  # スケジュール実行は無効化（新しい daily-forward-discord.yml に統合済み）
+  # 手動テスト用に workflow_dispatch のみ残す
   # schedule:
-  #   - cron: "47 5 * * 1-5"
-  #   - cron: "12 6 * * 1-5"
+  #   - cron: "10 8 * * 1-5"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Discord に送信せずログに文面だけ出力する"
         type: boolean
-        default: true
+        default: false
       only_if_signals:
         description: "買い・売りシグナルがある日だけ送信する"
         type: boolean
         default: false
-      as_of:
-        description: "通知対象日を指定 (YYYY-MM-DD、テスト用)"
-        type: string
-        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: preclose-discord-alert
+  group: postclose-discord-alert
   cancel-in-progress: false
 
 jobs:
@@ -52,27 +48,18 @@ jobs:
       - name: Install dependencies
         run: uv sync --extra dev --frozen 2>/dev/null || uv sync --extra dev
 
-      - name: Run pre-close forward buy alert
+      - name: Run post-close forward buy candidates
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_FORWARD_WEBHOOK_URL: ${{ secrets.DISCORD_FORWARD_WEBHOOK_URL }}
-          IS_SCHEDULE: ${{ github.event_name == 'schedule' && '1' || '0' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           ONLY_IF_SIGNALS: ${{ inputs.only_if_signals && '1' || '0' }}
-          AS_OF: ${{ inputs.as_of }}
         run: |
           args=(--save-completed-cache)
-          # schedule 実行が大幅に遅延して引け後 (15:28 JST 以降) に起動した場合は通知をスキップ
-          if [[ "$IS_SCHEDULE" == "1" ]]; then
-            args+=(--cutoff-jst 15:28)
-          fi
           if [[ "$DRY_RUN" == "1" ]]; then
             args+=(--dry-run)
           fi
           if [[ "$ONLY_IF_SIGNALS" == "1" ]]; then
             args+=(--only-if-signals)
-          fi
-          if [[ -n "$AS_OF" ]]; then
-            args+=(--as-of "$AS_OF")
           fi
           uv run python scripts/run_preclose_alert.py "${args[@]}"

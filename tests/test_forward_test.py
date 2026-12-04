@@ -241,3 +241,192 @@ def test_yahoo_jp_links_in_holdings():
             test_path.unlink(missing_ok=True)
         else:
             test_path.write_text(previous)
+
+
+def test_equity_curve_handles_flat_and_empty_books():
+    from signalforge.report.forward_test_page import (
+        _equity_series,
+        _mini_equity_svg,
+        forward_equity_overview_html,
+        plot_forward_equity_comparison,
+        plot_forward_strategy_equity,
+    )
+
+    empty_book = create_book("duke_stage2", now("2026-11-20"), "fixed-universe")
+    assert plot_forward_strategy_equity(empty_book) is None
+    assert plot_forward_equity_comparison([empty_book]) is None
+    assert "観測開始待ち" in _mini_equity_svg(empty_book)
+    overview_empty = forward_equity_overview_html(all_books=[empty_book])
+    assert 'data-strategy="duke_stage2"' in overview_empty
+
+    flat_book = create_book("bb_rsi_120", now("2026-11-20"), "fixed-universe")
+    flat_book["equity"] = [
+        {"date": "2026-11-24", "equity": 3_000_000.0, "cash": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-25", "equity": 3_000_000.0, "cash": 3_000_000.0, "positions": 0},
+    ]
+    fig_flat = plot_forward_strategy_equity(flat_book, all_books=[flat_book])
+    assert fig_flat is not None
+    y_range = fig_flat.layout.yaxis.range
+    assert y_range is not None and y_range[0] < 3_000_000.0 < y_range[1]
+    assert "<svg" in _mini_equity_svg(flat_book)
+
+    moved_book = create_book("duke_bull_bb_bear", now("2026-11-20"), "fixed-universe")
+    moved_book["equity"] = [
+        {"date": "2026-11-24", "equity": 3_000_000.0, "cash": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-25", "equity": 2_940_000.0, "cash": 1_000_000.0, "positions": 2},
+        {"date": "2026-11-26", "equity": 3_060_000.0, "cash": 1_000_000.0, "positions": 2},
+    ]
+    s = _equity_series(moved_book)
+    assert s["max_dd_pct"] == pytest.approx(-2.0)
+    assert s["returns_pct"][-1] == pytest.approx(2.0)
+
+
+def test_profit_factor_calculation_and_formatting():
+    import math
+    from signalforge.report.forward_test_page import _format_profit_factor, _trade_stats
+
+    # 1. No closed trades (only buy fills)
+    open_only = create_book("duke_bull_bb_bear", now("2026-11-20"), "fixed-universe")
+    open_only["fills"] = [{"date": "2026-11-25", "ticker": "7203.T", "side": "buy", "shares": 100, "price": 1000.0, "fee": 105.0}]
+    st = _trade_stats(open_only)
+    assert st["closed_trades"] == 0
+    assert st["profit_factor"] is None
+    disp, cls, _, sub = _format_profit_factor(st)
+    assert disp == "—" and cls == "" and sub == "決済なし"
+
+    # 2. Mixed wins and losses (PF = 2.00)
+    mixed = create_book("duke_bull_bb_bear", now("2026-11-20"), "fixed-universe")
+    mixed["fills"] = [
+        {"side": "buy", "pnl": None},
+        {"side": "sell", "pnl": 150_000.0},
+        {"side": "sell", "pnl": -50_000.0},
+        {"side": "sell", "pnl": -25_000.0},
+    ]
+    st = _trade_stats(mixed)
+    assert st["closed_trades"] == 3
+    assert st["profit_factor"] == pytest.approx(2.0)
+    disp, cls, tip, _ = _format_profit_factor(st)
+    assert disp == "2.00" and cls == "positive" and "確定3件" in tip
+
+    # 3. Losing strategy (PF = 0.40)
+    losing = create_book("bb_rsi_120", now("2026-11-20"), "fixed-universe")
+    losing["fills"] = [{"side": "sell", "pnl": 40_000.0}, {"side": "sell", "pnl": -100_000.0}]
+    st = _trade_stats(losing)
+    assert st["profit_factor"] == pytest.approx(0.4)
+    disp, cls, _, _ = _format_profit_factor(st)
+    assert disp == "0.40" and cls == "negative"
+
+    # 4. All wins (gross loss == 0 -> inf / ∞)
+    all_wins = create_book("duke_bull_bb_bear_sma250", now("2026-11-20"), "fixed-universe")
+    all_wins["fills"] = [{"side": "sell", "pnl": 70_000.0}, {"side": "sell", "pnl": 30_000.0}]
+    st = _trade_stats(all_wins)
+    assert math.isinf(st["profit_factor"])
+    disp, cls, _, sub = _format_profit_factor(st)
+    assert disp == "∞" and cls == "positive" and "損失0" in sub
+
+    # 5. All losses (gross profit == 0 -> 0.00)
+    all_losses = create_book("rsi_recovery_120", now("2026-11-20"), "fixed-universe")
+    all_losses["fills"] = [{"side": "sell", "pnl": -50_000.0}]
+    st = _trade_stats(all_losses)
+    assert st["profit_factor"] == pytest.approx(0.0)
+    disp, cls, _, _ = _format_profit_factor(st)
+    assert disp == "0.00" and cls == "negative"
+
+    # 6. Zero PnL only -> undefined (—)
+    flat_closed = create_book("duke_stage2", now("2026-11-20"), "fixed-universe")
+    flat_closed["fills"] = [{"side": "sell", "pnl": 0.0}]
+    st = _trade_stats(flat_closed)
+    assert st["profit_factor"] is None
+    disp, cls, _, _ = _format_profit_factor(st)
+    assert disp == "—" and cls == ""
+
+
+def test_sharpe_ratio_calculation_and_formatting():
+    import math
+    from signalforge.report.forward_test_page import _equity_series, _format_sharpe
+
+    # 1. Insufficient observations (< 2 daily returns)
+    short_book = create_book("duke_stage2", now("2026-11-20"), "fixed-universe")
+    short_book["equity"] = [
+        {"date": "2026-11-24", "equity": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-25", "equity": 3_030_000.0, "positions": 1},
+    ]
+    s = _equity_series(short_book)
+    assert s["sharpe"] is None and s["sharpe_reason"] == "insufficient"
+    disp, cls, _, sub = _format_sharpe(s)
+    assert disp == "—" and cls == "" and sub == "観測不足"
+
+    # 2. Flat equity curve (std == 0)
+    flat_book = create_book("bb_rsi_120", now("2026-11-20"), "fixed-universe")
+    flat_book["equity"] = [
+        {"date": "2026-11-24", "equity": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-25", "equity": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-26", "equity": 3_000_000.0, "positions": 0},
+    ]
+    s = _equity_series(flat_book)
+    assert s["sharpe"] is None and s["sharpe_reason"] == "flat"
+    disp, cls, _, sub = _format_sharpe(s)
+    assert disp == "—" and cls == "" and sub == "変動なし"
+
+    # 3. Positive Sharpe matches pandas ddof=1 * sqrt(252)
+    up_book = create_book("duke_bull_bb_bear", now("2026-11-20"), "fixed-universe")
+    vals = [3_000_000.0, 3_030_000.0, 3_015_000.0, 3_075_000.0, 3_120_000.0]
+    up_book["equity"] = [
+        {"date": f"2026-11-{24 + i:02d}", "equity": v, "positions": 1}
+        for i, v in enumerate(vals)
+    ]
+    s = _equity_series(up_book)
+    rets = pd.Series(vals).pct_change().dropna()
+    expected = float(rets.mean() / rets.std() * math.sqrt(252.0))
+    assert s["sharpe"] == pytest.approx(expected)
+    disp, cls, tip, sub = _format_sharpe(s)
+    assert disp == f"{expected:.2f}" and cls == "positive" and "日次4日" in sub and "√252" in tip
+
+    # 4. Negative Sharpe
+    down_book = create_book("rsi_recovery_120", now("2026-11-20"), "fixed-universe")
+    down_vals = [3_000_000.0, 2_970_000.0, 2_985_000.0, 2_920_000.0]
+    down_book["equity"] = [
+        {"date": f"2026-11-{24 + i:02d}", "equity": v, "positions": 1}
+        for i, v in enumerate(down_vals)
+    ]
+    s = _equity_series(down_book)
+    assert s["sharpe"] is not None and s["sharpe"] < 0
+    disp, cls, _, _ = _format_sharpe(s)
+    assert cls == "negative" and disp.startswith("-")
+
+
+def test_all_forward_strategies_have_equity_curves_on_hub_and_detail_pages(tmp_path: Path):
+    from signalforge.report.forward_test_page import books, export_forward_pages
+    from signalforge.report.static_site import export_hub
+
+    all_books = books()
+    assert len(all_books) >= 8
+
+    export_forward_pages(tmp_path)
+    hub_path = export_hub(tmp_path, [], [], [])
+    hub_html = hub_path.read_text(encoding="utf-8")
+
+    assert 'id="forward-equity-all"' in hub_html
+    assert ">PF</th>" in hub_html
+    assert ">Sharpe</th>" in hub_html
+    assert "PF <strong" in hub_html
+    assert "Sharpe <strong" in hub_html
+    for b in all_books:
+        sid = b["strategy"]
+        assert f'data-strategy="{sid}"' in hub_html
+        assert b["label"] in hub_html
+
+        detail_path = tmp_path / "forward" / f"{sid}.html"
+        assert detail_path.exists()
+        detail_html = detail_path.read_text(encoding="utf-8")
+        assert 'id="equity-curve"' in detail_html
+        assert f'id="equity-curve-{sid}"' in detail_html
+        assert "資産曲線 &amp; ドローダウン" in detail_html
+        assert "<label>PF</label>" in detail_html
+        assert "<label>Sharpe</label>" in detail_html
+        assert "<th>確定損益</th>" in detail_html
+    assert hub_html.count("<svg ") >= len(all_books)
+    sma250_html = (tmp_path / "forward" / "duke_bull_bb_bear_sma250.html").read_text(encoding="utf-8")
+    assert "<label>PF</label><value>∞</value>" in sma250_html
+    assert "<label>Sharpe</label><value>11.32</value>" in sma250_html
+

@@ -45,7 +45,7 @@ header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.5rem;
 }
@@ -57,6 +57,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 }
 .metric label { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 .metric value { display: block; font-size: 1.35rem; font-weight: 600; margin-top: 0.25rem; }
+.metric small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
 .metric.positive value { color: var(--green); }
 .metric.negative value { color: var(--red); }
 section, .card {
@@ -86,6 +87,41 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 .badge.negative { color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.equity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.equity-card {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.equity-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.equity-card-head a { color: var(--text); text-decoration: none; }
+.equity-card-head a:hover { color: var(--accent); text-decoration: underline; }
+.equity-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.equity-card-stats strong { color: var(--text); }
+.equity-svg-wrap { width: 100%; line-height: 0; }
+.equity-svg-wrap svg { width: 100%; height: auto; display: block; }
 ul.compact { margin: 0.25rem 0; padding-left: 1.25rem; }
 footer {
   text-align: center;
