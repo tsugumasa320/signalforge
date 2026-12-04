@@ -15,16 +15,26 @@ def test_export_research_review_includes_plotly_cdn_unique_divs_and_metrics(tmp_
     # Plotly CDN must be loaded exactly once so charts actually render on GitHub Pages.
     assert html.count("cdn.plot.ly/plotly") == 1
 
-    # Each chart must have a distinct div id.
-    for div_id in (
+    # Each chart must have a distinct div id (12 charts across all sections).
+    expected_divs = (
+        "research-regime-ratio-chart",
         "research-long-chart",
+        "research-risk-return-chart",
         "research-equity-chart",
+        "research-regime-leaders-chart",
+        "research-period-splits-chart",
         "research-bear-chart",
+        "research-bear-exit-chart",
+        "research-bear-breakout-chart",
         "research-regime-cost-chart",
-    ):
-        assert f'id="{div_id}"' in html
+        "research-recent-execution-chart",
+        "research-sensitivity-chart",
+    )
+    for div_id in expected_divs:
+        assert html.count(f'id="{div_id}"') == 1
 
-    # Risk/efficiency metrics columns & dark theme styling.
+    # KPI summary cards, risk/efficiency metrics columns, and dark theme styling.
+    assert '<div class="metrics">' in html
     assert "カルマー比" in html
     assert "シャープレシオ" in html
     assert "<th>PF</th>" in html

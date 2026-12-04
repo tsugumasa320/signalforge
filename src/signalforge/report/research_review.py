@@ -22,6 +22,14 @@ LABELS = {
     "smooth_donchian": "改良ドンチャン",
 }
 
+EXIT_SHORT_LABELS = {
+    "no_fixed_target": "固定利食いなし",
+    "middle_band": "20日線回復",
+    "rsi_cross_50": "RSI50上抜け",
+    "take_profit_1atr": "+1ATR利食い",
+    "take_profit_2atr": "+2ATR利食い",
+}
+
 STRATEGY_COLORS = {
     "duke_stage2": "#38bdf8",
     "bb_rsi_120": "#a855f7",
@@ -41,6 +49,18 @@ _DARK_LAYOUT: dict[str, Any] = {
     "plot_bgcolor": "rgba(15,23,42,0.55)",
     "font": {"color": "#e2e8f0", "size": 12},
 }
+
+
+class _PlotlyLoader:
+    """Emit Plotly CDN script tag exactly once across all charts on the page."""
+
+    def __init__(self) -> None:
+        self._loaded = False
+
+    def render(self, fig: go.Figure, *, div_id: str) -> str:
+        include: bool | str = False if self._loaded else "cdn"
+        self._loaded = True
+        return fig_to_html_block(fig, include_plotlyjs=include, div_id=div_id)
 
 
 def load_review() -> dict[str, Any]:
@@ -111,11 +131,123 @@ def _metric_from_row(row: dict[str, Any], key: str) -> float | None:
         return None
 
 
+def _build_kpi_cards(doc: dict[str, Any]) -> str:
+    matched = doc.get("matched_comparison") or {}
+    whole = matched.get("whole_period") or {}
+    sw = whole.get("switch") or {}
+    bh = whole.get("1321_buy_hold") or {}
+    sessions = matched.get("sessions") or {}
+    bear_sample = (doc.get("bear_market") or {}).get("sample") or {}
+    period = doc.get("period") or {}
+
+    cards: list[str] = []
+    if period:
+        cards.append(
+            '<div class="metric">'
+            "<label>検証期間 / 対象</label>"
+            f"<value>{doc.get('stock_count', 0):,}銘柄</value>"
+            f"<small>{escape(str(period.get('start', '')))}〜{escape(str(period.get('end', '')))}</small>"
+            "</div>"
+        )
+    if sw and bh:
+        diff = float(sw["return_pct"]) - float(bh["return_pct"])
+        cls = "positive" if diff > 0 else "negative"
+        cards.append(
+            f'<div class="metric {cls}">'
+            "<label>地合い切替 SMA200</label>"
+            f"<value>{sw['return_pct']:+.1f}%</value>"
+            f"<small>1321比 {diff:+.1f}pt（通常コスト）</small>"
+            "</div>"
+        )
+    bull_n = int(sessions.get("bull_sessions") or 0)
+    bear_n = int(sessions.get("bear_sessions") or 0)
+    total_n = bull_n + bear_n
+    if total_n > 0:
+        cards.append(
+            '<div class="metric">'
+            "<label>地合い比率（200日線）</label>"
+            f"<value>{bull_n / total_n * 100:.0f}% / {bear_n / total_n * 100:.0f}%</value>"
+            f"<small>上昇 {bull_n:,}日 ・ 下落 {bear_n:,}日</small>"
+            "</div>"
+        )
+    ep_total = int(bear_sample.get("episodes_20plus_sessions") or 0)
+    ep_win = int(bear_sample.get("bb_episodes_beating_1321") or 0)
+    ep_pos = int(bear_sample.get("bb_profitable_episodes") or 0)
+    if ep_total > 0:
+        cards.append(
+            '<div class="metric">'
+            "<label>下落20日+区間 BB勝率</label>"
+            f"<value>{ep_win} / {ep_total}回</value>"
+            f"<small>プラス {ep_pos}回 ・ 対1321勝ち {ep_win}回</small>"
+            "</div>"
+        )
+    cards.append(
+        '<div class="metric">'
+        "<label>採用判断</label>"
+        "<value>保留</value>"
+        "<small>後半劣後・コスト耐性確認中</small>"
+        "</div>"
+    )
+    return f'<div class="metrics">{"".join(cards)}</div>'
+
+
+def _build_regime_ratio_chart(
+    matched_comparison: dict[str, Any],
+    loader: _PlotlyLoader,
+) -> str:
+    sessions = (matched_comparison or {}).get("sessions") or {}
+    bull_n = int(sessions.get("bull_sessions") or 0)
+    bear_n = int(sessions.get("bear_sessions") or 0)
+    total = bull_n + bear_n
+    if total <= 0:
+        return ""
+
+    bull_pct = bull_n / total * 100.0
+    bear_pct = bear_n / total * 100.0
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            name=f"上昇局面（1321 > SMA200）",
+            y=["全検証期間"],
+            x=[bull_pct],
+            orientation="h",
+            marker=dict(color="#38bdf8"),
+            text=[f"上昇 {bull_n:,}日 ({bull_pct:.1f}%)"],
+            textposition="inside",
+            insidetextanchor="middle",
+            hovertemplate=f"上昇局面: {bull_n:,}営業日 ({bull_pct:.1f}%)<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="下落局面（1321 < SMA200）",
+            y=["全検証期間"],
+            x=[bear_pct],
+            orientation="h",
+            marker=dict(color="#a855f7"),
+            text=[f"下落 {bear_n:,}日 ({bear_pct:.1f}%)"],
+            textposition="inside",
+            insidetextanchor="middle",
+            hovertemplate=f"下落局面: {bear_n:,}営業日 ({bear_pct:.1f}%)<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="検証期間の地合い構成（全2,603営業日のうち約73%が上昇相場）",
+        barmode="stack",
+        xaxis=dict(range=[0, 100], ticksuffix="%", showgrid=False),
+        yaxis=dict(showticklabels=False),
+        height=135,
+        margin=dict(l=16, r=16, t=40, b=28),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return loader.render(fig, div_id="research-regime-ratio-chart")
+
+
 def _build_long_results_chart(
     rows: list[dict[str, Any]],
     labels: dict[str, str],
-    *,
-    include_plotlyjs: bool | str = "cdn",
+    loader: _PlotlyLoader,
 ) -> str:
     """Build dark-theme grouped bar chart of cumulative return vs max drawdown."""
     if not rows:
@@ -159,23 +291,145 @@ def _build_long_results_chart(
         barmode="group",
         xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
         yaxis=dict(title="%", gridcolor="rgba(148,163,184,0.15)"),
-        height=420,
-        margin=dict(l=64, r=24, t=48, b=80),
+        height=400,
+        margin=dict(l=64, r=24, t=52, b=80),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    return fig_to_html_block(fig, include_plotlyjs=include_plotlyjs, div_id="research-long-chart")
+    return loader.render(fig, div_id="research-long-chart")
+
+
+def _build_risk_return_scatter(
+    long_results: list[dict[str, Any]],
+    matched_comparison: dict[str, Any],
+    labels: dict[str, str],
+    loader: _PlotlyLoader,
+) -> str:
+    """Scatter of Max Drawdown (x, right = smaller drawdown) vs CAGR (y, up = higher return)."""
+    points: list[dict[str, Any]] = []
+    bench_x: float | None = None
+    bench_y: float | None = None
+
+    text_positions = {
+        "duke_stage2": "top center",
+        "switch": "middle right",
+        "13210": "middle left",
+        "13060": "bottom left",
+        "pullback": "top center",
+        "donchian20": "top right",
+        "smooth_donchian": "bottom right",
+    }
+
+    for r in long_results or []:
+        key = str(r.get("strategy", ""))
+        x_val = float(r["max_dd_pct"])
+        y_val = float(r["cagr_pct"])
+        if key == "13210":
+            bench_x, bench_y = x_val, y_val
+        points.append(
+            {
+                "name": labels.get(key, key),
+                "x": x_val,
+                "y": y_val,
+                "ret": float(r["return_pct"]),
+                "calmar": _calmar(y_val, x_val),
+                "color": STRATEGY_COLORS.get(key, "#38bdf8"),
+                "symbol": "diamond" if key in ("13210", "13060") else "circle",
+                "textpos": text_positions.get(key, "top center"),
+            }
+        )
+
+    sw = ((matched_comparison or {}).get("whole_period") or {}).get("switch")
+    if sw and sw.get("cagr_pct") is not None and sw.get("max_dd_pct") is not None:
+        x_val = float(sw["max_dd_pct"])
+        y_val = float(sw["cagr_pct"])
+        points.append(
+            {
+                "name": "地合い切替 SMA200",
+                "x": x_val,
+                "y": y_val,
+                "ret": float(sw["return_pct"]),
+                "calmar": _calmar(y_val, x_val),
+                "color": STRATEGY_COLORS["switch"],
+                "symbol": "star",
+                "textpos": text_positions["switch"],
+            }
+        )
+
+    if not points:
+        return ""
+
+    fig = go.Figure()
+    for pt in points:
+        calmar_str = _fmt_ratio(pt["calmar"])
+        fig.add_trace(
+            go.Scatter(
+                x=[pt["x"]],
+                y=[pt["y"]],
+                mode="markers+text",
+                name=pt["name"],
+                text=[f" {pt['name']} "],
+                textposition=pt["textpos"],
+                marker=dict(
+                    size=15 if pt["symbol"] == "star" else 12,
+                    color=pt["color"],
+                    symbol=pt["symbol"],
+                    line=dict(color="#0f172a", width=1.5),
+                ),
+                hovertemplate=(
+                    f"<b>{escape(pt['name'])}</b><br>"
+                    f"年率 (CAGR): {pt['y']:+.2f}%<br>"
+                    f"最大下落率: {pt['x']:.2f}%<br>"
+                    f"累積リターン: {pt['ret']:+.2f}%<br>"
+                    f"カルマー比: {calmar_str}<extra></extra>"
+                ),
+            )
+        )
+
+    if bench_x is not None and bench_y is not None:
+        fig.add_vline(
+            x=bench_x,
+            line_dash="dot",
+            line_color="rgba(148,163,184,0.45)",
+            annotation_text="1321 最大DD",
+            annotation_position="bottom left",
+        )
+        fig.add_hline(
+            y=bench_y,
+            line_dash="dot",
+            line_color="rgba(148,163,184,0.45)",
+            annotation_text="1321 年率",
+            annotation_position="top left",
+        )
+    fig.add_hline(y=0, line_color="rgba(148,163,184,0.3)", line_width=1)
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="リスク・リターン配置図（右上ほど高年率・低ドローダウン）",
+        xaxis=dict(
+            title="最大下落率 (%)  ← リスク大 ｜ リスク小 →",
+            gridcolor="rgba(148,163,184,0.15)",
+            range=[-104, 6],
+        ),
+        yaxis=dict(
+            title="年率リターン CAGR (%)",
+            gridcolor="rgba(148,163,184,0.15)",
+            range=[-26, 24],
+        ),
+        height=420,
+        margin=dict(l=64, r=24, t=52, b=56),
+        showlegend=False,
+    )
+    return loader.render(fig, div_id="research-risk-return-chart")
 
 
 def _build_equity_curve_chart(
     matched_comparison: dict[str, Any],
-    *,
-    include_plotlyjs: bool | str = False,
+    loader: _PlotlyLoader,
 ) -> str:
     """Build equity trajectory chart.
 
-    Uses full daily/periodic ``equity_curve`` series when present in the snapshot;
+    Uses full daily/periodic ``equity_curves`` series when present in the snapshot;
     otherwise plots milestone equity progression (initial -> 2016-2020 -> 2026-08)
-    for switch vs 1321 buy-and-hold alongside regime-leader returns.
+    for switch vs 1321 buy-and-hold.
     """
     if not matched_comparison:
         return ""
@@ -281,12 +535,141 @@ def _build_equity_curve_chart(
             tickprefix="¥",
             gridcolor="rgba(148,163,184,0.15)",
         ),
-        height=400,
-        margin=dict(l=88, r=24, t=52, b=56),
+        height=390,
+        margin=dict(l=88, r=24, t=52, b=52),
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
     )
-    return fig_to_html_block(fig, include_plotlyjs=include_plotlyjs, div_id="research-equity-chart")
+    return loader.render(fig, div_id="research-equity-chart")
+
+
+def _build_regime_leaders_chart(
+    matched_comparison: dict[str, Any],
+    loader: _PlotlyLoader,
+) -> str:
+    """Compare bull/bear regime strategies against same-regime 1321 benchmark."""
+    leaders = (matched_comparison or {}).get("regime_leaders") or []
+    if not leaders:
+        return ""
+
+    categories = [f"{r['regime']}\n({r['strategy']})" for r in leaders]
+    strat_ret = [float(r["return_pct"]) for r in leaders]
+    bench_ret = [float((r.get("benchmark") or {}).get("return_pct", 0.0)) for r in leaders]
+    strat_dd = [float(r["max_dd_pct"]) for r in leaders]
+    bench_dd = [float((r.get("benchmark") or {}).get("max_dd_pct", 0.0)) for r in leaders]
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            name="戦略（累積リターン）",
+            x=categories,
+            y=strat_ret,
+            marker=dict(color=["#38bdf8", "#a855f7"][: len(categories)]),
+            text=[f"{v:+.1f}%" for v in strat_ret],
+            textposition="outside",
+            hovertemplate="%{x}<br>戦略リターン: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="同局面の1321保有",
+            x=categories,
+            y=bench_ret,
+            marker=dict(color="#94a3b8"),
+            text=[f"{v:+.1f}%" for v in bench_ret],
+            textposition="outside",
+            hovertemplate="%{x}<br>1321保有: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="戦略 最大下落率",
+            x=categories,
+            y=strat_dd,
+            marker=dict(color="rgba(239, 68, 68, 0.55)", line=dict(color="#ef4444", width=1)),
+            text=[f"{v:.1f}%" for v in strat_dd],
+            textposition="outside",
+            hovertemplate="%{x}<br>戦略最大DD: %{y:.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="1321 最大下落率",
+            x=categories,
+            y=bench_dd,
+            marker=dict(color="rgba(148, 163, 184, 0.3)", line=dict(color="#94a3b8", width=1)),
+            text=[f"{v:.1f}%" for v in bench_dd],
+            textposition="outside",
+            hovertemplate="%{x}<br>1321最大DD: %{y:.2f}%<extra></extra>",
+        )
+    )
+    fig.add_hline(y=0, line_color="rgba(148,163,184,0.4)", line_width=1)
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="局面別の成績比較（上昇・下落とも1321を上回る）",
+        barmode="group",
+        xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(title="%", gridcolor="rgba(148,163,184,0.15)"),
+        height=370,
+        margin=dict(l=56, r=20, t=52, b=56),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+    )
+    return loader.render(fig, div_id="research-regime-leaders-chart")
+
+
+def _build_period_splits_chart(
+    matched_comparison: dict[str, Any],
+    loader: _PlotlyLoader,
+) -> str:
+    """Compare 2016-2020 vs 2021-2026 performance of switch vs 1321 buy-and-hold."""
+    splits = (matched_comparison or {}).get("period_splits") or []
+    if not splits:
+        return ""
+
+    window_labels = {
+        "2016_2020": "前半 2016〜2020",
+        "2021_2026": "後半 2021〜2026年8月",
+    }
+    x_labels = [window_labels.get(str(r["window"]), str(r["window"])) for r in splits]
+    sw_vals = [float(r["switch"]["return_pct"]) for r in splits]
+    bh_vals = [float(r["1321_buy_hold"]["return_pct"]) for r in splits]
+    diffs = [s - b for s, b in zip(sw_vals, bh_vals)]
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            name="地合い切替 SMA200",
+            x=x_labels,
+            y=sw_vals,
+            marker=dict(color=STRATEGY_COLORS["switch"]),
+            text=[f"{v:+.1f}%<br>({d:+.1f}pt)" for v, d in zip(sw_vals, diffs)],
+            textposition="outside",
+            hovertemplate="%{x}<br>地合い切替: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="1321買い持ち",
+            x=x_labels,
+            y=bh_vals,
+            marker=dict(color=STRATEGY_COLORS["1321_buy_hold"]),
+            text=[f"{v:+.1f}%" for v in bh_vals],
+            textposition="outside",
+            hovertemplate="%{x}<br>1321買い持ち: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_hline(y=0, line_color="rgba(148,163,184,0.4)", line_width=1)
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="期間分割比較（前半は圧勝・後半は1321に逆転負け）",
+        barmode="group",
+        xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(title="累積リターン (%)", gridcolor="rgba(148,163,184,0.15)", range=[0, max(sw_vals + bh_vals) * 1.25]),
+        height=370,
+        margin=dict(l=56, r=20, t=52, b=56),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+    )
+    return loader.render(fig, div_id="research-period-splits-chart")
 
 
 def _build_metrics_table(matched_comparison: dict[str, Any]) -> str:
@@ -416,8 +799,7 @@ def _build_metrics_table(matched_comparison: dict[str, Any]) -> str:
 
 def _build_bear_chart(
     results: list[dict[str, Any]],
-    *,
-    include_plotlyjs: bool | str = False,
+    loader: _PlotlyLoader,
 ) -> str:
     if not results:
         return ""
@@ -459,13 +841,151 @@ def _build_bear_chart(
         margin=dict(l=64, r=24, t=48, b=80),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    return fig_to_html_block(fig, include_plotlyjs=include_plotlyjs, div_id="research-bear-chart")
+    return loader.render(fig, div_id="research-bear-chart")
+
+
+def _build_bear_exit_chart(
+    study: dict[str, Any],
+    loader: _PlotlyLoader,
+) -> str:
+    """Compare bear-market exit rules across cost multiples and trade counts."""
+    exits = study.get("exit_sensitivity") or []
+    if not exits:
+        return ""
+
+    x_labels = [
+        f"{EXIT_SHORT_LABELS.get(str(row['name']), str(row['name']))}<br>({int(row['closed_trades'])}回)"
+        for row in exits
+    ]
+    cost_specs = [
+        ("1", "通常コスト (1x)", "#a855f7"),
+        ("2", "コスト2倍 (2x)", "#38bdf8"),
+        ("3", "コスト3倍 (3x)", "#f59e0b"),
+    ]
+    fig = go.Figure()
+    for mult, label, color in cost_specs:
+        ys = [
+            float(row["costs"][mult]["return_pct"]) if mult in (row.get("costs") or {}) else None
+            for row in exits
+        ]
+        if not any(v is not None for v in ys):
+            continue
+        fig.add_trace(
+            go.Bar(
+                name=label,
+                x=x_labels,
+                y=ys,
+                marker=dict(color=color),
+                text=[f"{v:+.1f}%" if v is not None else "" for v in ys],
+                textposition="outside",
+                hovertemplate=f"%{{x}}<br>{label}: %{{y:+.2f}}%<extra></extra>",
+            )
+        )
+
+    bench_bear = next(
+        (float(r["return_pct"]) for r in (study.get("results") or []) if "1321" in str(r.get("strategy", ""))),
+        None,
+    )
+    if bench_bear is not None:
+        fig.add_hline(
+            y=bench_bear,
+            line_dash="dot",
+            line_color="#94a3b8",
+            annotation_text=f"1321 下落局面保有 ({bench_bear:+.1f}%)",
+            annotation_position="top right",
+        )
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="下落局面の利食いルール別コスト感度（括弧内は売買回数）",
+        barmode="group",
+        xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(title="累積リターン (%)", gridcolor="rgba(148,163,184,0.15)", range=[0, 130]),
+        height=380,
+        margin=dict(l=64, r=24, t=52, b=72),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+    )
+    return loader.render(fig, div_id="research-bear-exit-chart")
+
+
+def _build_bear_breakout_chart(
+    study: dict[str, Any],
+    loader: _PlotlyLoader,
+) -> str:
+    """Visualize why the bear-market 52w breakout candidate was rejected."""
+    breakout = study.get("new_high_breakout") or {}
+    results = breakout.get("results") or []
+    comparators = breakout.get("comparators") or []
+    if not results and not comparators:
+        return ""
+
+    names: list[str] = []
+    returns: list[float] = []
+    drawdowns: list[float] = []
+    colors: list[str] = []
+
+    bb_ref = next(
+        (r for r in (study.get("results") or []) if "BB下限" in str(r.get("strategy", ""))),
+        None,
+    )
+    if bb_ref is not None:
+        names.append("参考: BB下限＋RSI（下落局面）")
+        returns.append(float(bb_ref["return_pct"]))
+        drawdowns.append(float(bb_ref["max_dd_pct"]))
+        colors.append("#a855f7")
+
+    for row in comparators:
+        names.append(str(row["strategy"]))
+        returns.append(float(row["return_pct"]))
+        drawdowns.append(float(row["max_dd_pct"]))
+        colors.append("#f59e0b" if "DUKE" in str(row["strategy"]) else "#fb7185")
+
+    for row in results:
+        mult = int(row["cost_multiple"])
+        names.append(f"52週高値＋RS案（コスト{mult}倍）")
+        returns.append(float(row["return_pct"]))
+        drawdowns.append(float(row["max_dd_pct"]))
+        colors.append("#ef4444")
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            name="累積リターン (%)",
+            x=names,
+            y=returns,
+            marker=dict(color=colors),
+            text=[f"{v:+.1f}%" for v in returns],
+            textposition="outside",
+            hovertemplate="%{x}<br>累積リターン: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="最大下落率 (%)",
+            x=names,
+            y=drawdowns,
+            marker=dict(color="rgba(148, 163, 184, 0.35)", line=dict(color="#94a3b8", width=1)),
+            text=[f"{v:.1f}%" for v in drawdowns],
+            textposition="outside",
+            hovertemplate="%{x}<br>最大下落率: %{y:.2f}%<extra></extra>",
+        )
+    )
+    fig.add_hline(y=0, line_color="rgba(148,163,184,0.45)", line_width=1)
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="下落中の高値ブレイク案は全コスト条件で大幅マイナス（不採用の根拠）",
+        barmode="group",
+        xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(title="%", gridcolor="rgba(148,163,184,0.15)"),
+        height=390,
+        margin=dict(l=64, r=24, t=52, b=96),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return loader.render(fig, div_id="research-bear-breakout-chart")
 
 
 def _build_regime_cost_chart(
     study: dict[str, Any],
-    *,
-    include_plotlyjs: bool | str = False,
+    loader: _PlotlyLoader,
 ) -> str:
     thresholds = study.get("long_thresholds") or []
     bench = study.get("benchmark_costs") or []
@@ -496,26 +1016,169 @@ def _build_regime_cost_chart(
             go.Scatter(
                 x=x_labels,
                 y=ys,
-                mode="lines+markers",
+                mode="lines+markers+text",
                 name="1321買い持ち",
                 line=dict(color="#94a3b8", width=2, dash="dot"),
                 marker=dict(size=7),
+                text=[f"{v:+.0f}%" for v in ys],
+                textposition="bottom center",
                 hovertemplate="1321買い持ち<br>%{x}: %{y:+.2f}%<extra></extra>",
             )
         )
     fig.update_layout(
         **_DARK_LAYOUT,
-        title="地合い切替 SMA150/200/250 コスト感度比較",
+        title="地合い切替 SMA150/200/250 コスト感度比較（コスト増で急低下）",
         xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
         yaxis=dict(title="累積リターン (%)", gridcolor="rgba(148,163,184,0.15)"),
-        height=360,
-        margin=dict(l=64, r=24, t=48, b=48),
+        height=370,
+        margin=dict(l=64, r=24, t=52, b=48),
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
     )
-    return fig_to_html_block(
-        fig, include_plotlyjs=include_plotlyjs, div_id="research-regime-cost-chart"
+    return loader.render(fig, div_id="research-regime-cost-chart")
+
+
+def _build_recent_execution_chart(
+    recent_execution: list[dict[str, Any]],
+    recent_units: list[dict[str, Any]],
+    loader: _PlotlyLoader,
+) -> str:
+    """Compare recent 1-year realistic execution (100-share board lots vs fractional vs 1321)."""
+    items: list[tuple[str, float, float, str]] = []
+
+    bench = next((r for r in (recent_execution or []) if "1321" in str(r.get("case", ""))), None)
+    if bench:
+        items.append(("1321買い持ち（1口単位）", float(bench["return_pct"]), float(bench["max_dd_pct"]), "#22c55e"))
+
+    lot_row = next((r for r in (recent_units or []) if r.get("case") == "raw_price_board_lots"), None)
+    frac_row = next((r for r in (recent_units or []) if r.get("case") == "raw_price_fractional"), None)
+    if lot_row:
+        items.append(("DUKE / 切替（100株単位）", float(lot_row["return_pct"]), float(lot_row["max_dd_pct"]), "#38bdf8"))
+    if frac_row:
+        items.append(("DUKE（端数購入を許可）", float(frac_row["return_pct"]), float(frac_row["max_dd_pct"]), "#f59e0b"))
+
+    bb_row = next((r for r in (recent_execution or []) if "BB下落" in str(r.get("case", ""))), None)
+    if bb_row:
+        items.append(("BB下落のみ（下落日なし）", float(bb_row["return_pct"]), float(bb_row["max_dd_pct"]), "#64748b"))
+
+    if not items:
+        return ""
+
+    names = [x[0] for x in items]
+    rets = [x[1] for x in items]
+    dds = [x[2] for x in items]
+    colors = [x[3] for x in items]
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            name="累積リターン (%)",
+            x=names,
+            y=rets,
+            marker=dict(color=colors),
+            text=[f"{v:+.1f}%" for v in rets],
+            textposition="outside",
+            hovertemplate="%{x}<br>累積リターン: %{y:+.2f}%<extra></extra>",
+        )
     )
+    fig.add_trace(
+        go.Bar(
+            name="最大下落率 (%)",
+            x=names,
+            y=dds,
+            marker=dict(color="rgba(239, 68, 68, 0.55)", line=dict(color="#ef4444", width=1)),
+            text=[f"{v:.1f}%" for v in dds],
+            textposition="outside",
+            hovertemplate="%{x}<br>最大下落率: %{y:.2f}%<extra></extra>",
+        )
+    )
+    fig.add_hline(y=0, line_color="rgba(148,163,184,0.45)", line_width=1)
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="直近1年・実売買条件での比較（100株単位 vs 端数購入 vs 1321）",
+        barmode="group",
+        xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(title="%", gridcolor="rgba(148,163,184,0.15)"),
+        height=370,
+        margin=dict(l=64, r=24, t=52, b=64),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return loader.render(fig, div_id="research-recent-execution-chart")
+
+
+def _build_sensitivity_chart(
+    sensitivity: list[dict[str, Any]],
+    long_results: list[dict[str, Any]],
+    loader: _PlotlyLoader,
+) -> str:
+    """Visualize concentration risk when excluding top 1 / top 3 winning stocks."""
+    if not sensitivity:
+        return ""
+
+    case_labels = {
+        "baseline": "DUKE・修正後（全銘柄）",
+        "without_top1": "利益最大1銘柄を除外",
+        "without_top3": "利益上位3銘柄を除外",
+    }
+    names = [case_labels.get(str(r.get("case", "")), str(r.get("case", ""))) for r in sensitivity]
+    rets = [float(r["return_pct"]) for r in sensitivity]
+    dds = [float(r["max_dd_pct"]) for r in sensitivity]
+    colors = ["#38bdf8", "#f59e0b", "#ef4444"][: len(names)]
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            name="累積リターン (%)",
+            x=names,
+            y=rets,
+            marker=dict(color=colors),
+            text=[f"{v:+.1f}%" for v in rets],
+            textposition="outside",
+            hovertemplate="%{x}<br>累積リターン: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="最大下落率 (%)",
+            x=names,
+            y=dds,
+            marker=dict(color="rgba(239, 68, 68, 0.45)", line=dict(color="#ef4444", width=1)),
+            text=[f"{v:.1f}%" for v in dds],
+            textposition="outside",
+            hovertemplate="%{x}<br>最大下落率: %{y:.2f}%<extra></extra>",
+        )
+    )
+
+    nikkei = next((float(r["return_pct"]) for r in (long_results or []) if r.get("strategy") == "13210"), None)
+    topix = next((float(r["return_pct"]) for r in (long_results or []) if r.get("strategy") == "13060"), None)
+    if nikkei is not None:
+        fig.add_hline(
+            y=nikkei,
+            line_dash="dot",
+            line_color="#94a3b8",
+            annotation_text=f"日経225 ETF ({nikkei:+.1f}%)",
+            annotation_position="top right",
+        )
+    if topix is not None:
+        fig.add_hline(
+            y=topix,
+            line_dash="dash",
+            line_color="#cbd5e1",
+            annotation_text=f"TOPIX ETF ({topix:+.1f}%)",
+            annotation_position="bottom right",
+        )
+    fig.add_hline(y=0, line_color="rgba(148,163,184,0.4)", line_width=1)
+    fig.update_layout(
+        **_DARK_LAYOUT,
+        title="少数銘柄への利益依存度（上位1銘柄を除くだけで日経225を下回る）",
+        barmode="group",
+        xaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(title="%", gridcolor="rgba(148,163,184,0.15)", range=[-60, max(rets) * 1.18]),
+        height=380,
+        margin=dict(l=64, r=24, t=52, b=56),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+    )
+    return loader.render(fig, div_id="research-sensitivity-chart")
 
 
 def review_banner(depth: int = 0) -> str:
@@ -552,18 +1215,24 @@ def _table(rows: list[dict[str, Any]], labels: dict[str, str]) -> str:
     )
 
 
-def _bear_market_section(study: dict[str, Any] | None, *, include_plotlyjs: bool | str = False) -> str:
+def _bear_market_section(study: dict[str, Any] | None, loader: _PlotlyLoader) -> str:
     if not study:
         return ""
-    bear_chart = _build_bear_chart(study.get("results") or [], include_plotlyjs=include_plotlyjs)
+    bear_chart = _build_bear_chart(study.get("results") or [], loader)
+    exit_chart = _build_bear_exit_chart(study, loader)
+    breakout_chart = _build_bear_breakout_chart(study, loader)
+
     result_rows = "".join(
-        f"<tr><td>{escape(row['strategy'])}</td><td>{row['return_pct']:+.2f}%</td>"
-        f"<td>{row['max_dd_pct']:.2f}%</td><td>¥{row['final_equity_jpy']:,.0f}</td></tr>"
+        f"<tr><td>{escape(row['strategy'])}</td>"
+        f"<td class=\"{_ratio_cls(row['return_pct'])}\">{row['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_pct']:.2f}%</td>"
+        f"<td>¥{row['final_equity_jpy']:,.0f}</td></tr>"
         for row in study["results"]
     )
     cost_rows = "".join(
-        f"<tr><td>{row['cost_multiple']}倍</td><td>{row['return_pct']:+.2f}%</td>"
-        f"<td>{row['max_dd_pct']:.2f}%</td></tr>"
+        f"<tr><td>{row['cost_multiple']}倍</td>"
+        f"<td class=\"{_ratio_cls(row['return_pct'])}\">{row['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_pct']:.2f}%</td></tr>"
         for row in study["cost_sensitivity"]
     )
 
@@ -571,7 +1240,10 @@ def _bear_market_section(study: dict[str, Any] | None, *, include_plotlyjs: bool
         result = row["costs"].get(str(multiple))
         if result is None:
             return "<td>—</td><td>—</td>"
-        return f"<td>{result['return_pct']:+.2f}%</td><td>{result['max_dd_pct']:.2f}%</td>"
+        return (
+            f"<td class=\"{_ratio_cls(result['return_pct'])}\">{result['return_pct']:+.2f}%</td>"
+            f"<td class=\"negative\">{result['max_dd_pct']:.2f}%</td>"
+        )
 
     exit_rows = "".join(
         f"<tr><td>{escape(row['rule'])}</td>{exit_cells(row, 1)}{exit_cells(row, 2)}"
@@ -580,13 +1252,16 @@ def _bear_market_section(study: dict[str, Any] | None, *, include_plotlyjs: bool
     )
     breakout = study.get("new_high_breakout", {})
     breakout_cost_rows = "".join(
-        f"<tr><td>{row['cost_multiple']}倍</td><td>{row['return_pct']:+.2f}%</td>"
-        f"<td>{row['max_dd_pct']:.2f}%</td><td>¥{row['final_equity_jpy']:,.0f}</td></tr>"
+        f"<tr><td>{row['cost_multiple']}倍</td>"
+        f"<td class=\"negative\">{row['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_pct']:.2f}%</td>"
+        f"<td>¥{row['final_equity_jpy']:,.0f}</td></tr>"
         for row in breakout.get("results", [])
     )
     breakout_comparators = "".join(
-        f"<tr><td>{escape(row['strategy'])}</td><td>{row['return_pct']:+.2f}%</td>"
-        f"<td>{row['max_dd_pct']:.2f}%</td><td>{row['buys']}</td>"
+        f"<tr><td>{escape(row['strategy'])}</td>"
+        f"<td class=\"{_ratio_cls(row['return_pct'])}\">{row['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_pct']:.2f}%</td><td>{row['buys']}</td>"
         f"<td>{row['mean_invested_pct']:.1f}%</td></tr>"
         for row in breakout.get("comparators", [])
     )
@@ -620,10 +1295,12 @@ def _bear_market_section(study: dict[str, Any] | None, *, include_plotlyjs: bool
     <div style="overflow-x:auto"><table><thead><tr><th>通常コストに対する倍率</th><th>累積リターン</th><th>最大下落率</th></tr></thead><tbody>{cost_rows}</tbody></table></div>
     <h3>利食いルールの比較</h3>
     <p>入口・2ATR損切り・120営業日上限・指数200日線回復時の退出を揃えて比較しました。固定利食いなし案と、20日中心線回復・RSI50上抜け・+1ATR/+2ATR目標を比較しています。</p>
+    {exit_chart}
     <div style="overflow-x:auto"><table><thead><tr><th>退出ルール</th><th colspan="2">通常コスト</th><th colspan="2">コスト2倍</th><th colspan="2">コスト3倍</th><th>売買回数</th></tr><tr><th></th><th>累積リターン</th><th>最大下落率</th><th>累積リターン</th><th>最大下落率</th><th>累積リターン</th><th>最大下落率</th><th></th></tr></thead><tbody>{exit_rows}</tbody></table></div>
     <p>通常コストではRSI50上抜けが固定利食いなしをわずかに上回りましたが、売買回数が増え、コスト2倍・3倍では下回りました。今回の探索結果だけでは採用せず、フォワード口座にも登録していません。</p>
     <h3>下落中の52週高値ブレイク</h3>
     <p>指数が200日線下でも、個別株が強い状態で252営業日高値を更新するルールを検証しました。52週高値を使う既存のDUKE第2ステージ、20日Donchianとは入口・出口条件が異なるため、以下は参考比較です。</p>
+    {breakout_chart}
     <ul>{breakout_rules}</ul>
     <div style="overflow-x:auto"><table><thead><tr><th>52週高値＋相対強度案のコスト倍率</th><th>累積リターン</th><th>最大下落率</th><th>期末資産</th></tr></thead><tbody>{breakout_cost_rows}</tbody></table></div>
     <div style="overflow-x:auto"><table><thead><tr><th>参考比較（各戦略の元の退出設定）</th><th>累積リターン</th><th>最大下落率</th><th>買い注文</th><th>平均投資比率</th></tr></thead><tbody>{breakout_comparators}</tbody></table></div>
@@ -633,19 +1310,31 @@ def _bear_market_section(study: dict[str, Any] | None, *, include_plotlyjs: bool
     <p class="muted">BB下落ルール単体と地合い切替口座は別の比較です。最新のフォワード登録状況は下の地合い切替欄を参照してください。</p></section>"""
 
 
-def _regime_switch_section(study: dict[str, Any] | None, *, include_plotlyjs: bool | str = False) -> str:
+def _regime_switch_section(
+    study: dict[str, Any] | None,
+    recent_units: list[dict[str, Any]],
+    loader: _PlotlyLoader,
+) -> str:
     if not study:
         return ""
-    cost_chart = _build_regime_cost_chart(study, include_plotlyjs=include_plotlyjs)
+    cost_chart = _build_regime_cost_chart(study, loader)
+    recent_chart = _build_recent_execution_chart(
+        study.get("recent_execution") or [],
+        recent_units,
+        loader,
+    )
     rows = "".join(
-        f"<tr><td>SMA{row['ma_sessions']}</td><td>{row['cost_1x']:+.2f}%</td>"
-        f"<td>{row['cost_2x']:+.2f}%</td><td>{row['cost_3x']:+.2f}%</td>"
-        f"<td>{row['max_dd_1x']:.2f}%</td></tr>"
+        f"<tr><td>SMA{row['ma_sessions']}</td>"
+        f"<td class=\"{_ratio_cls(row['cost_1x'])}\">{row['cost_1x']:+.2f}%</td>"
+        f"<td class=\"{_ratio_cls(row['cost_2x'])}\">{row['cost_2x']:+.2f}%</td>"
+        f"<td class=\"{_ratio_cls(row['cost_3x'])}\">{row['cost_3x']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_1x']:.2f}%</td></tr>"
         for row in study["long_thresholds"]
     )
     lot_rows = "".join(
-        f"<tr><td>{escape(row['case'])}</td><td>{row['return_pct']:+.2f}%</td>"
-        f"<td>{row['max_dd_pct']:.2f}%</td><td>{row['buys']}</td><td>{row['closed_trades']}</td></tr>"
+        f"<tr><td>{escape(row['case'])}</td>"
+        f"<td class=\"{_ratio_cls(row['return_pct'])}\">{row['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_pct']:.2f}%</td><td>{row['buys']}</td><td>{row['closed_trades']}</td></tr>"
         for row in study["recent_execution"]
     )
     variants = "".join(f"<li>{escape(value)}</li>" for value in study["forward"]["variants"])
@@ -659,49 +1348,57 @@ def _regime_switch_section(study: dict[str, Any] | None, *, include_plotlyjs: bo
     <p>同条件の1321買い持ちは、通常・2倍・3倍コストでそれぞれ {study['benchmark_costs'][0]:+.2f}%・{study['benchmark_costs'][1]:+.2f}%・{study['benchmark_costs'][2]:+.2f}% でした。全て端株・調整後価格・現存銘柄を使った探索結果です。</p>
     <h3>100株単位・月次銘柄マスターでの直近確認</h3>
     <p>{escape(study['recent_period']['start'])}〜{escape(study['recent_period']['end'])}。この期間は200日線より上{sample['bull']:,}日、下回った日は{sample['bear']:,}日でした。BB下落戦略は売買がなく、下落成績は未確認です。</p>
+    {recent_chart}
     <div style="overflow-x:auto"><table><thead><tr><th>条件</th><th>累積リターン</th><th>最大下落率</th><th>買い注文</th><th>決済</th></tr></thead><tbody>{lot_rows}</tbody></table></div>
     <h3>フォワード登録</h3><p>{escape(study['forward']['status'])}</p><ul>{variants}</ul>
     <ul>{limitations}</ul></section>"""
 
 
-def _matched_regime_section(
-    study: dict[str, Any] | None, *, include_plotlyjs: bool | str = False
-) -> str:
+def _matched_regime_section(study: dict[str, Any] | None, loader: _PlotlyLoader) -> str:
     if not study:
         return ""
 
-    equity_chart = _build_equity_curve_chart(study, include_plotlyjs=include_plotlyjs)
+    equity_chart = _build_equity_curve_chart(study, loader)
+    leaders_chart = _build_regime_leaders_chart(study, loader)
+    splits_chart = _build_period_splits_chart(study, loader)
     metrics_table = _build_metrics_table(study)
+
+    sub_charts_html = ""
+    if leaders_chart or splits_chart:
+        sub_charts_html = f'<div class="grid-2"><div>{leaders_chart}</div><div>{splits_chart}</div></div>'
 
     regime_rows = "".join(
         f"<tr><td>{escape(row['regime'])}：{escape(row['strategy'])}</td>"
-        f"<td>{row['return_pct']:+.2f}%</td><td>{row['max_dd_pct']:.2f}%</td>"
+        f"<td class=\"{_ratio_cls(row['return_pct'])}\">{row['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['max_dd_pct']:.2f}%</td>"
         f"<td>{escape(row['benchmark']['strategy'])}</td>"
-        f"<td>{row['benchmark']['return_pct']:+.2f}%</td>"
-        f"<td>{row['benchmark']['max_dd_pct']:.2f}%</td></tr>"
+        f"<td class=\"{_ratio_cls(row['benchmark']['return_pct'])}\">{row['benchmark']['return_pct']:+.2f}%</td>"
+        f"<td class=\"negative\">{row['benchmark']['max_dd_pct']:.2f}%</td></tr>"
         for row in study["regime_leaders"]
     )
     switch = study["whole_period"]["switch"]
     index = study["whole_period"]["1321_buy_hold"]
     whole_rows = (
-        f"<tr><td>上昇DUKE・下落BB＋RSI切替</td><td>{switch['return_pct']:+.2f}%</td>"
-        f"<td>{switch['cagr_pct']:+.2f}%</td><td>{switch['max_dd_pct']:.2f}%</td>"
+        f"<tr><td>上昇DUKE・下落BB＋RSI切替</td>"
+        f"<td class=\"{_ratio_cls(switch['return_pct'])}\">{switch['return_pct']:+.2f}%</td>"
+        f"<td>{switch['cagr_pct']:+.2f}%</td><td class=\"negative\">{switch['max_dd_pct']:.2f}%</td>"
         f"<td>¥{switch['final_equity']:,.0f}</td></tr>"
-        f"<tr><td>1321買い持ち</td><td>{index['return_pct']:+.2f}%</td>"
-        f"<td>{index['cagr_pct']:+.2f}%</td><td>{index['max_dd_pct']:.2f}%</td>"
+        f"<tr><td>1321買い持ち</td>"
+        f"<td class=\"{_ratio_cls(index['return_pct'])}\">{index['return_pct']:+.2f}%</td>"
+        f"<td>{index['cagr_pct']:+.2f}%</td><td class=\"negative\">{index['max_dd_pct']:.2f}%</td>"
         f"<td>¥{index['final_equity']:,.0f}</td></tr>"
     )
     cost_rows = "".join(
         f"<tr><td>{row['cost_multiple']}倍</td>"
-        f"<td>{row['switch']['return_pct']:+.2f}%</td>"
-        f"<td>{row['1321_buy_hold']['return_pct']:+.2f}%</td></tr>"
+        f"<td class=\"{_ratio_cls(row['switch']['return_pct'])}\">{row['switch']['return_pct']:+.2f}%</td>"
+        f"<td class=\"{_ratio_cls(row['1321_buy_hold']['return_pct'])}\">{row['1321_buy_hold']['return_pct']:+.2f}%</td></tr>"
         for row in study["cost_sensitivity"]
     )
     window_labels = {"2016_2020": "2016〜2020", "2021_2026": "2021〜2026年8月"}
     split_rows = "".join(
         f"<tr><td>{window_labels.get(row['window'], escape(row['window']))}</td>"
-        f"<td>{row['switch']['return_pct']:+.2f}%</td>"
-        f"<td>{row['1321_buy_hold']['return_pct']:+.2f}%</td></tr>"
+        f"<td class=\"{_ratio_cls(row['switch']['return_pct'])}\">{row['switch']['return_pct']:+.2f}%</td>"
+        f"<td class=\"{_ratio_cls(row['1321_buy_hold']['return_pct'])}\">{row['1321_buy_hold']['return_pct']:+.2f}%</td></tr>"
         for row in study["period_splits"]
     )
     limits = "".join(f"<li>{escape(note)}</li>" for note in study["limitations"])
@@ -719,6 +1416,7 @@ def _matched_regime_section(
     <p>{escape(study['period']['start'])}〜{escape(study['period']['end'])}。保存済み日足の{study['universe_size']:,}銘柄を使い、200日線より上を上昇、下を下落と判定しました（上昇{sessions['bull_sessions']:,}日・下落{sessions['bear_sessions']:,}日）。</p>
     <p>初期資金¥{account['initial_cash']:,.0f}、最大{account['max_positions']}銘柄、1銘柄{account['per_name_planned_weight']*100:.0f}%まで、同業種最大{account['sector_limit']}銘柄。シグナルは引け後、翌始値で売買し、片道手数料{fee:.3f}%・滑り{slip:.3f}%を適用。DUKEは5分割、売買代金は5億円の代理条件です。</p>
     {equity_chart}
+    {sub_charts_html}
     {metrics_table}
     <h3>局面別成績</h3>
     <p>該当する地合いだけ売買し、他の期間は現金にした口座の結果です。</p>
@@ -737,42 +1435,47 @@ def export_research_review(output_dir: Path) -> Path:
     d = load_review()
     notes = "".join(f"<li>{escape(n)}</li>" for n in d["limitations"])
 
-    # Load plotly.js from CDN once on the first chart that renders.
-    long_chart = _build_long_results_chart(
-        d.get("long_results", []), LABELS, include_plotlyjs="cdn"
-    )
-    js_loaded = bool(long_chart)
+    loader = _PlotlyLoader()
+    kpi_cards = _build_kpi_cards(d)
+    regime_ratio_chart = _build_regime_ratio_chart(d.get("matched_comparison") or {}, loader)
 
-    matched_section = _matched_regime_section(
-        d.get("matched_comparison"),
-        include_plotlyjs=False if js_loaded else "cdn",
+    long_chart = _build_long_results_chart(d.get("long_results", []), LABELS, loader)
+    risk_return_chart = _build_risk_return_scatter(
+        d.get("long_results", []),
+        d.get("matched_comparison") or {},
+        LABELS,
+        loader,
     )
-    js_loaded = js_loaded or ('id="research-equity-chart"' in matched_section)
-
-    bear_section = _bear_market_section(
-        d.get("bear_market"),
-        include_plotlyjs=False if js_loaded else "cdn",
-    )
-    js_loaded = js_loaded or ('id="research-bear-chart"' in bear_section)
-
+    matched_section = _matched_regime_section(d.get("matched_comparison"), loader)
+    bear_section = _bear_market_section(d.get("bear_market"), loader)
     regime_section = _regime_switch_section(
         d.get("regime_switch"),
-        include_plotlyjs=False if js_loaded else "cdn",
+        d.get("recent_units", []),
+        loader,
+    )
+    sensitivity_chart = _build_sensitivity_chart(
+        d.get("sensitivity", []),
+        d.get("long_results", []),
+        loader,
     )
 
     body = f"""<section><h1>最新の戦略検証</h1><p>監査日：{escape(d['review_date'])}</p>
-    <div class="info-box"><strong>{escape(d['headline'])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div></section>
+    <div class="info-box"><strong>{escape(d['headline'])}</strong><p>実運用の推奨順位ではありません。指数を上回る再現性は未確認です。</p></div>
+    {kpi_cards}
+    {regime_ratio_chart}</section>
     <section><h2>修正後の長期比較 — 参考値</h2><p>{escape(d['period']['start'])}〜{escape(d['period']['end'])}・保存済み個別株{d['stock_count']:,}銘柄</p><p>{escape(d['method'])}</p>
     <ul>{notes}</ul>
     {long_chart}
+    {risk_return_chart}
     {_table(d['long_results'], LABELS)}</section>
     {matched_section}
     {bear_section}
     {regime_section}
     <section><h2>今回修正した問題</h2><p>{escape(d['fix'])}</p><p>修正前の数値は掲載していません。成績の上昇だけでは信頼性が確認されたことにはなりません。</p></section>
     <section><h2>利益が少数銘柄に偏っていないか</h2><p>事後的に利益上位の銘柄を除いて再計算した感度分析です。将来使える銘柄選定ルールではなく、この結果だけで戦略を否定するものでもありません。</p>
+    {sensitivity_chart}
     {_table(d['sensitivity'], {'baseline': 'DUKE・修正後', 'without_top1': '利益最大の1銘柄を除外', 'without_top3': '利益上位3銘柄を除外'})}</section>
-    <section><h2>100株単位と端数購入は別の結果になる</h2><p>{escape(d['recent_period'])}。同じ生株価・当時の月次マスター・戦略で数量条件だけを変更。長期表とはデータ・計算条件が異なります。</p>
+    <section><h2>100株単位と端数購入は別の結果になる</h2><p>{escape(d['recent_period'])}。同じ生株価・当時の月次マスター・戦略で数量条件だけを変更。長期表とはデータ・計算条件が異なります（上の「直近1年・実売買条件での比較」グラフにも並べて表示しています）。</p>
     {_table(d['recent_units'], {'raw_price_board_lots': '100株単位', 'raw_price_fractional': '端数購入を許可'})}</section>
     <section><h2>フォワードテストの状況</h2><p>{escape(d['paper_note'])}</p><p><a href="../index.html#paper">フォワード成績を見る</a></p></section>
     <p class="muted">監査結果はフォワードテストの成績とは別に更新します。<a href="snapshot.json">公開用スナップショットと出典ハッシュ</a></p>"""
