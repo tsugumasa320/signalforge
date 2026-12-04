@@ -13,11 +13,13 @@ on:
     - cron: "47 13 * * 1-5"
     # 11:17 UTC = JST 20:17（従来枠・週末含む毎日、trend-screen 等の定期更新用）
     - cron: "17 11 * * *"
-  # main に forward 口座 JSON が載ったら Pages だけ再公開（計算はしない）
+  # main に forward 口座 JSON やレポートコードが載ったら Pages だけ再公開（計算はしない）
   push:
     branches: [main]
     paths:
       - "data/paper/forward_tests/**"
+      - "data/published/research_review.json"
+      - "src/signalforge/report/**"
   workflow_dispatch:
     inputs:
       publish_only:
