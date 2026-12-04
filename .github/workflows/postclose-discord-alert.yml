@@ -1,10 +1,10 @@
 name: Post-close Discord buy candidates
 
 on:
-  schedule:
-    # 東証 15:30 引け後に確定終値で買い候補を判定し、翌営業日の寄り付き購入候補として Discord 通知する。
-    # 08:10 UTC = JST 17:10（Yahoo の最終足反映を待つ。Actions の遅延は引け後判定に影響しない）
-    - cron: "10 8 * * 1-5"
+  # スケジュール実行は無効化（新しい daily-forward-discord.yml に統合済み）
+  # 手動テスト用に workflow_dispatch のみ残す
+  # schedule:
+  #   - cron: "10 8 * * 1-5"
   workflow_dispatch:
     inputs:
       dry_run:
