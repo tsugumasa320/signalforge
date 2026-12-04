@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-adoption-log/v1",
-  "updated_at": "2026-12-03T13:41:54+00:00",
+  "updated_at": "2026-12-04T06:55:16+00:00",
   "entries": [
     {
       "as_of": "2026-11-13",
@@ -1198,6 +1198,122 @@
         {
           "ticker": "6532.T",
           "name": "ベイカレント",
+          "total": 62,
+          "decision": "WATCH"
+        }
+      ],
+      "skipped_count": 3
+    },
+    {
+      "as_of": "2026-12-04",
+      "logged_at": "2026-12-04T06:55:16+00:00",
+      "source": "rules/v1",
+      "adopted": [
+        {
+          "ticker": "9107.T",
+          "name": "川崎汽船",
+          "total": 84,
+          "price": 3261.0,
+          "decision": "ADOPT"
+        },
+        {
+          "ticker": "8725.T",
+          "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+          "total": 84,
+          "price": 5454.0,
+          "decision": "ADOPT"
+        },
+        {
+          "ticker": "4578.T",
+          "name": "大塚ホールディングス",
+          "total": 84,
+          "price": 13315.0,
+          "decision": "ADOPT"
+        },
+        {
+          "ticker": "8309.T",
+          "name": "三井住友トラストグループ",
+          "total": 84,
+          "price": 1686.5,
+          "decision": "ADOPT"
+        }
+      ],
+      "watched": [
+        {
+          "ticker": "4502.T",
+          "name": "武田薬品工業",
+          "total": 81,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "7832.T",
+          "name": "バンダイナムコホールディングス",
+          "total": 81,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "4503.T",
+          "name": "アステラス製薬",
+          "total": 81,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "4911.T",
+          "name": "資生堂",
+          "total": 78,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "8630.T",
+          "name": "ＳＯＭＰＯホールディングス",
+          "total": 78,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "6448.T",
+          "name": "ブラザー工業",
+          "total": 76,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "2702.T",
+          "name": "日本マクドナルドホールディングス",
+          "total": 75,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "9147.T",
+          "name": "ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳホールディングス",
+          "total": 74,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "7867.T",
+          "name": "タカラトミー",
+          "total": 70,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "3402.T",
+          "name": "東レ",
+          "total": 68,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "9706.T",
+          "name": "日本空港ビルデング",
+          "total": 67,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "6532.T",
+          "name": "ベイカレント",
+          "total": 62,
+          "decision": "WATCH"
+        },
+        {
+          "ticker": "2737.T",
+          "name": "トーメンデバイス",
           "total": 62,
           "decision": "WATCH"
         }

@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "generator": "rules/v1",
   "market_regime": {
-    "overall": "risk_off",
-    "jp": "mixed_off",
+    "overall": "mixed_off",
+    "jp": "mixed",
     "us": "mixed_off",
-    "takeaway": "弱気（リスクオフ） · 日経225先物:20日-3.4%/弱気（リスクオフ） · ダウ先物:20日-5.0%/弱気（リスクオフ） · S&P500先物:20日-4.8%/弱気（リスクオフ） · NASDAQ100先物:20日-4.7%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-1.0%/まちまち · TOPIX（1306 ETF）:20日+1.2%/まちまち · NYダウ:20日-1.0%/まちまち"
+    "takeaway": "やや弱気 · 日経225先物:20日+5.4%/まちまち · ダウ先物:20日-1.1%/まちまち · S&P500先物:20日-0.6%/まちまち · NASDAQ100先物:20日+1.3%/まちまち · 日経平均（1321 ETF）:20日-1.8%/まちまち · TOPIX（1306 ETF）:20日-1.1%/まちまち · NYダウ:20日-4.1%/まちまち"
   },
-  "market_take": "トレンド通過 53 / 目標 5。紙上当月超過は -0.9%。 地合い: 弱気（リスクオフ） · 日経225先物:20日-3.4%/弱気（リスクオフ） · ダウ先物:20日-5.0%/弱気（リスクオフ） · S&P500先物:20日-4.8%/弱気（リスクオフ） · NASDAQ100先物:20日-4.7%/弱気（リスクオフ） · 日経平均（1321 ETF）:20日-1.0%/まちまち · TOPIX（1306 ETF）:20日+1.2%/まちまち · NYダウ:20日-1.0%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
+  "market_take": "トレンド通過 43 / 目標 5。紙上当月超過は -0.9%。 地合い: やや弱気 · 日経225先物:20日+5.4%/まちまち · ダウ先物:20日-1.1%/まちまち · S&P500先物:20日-0.6%/まちまち · NASDAQ100先物:20日+1.3%/まちまち · 日経平均（1321 ETF）:20日-1.8%/まちまち · TOPIX（1306 ETF）:20日-1.1%/まちまち · NYダウ:20日-4.1%/まちまち ルールベース自動 Brief（LLMなし）。新規攻めより保有点検を優先。",
   "watch": [
     {
       "ticker": "4588.T",
       "name": "オンコリスバイオファーマ",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 1 位 · 1年+815.7% · 20日+29.5% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
+      "why": "目標 1 位 · 1年+796.4% · 20日+33.0% · ニュース: Oncolys BioPharma (TSE:4588) Stock Still Looks Overvalued As Book Value Lags",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -38,7 +38,7 @@
       "name": "フルヤ金属",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 2 位 · 1年+188.1% · 20日+1.2% · ニュース: Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
+      "why": "目標 2 位 · 1年+169.4% · 20日+5.8% · ニュース: Furuya Metal (TSE:7826) Stock May Be Fully Priced On Steady Cash Flow",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -72,10 +72,10 @@
     {
       "ticker": "4565.T",
       "name": "ネクセラファーマ",
-      "stance": "AVOID",
-      "confidence": 72,
-      "why": "目標入りだが20日+45.4%で過熱。 · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
-      "risk": "追撃よりサイズ管理。",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 3 位 · 1年+157.7% · 20日+26.3% · ニュース: AbbVie Deal Altering The Investment Case For Nxera Pharma Stock (TSE:4565)?",
+      "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
         {
@@ -112,47 +112,11 @@
       "content_data": "news"
     },
     {
-      "ticker": "2737.T",
-      "name": "トーメンデバイス",
-      "stance": "WATCH",
-      "confidence": 62,
-      "why": "目標 4 位 · 1年+127.2% · 20日+5.3% · ニュース: Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
-      "risk": "イベント日付はパケット次第。",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-051204793.html",
-          "published_at": "2026-12-01T05:12:04Z"
-        },
-        {
-          "title": "Tomen Devices (TSE:2737) Stock May Look Fully Valued On Dividend Support",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-131630350.html",
-          "published_at": "2026-11-11T13:16:30Z"
-        },
-        {
-          "title": "Tomen Devices (TSE:2737) Stock Faces Q2 Earnings Pressure Despite Low P E",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-061319013.html",
-          "published_at": "2026-10-30T06:13:19Z"
-        },
-        {
-          "title": "Tomen Devices (TSE:2737) Stock May Look Stretched As Dividends Lag Its Price",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-111521873.html",
-          "published_at": "2026-10-20T11:15:21Z"
-        }
-      ],
-      "content_data": "news"
-    },
-    {
       "ticker": "6532.T",
       "name": "ベイカレント",
       "stance": "WATCH",
       "confidence": 62,
-      "why": "目標 5 位 · 1年+117.4% · 20日+25.5% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
+      "why": "目標 4 位 · 1年+126.4% · 20日+20.3% · ニュース: Tech Rebound Amid General Caution Roils Asian Stock Markets",
       "risk": "イベント日付はパケット次第。",
       "surprise": null,
       "news": [
@@ -185,6 +149,42 @@
           "publisher": "MT Newswires",
           "link": "https://finance.yahoo.com/markets/world-indices/articles/middle-east-outlook-elevates-asian-103743533.html",
           "published_at": "2026-04-15T10:37:43Z"
+        }
+      ],
+      "content_data": "news"
+    },
+    {
+      "ticker": "2737.T",
+      "name": "トーメンデバイス",
+      "stance": "WATCH",
+      "confidence": 62,
+      "why": "目標 5 位 · 1年+122.9% · 20日+11.7% · ニュース: Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+      "risk": "イベント日付はパケット次第。",
+      "surprise": null,
+      "news": [
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Stay In Line With Its Dividend Outlook",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-051204793.html",
+          "published_at": "2026-12-01T05:12:04Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Look Fully Valued On Dividend Support",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-131630350.html",
+          "published_at": "2026-11-11T13:16:30Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock Faces Q2 Earnings Pressure Despite Low P E",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-061319013.html",
+          "published_at": "2026-10-30T06:13:19Z"
+        },
+        {
+          "title": "Tomen Devices (TSE:2737) Stock May Look Stretched As Dividends Lag Its Price",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tomen-devices-tse-2737-stock-111521873.html",
+          "published_at": "2026-10-20T11:15:21Z"
         }
       ],
       "content_data": "news"

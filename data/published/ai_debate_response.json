@@ -1,12 +1,12 @@
 {
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "generator": "rules/v1",
   "debates": [
     {
-      "ticker": "8766.T",
-      "name": "東京海上ホールディングス",
-      "bull": "スクリーニング通過・1年+69.8%・20日+4.5%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now",
-      "bear": "vol_1y=0.37 · mdd_1y=-0.13825641976834768 · earnings_next_days=None。",
+      "ticker": "9107.T",
+      "name": "川崎汽船",
+      "bull": "スクリーニング通過・1年+62.7%・20日+2.4%。 内容: ニュース: Kawasaki Kisen Kaisha (TSE:9107) Could Be 17% Undervalued Following Fresh Earnin",
+      "bear": "vol_1y=0.33 · mdd_1y=-0.14943181818181817 · earnings_next_days=None。",
       "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
       "roles": {
         "bull_researcher": "bull",
@@ -21,29 +21,29 @@
       "surprise": null,
       "news": [
         {
-          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
-          "publisher": "Barrons.com",
-          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
-          "published_at": "2026-12-03T10:00:00Z"
+          "title": "Kawasaki Kisen Kaisha (TSE:9107) Could Be 17% Undervalued Following Fresh Earnings Guidance",
+          "publisher": "Simply Wall St.",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/kawasaki-kisen-kaisha-tse-9107-031347506.html",
+          "published_at": "2026-11-11T03:13:47Z"
         },
         {
-          "title": "eVTOL Partnership Might Change The Case For Investing In Tobu Railway Stock (TSE:9001)",
+          "title": "Why Did Kawasaki Kisen Kaisha (TSE:9107) Lose An Independent Director?",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/evtol-partnership-might-change-case-191043145.html",
-          "published_at": "2026-12-01T19:10:43Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-did-kawasaki-kisen-kaisha-140645785.html",
+          "published_at": "2026-09-27T14:06:45Z"
         },
         {
-          "title": "Tokio Marine Holdings (TSE:8766) Stock Looks Undervalued Relative To Capital Returns",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/tokio-marine-holdings-tse-8766-080948191.html",
-          "published_at": "2026-11-22T08:09:48Z"
+          "title": "Port of Los Angeles locks in ONE terminal for 30 more years",
+          "publisher": "FreightWaves",
+          "link": "https://finance.yahoo.com/energy/articles/port-los-angeles-locks-one-181800768.html",
+          "published_at": "2026-08-28T18:18:00Z"
         }
       ]
     },
     {
       "ticker": "8725.T",
       "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
-      "bull": "スクリーニング通過・1年+62.6%・20日+4.7%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now",
+      "bull": "スクリーニング通過・1年+62.6%・20日+4.0%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now",
       "bear": "vol_1y=0.27 · mdd_1y=-0.11106030203395145 · earnings_next_days=None。",
       "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
       "roles": {
@@ -79,10 +79,10 @@
       ]
     },
     {
-      "ticker": "8309.T",
-      "name": "三井住友トラストグループ",
-      "bull": "スクリーニング通過・1年+59.4%・20日+7.3%。 内容: ニュース: Sumitomo Mitsui Trust Group (TSE:8309) Stock Still Looks Undervalued On Fair Val",
-      "bear": "vol_1y=0.30 · mdd_1y=-0.16083181664615576 · earnings_next_days=None。",
+      "ticker": "4578.T",
+      "name": "大塚ホールディングス",
+      "bull": "スクリーニング通過・1年+55.9%・20日+7.2%。 内容: ニュース: Otsuka Holdings (TSE:4578) Stock May Be Reasonable As Cash Flow Supports Growth",
+      "bear": "vol_1y=0.32 · mdd_1y=-0.1416765053128689 · earnings_next_days=None。",
       "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
       "roles": {
         "bull_researcher": "bull",
@@ -97,22 +97,22 @@
       "surprise": null,
       "news": [
         {
-          "title": "Sumitomo Mitsui Trust Group (TSE:8309) Stock Still Looks Undervalued On Fair Value Estimates",
+          "title": "Otsuka Holdings (TSE:4578) Stock May Be Reasonable As Cash Flow Supports Growth",
           "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/sumitomo-mitsui-trust-group-tse-091305380.html",
-          "published_at": "2026-11-20T09:13:05Z"
+          "link": "https://finance.yahoo.com/markets/stocks/articles/otsuka-holdings-tse-4578-stock-151508997.html",
+          "published_at": "2026-11-30T15:15:08Z"
         },
         {
-          "title": "Sumitomo Mitsui Trust Group Inc's Dividend Analysis",
-          "publisher": "GuruFocus.com",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/sumitomo-mitsui-trust-group-incs-111044923.html",
-          "published_at": "2026-09-29T11:10:44Z"
+          "title": "Why Vera Therapeutics Stock Is Jumping on New Kidney Drug Trial Results",
+          "publisher": "Barrons.com",
+          "link": "https://www.barrons.com/articles/vera-therapeutics-stock-kidney-drug-trial-7fc70a40?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-09-15T16:03:00Z"
         },
         {
-          "title": "Sumitomo Mitsui Trust Group (TSE:8309) Stock May Be 39% Undervalued On Equity Returns",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/sumitomo-mitsui-trust-group-tse-191400931.html",
-          "published_at": "2026-09-22T19:14:00Z"
+          "title": "Recent Price Trend in Otsuka Holdings Co., Ltd. - Unsponsored ADR (OTSKY) is Your Friend, Here's Why",
+          "publisher": "Zacks",
+          "link": "https://finance.yahoo.com/news/recent-price-trend-otsuka-holdings-135503656.html",
+          "published_at": "2026-01-26T13:55:03Z"
         }
       ]
     }

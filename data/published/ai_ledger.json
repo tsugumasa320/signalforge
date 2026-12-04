@@ -1,6 +1,6 @@
 {
   "schema": "signalforge-ai-ledger/v1",
-  "updated_at": "2026-12-03T13:41:54+00:00",
+  "updated_at": "2026-12-04T06:55:16+00:00",
   "events": [
     {
       "ts": "2026-11-15T13:35:35+00:00",
@@ -1269,6 +1269,89 @@
       "prev_hash": "48f368e0f068d646ec43e125ab94fb3ff696124d4824ae6671cb0ca1562bc038",
       "hash": "01a0f3db4ed0b6afdfd434b6a43cfa8efd6fa3a3c2d39941bc311a11fb429273",
       "seq": 68
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "9107.T",
+        "name": "川崎汽船",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "01a0f3db4ed0b6afdfd434b6a43cfa8efd6fa3a3c2d39941bc311a11fb429273",
+      "hash": "9023d337aff94058dc62d6d3ec386f4b1abe7cf110b542beec8d7094de4bc8e2",
+      "seq": 69
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "8725.T",
+        "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "9023d337aff94058dc62d6d3ec386f4b1abe7cf110b542beec8d7094de4bc8e2",
+      "hash": "e18f13806eafab9df2a25bbb0239426ae8d6527604f38a0312df855075592e41",
+      "seq": 70
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "4578.T",
+        "name": "大塚ホールディングス",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "e18f13806eafab9df2a25bbb0239426ae8d6527604f38a0312df855075592e41",
+      "hash": "88ec691bacb8f7e6116d1f8c62401576408ad3b31160e10105a27364c556ed2c",
+      "seq": 71
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "adopt_proposed",
+      "as_of": "2026-12-04",
+      "payload": {
+        "ticker": "8309.T",
+        "name": "三井住友トラストグループ",
+        "total": 84,
+        "source": "rules/v1"
+      },
+      "prev_hash": "88ec691bacb8f7e6116d1f8c62401576408ad3b31160e10105a27364c556ed2c",
+      "hash": "0985abfcfb4802e9d93055a70d1cfa9e584eeb79e0916597b1e3f28005cb0946",
+      "seq": 72
+    },
+    {
+      "ts": "2026-12-04T06:55:16+00:00",
+      "kind": "daily_run",
+      "as_of": "2026-12-04",
+      "payload": {
+        "source": "rules/v1",
+        "adopted": [
+          "9107.T",
+          "8725.T",
+          "4578.T",
+          "8309.T"
+        ],
+        "score_n": 20,
+        "debate_n": 3,
+        "roles": [
+          "analyst_score",
+          "brief_summarizer",
+          "bull_researcher",
+          "bear_researcher",
+          "risk_officer",
+          "human_approver"
+        ]
+      },
+      "prev_hash": "0985abfcfb4802e9d93055a70d1cfa9e584eeb79e0916597b1e3f28005cb0946",
+      "hash": "02fbc26dca667d0e1a1ec09c435398d1c55015bebcd935f63fa7b51b61db123f",
+      "seq": 73
     }
   ]
 }
