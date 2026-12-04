@@ -1,22 +1,24 @@
 name: Pre-close Discord buy alert
 
 on:
-  schedule:
-    # 東証 15:30 引け前（クロージング・オークション 15:25 前）に買い候補を Discord 通知する。
-    # 05:47 UTC = JST 14:47（本命・Actions の 15〜30分遅延を見込んだ早め設定）
-    - cron: "47 5 * * 1-5"
-    # 06:12 UTC = JST 15:12（追い打ち枠・直前チェック）
-    - cron: "12 6 * * 1-5"
+  # スケジュール実行は無効化（引け後の daily-forward-discord.yml に統合）
+  # schedule:
+  #   - cron: "47 5 * * 1-5"
+  #   - cron: "12 6 * * 1-5"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Discord に送信せずログに文面だけ出力する"
         type: boolean
-        default: false
+        default: true
       only_if_signals:
         description: "買い・売りシグナルがある日だけ送信する"
         type: boolean
         default: false
+      as_of:
+        description: "通知対象日を指定 (YYYY-MM-DD、テスト用)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -57,6 +59,7 @@ jobs:
           IS_SCHEDULE: ${{ github.event_name == 'schedule' && '1' || '0' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           ONLY_IF_SIGNALS: ${{ inputs.only_if_signals && '1' || '0' }}
+          AS_OF: ${{ inputs.as_of }}
         run: |
           args=(--save-completed-cache)
           # schedule 実行が大幅に遅延して引け後 (15:28 JST 以降) に起動した場合は通知をスキップ
@@ -68,5 +71,8 @@ jobs:
           fi
           if [[ "$ONLY_IF_SIGNALS" == "1" ]]; then
             args+=(--only-if-signals)
+          fi
+          if [[ -n "$AS_OF" ]]; then
+            args+=(--as-of "$AS_OF")
           fi
           uv run python scripts/run_preclose_alert.py "${args[@]}"

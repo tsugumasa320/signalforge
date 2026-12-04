@@ -1,0 +1,101 @@
+name: Daily forward Discord notification
+
+on:
+  schedule:
+    # 引け前暫定通知: 東証引け (15:30) の前、~15:00 JST に届ける。
+    # Actions の遅延を見込んで早めに起動（05:40 UTC = JST 14:40）
+    - cron: "40 5 * * 1-5"
+    # 引け後確定通知: Yahoo のデータ反映を待ち、暫定との差分を通知。
+    # 08:10 UTC = JST 17:10
+    - cron: "10 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Discord に送信せずログに文面だけ出力する"
+        type: boolean
+        default: false
+      as_of:
+        description: "通知対象日を指定 (YYYY-MM-DD、テスト用)"
+        type: string
+        default: ""
+      mode:
+        description: "通知モード: provisional (引け前), final (引け後差分), または auto"
+        type: choice
+        options:
+          - auto
+          - provisional
+          - final
+        default: auto
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-forward-discord
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore OHLCV cache (speedup)
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/*_1d.pkl
+            data/cache/prep
+            data/forward_cache
+          key: forward-notify-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            forward-notify-${{ runner.os }}-
+            ohlcv-1d-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: uv sync --extra dev --frozen 2>/dev/null || uv sync --extra dev
+
+      - name: Determine notification mode
+        id: mode
+        run: |
+          # schedule の場合、JST 時刻で provisional か final かを判定
+          if [[ "${{ github.event_name }}" == "schedule" ]]; then
+            hour=$(TZ=Asia/Tokyo date +%H)
+            if (( hour < 16 )); then
+              echo "mode=provisional" >> $GITHUB_OUTPUT
+            else
+              echo "mode=final" >> $GITHUB_OUTPUT
+            fi
+          else
+            # workflow_dispatch: inputs.mode を使用（auto なら provisional）
+            mode="${{ inputs.mode }}"
+            if [[ "$mode" == "auto" ]]; then
+              mode="provisional"
+            fi
+            echo "mode=$mode" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run daily forward notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_FORWARD_WEBHOOK_URL: ${{ secrets.DISCORD_FORWARD_WEBHOOK_URL }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          AS_OF: ${{ inputs.as_of }}
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          args=(--mode "$MODE")
+          if [[ "$DRY_RUN" == "1" ]]; then
+            args+=(--dry-run)
+          fi
+          if [[ -n "$AS_OF" ]]; then
+            args+=(--as-of "$AS_OF")
+          fi
+          uv run python scripts/run_daily_forward_discord.py "${args[@]}"
