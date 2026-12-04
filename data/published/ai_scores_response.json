@@ -645,61 +645,6 @@
       "price": 5271.0
     },
     {
-      "ticker": "3402.T",
-      "name": "東レ",
-      "total": 68,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 17,
-        "momentum": 9,
-        "risk": 16,
-        "liquidity": 14,
-        "event": 12
-      },
-      "why": "1年+50.0% · 20日+21.0% · vol=0.34 · turnover=9963308950 · Toray Industries (TSE:3402) Stock Looks Fairly Valued As Its 116% Run Continues / Is Toray Industries (TSE:3402) Underva",
-      "risk": "mdd_1y=-0.2171641281555292 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=news · pit=ok",
-      "surprise": null,
-      "news": [
-        {
-          "title": "Toray Industries (TSE:3402) Stock Looks Fairly Valued As Its 116% Run Continues",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/toray-industries-tse-3402-stock-201224972.html",
-          "published_at": "2026-11-11T20:12:24Z"
-        },
-        {
-          "title": "Is Toray Industries (TSE:3402) Undervalued Following Its Recent Run Up?",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/toray-industries-tse-3402-undervalued-230911348.html",
-          "published_at": "2026-09-29T23:09:11Z"
-        },
-        {
-          "title": "Japan’s Hydrogen Strategy Is About More Than Hydrogen",
-          "publisher": "POWER Magazine",
-          "link": "https://www.powermag.com/japans-hydrogen-strategy-is-about-more-than-hydrogen/",
-          "published_at": "2026-09-01T11:05:31Z"
-        },
-        {
-          "title": "Procurement leaders urge incremental AI adoption to avoid heavy spend",
-          "publisher": "Supply Chain Dive",
-          "link": "https://www.supplychaindive.com/news/procurement-leaders-urge-incremental-ai-adoption-to-avoid-heavy-spend/820557/",
-          "published_at": "2026-05-21T16:26:00Z"
-        },
-        {
-          "title": "Assessing Toray Industries (TSE:3402) Valuation After Recent Share Price Volatility",
-          "publisher": "Simply Wall St.",
-          "link": "https://finance.yahoo.com/news/assessing-toray-industries-tse-3402-131113124.html",
-          "published_at": "2026-03-16T13:11:13Z"
-        }
-      ],
-      "news_sentiment": "neutral",
-      "content_data": "news",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": "2026-11-11",
-      "pit_issues": [],
-      "price": 1477.0
-    },
-    {
       "ticker": "9706.T",
       "name": "日本空港ビルデング",
       "total": 67,
@@ -980,6 +925,30 @@
       "pit_available_at": "2026-11-12",
       "pit_issues": [],
       "price": 2183.0
+    },
+    {
+      "ticker": "4475.T",
+      "name": "ＨＥＮＮＧＥ",
+      "total": 52,
+      "decision": "SKIP",
+      "factors": {
+        "trend": 17,
+        "momentum": 4,
+        "risk": 9,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年+133.2% · 20日+66.5% · vol=0.63 · turnover=4430104035",
+      "risk": "mdd_1y=-0.32642008816303036 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "price": 3015.0
     }
   ],
   "adopted": [

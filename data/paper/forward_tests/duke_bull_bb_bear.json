@@ -35,8 +35,8 @@
       "stop": 1303.6699857142858,
       "armed": false,
       "tranches": 1,
-      "age": 7,
-      "mark": 1806.0
+      "age": 8,
+      "mark": 1771.5
     },
     "5713.T": {
       "kind": "bb",
@@ -48,8 +48,8 @@
       "stop": 4222.722957142857,
       "armed": false,
       "tranches": 1,
-      "age": 7,
-      "mark": 6622.0
+      "age": 8,
+      "mark": 6273.0
     },
     "5838.T": {
       "kind": "bb",
@@ -61,8 +61,8 @@
       "stop": 3042.4512142857143,
       "armed": false,
       "tranches": 1,
-      "age": 7,
-      "mark": 3933.0
+      "age": 8,
+      "mark": 3643.0
     },
     "5711.T": {
       "kind": "bb",
@@ -74,8 +74,8 @@
       "stop": 3013.7582857142856,
       "armed": false,
       "tranches": 1,
-      "age": 7,
-      "mark": 4066.0
+      "age": 8,
+      "mark": 3869.0
     },
     "6674.T": {
       "kind": "bb",
@@ -87,12 +87,12 @@
       "stop": 3491.6039714285716,
       "armed": false,
       "tranches": 1,
-      "age": 7,
-      "mark": 4465.0
+      "age": 8,
+      "mark": 4299.0
     }
   },
   "pending": [],
-  "last_session": "2026-12-03",
+  "last_session": "2026-12-04",
   "decisions": [
     {
       "date": "2026-11-24",
@@ -572,6 +572,72 @@
       "orders": [],
       "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
       "cash": 886449.8901295001
+    },
+    {
+      "date": "2026-12-04",
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00",
+      "coverage": 0.9926888708367181,
+      "candidates": [
+        {
+          "ticker": "1419.T",
+          "sector": "建設業",
+          "atr": 74.92857142857143,
+          "turnover": 1165233600.0,
+          "close": 1998.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2590.T",
+          "sector": "食料品",
+          "atr": 76.0,
+          "turnover": 534886400.0,
+          "close": 2696.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "2685.T",
+          "sector": "小売業",
+          "atr": 82.14285714285714,
+          "turnover": 1109144400.0,
+          "close": 2902.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "3350.T",
+          "sector": "その他金融業",
+          "atr": 12.285714285714286,
+          "turnover": 5712322000.0,
+          "close": 140.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "4071.T",
+          "sector": "情報・通信業",
+          "atr": 83.85714285714286,
+          "turnover": 518097000.0,
+          "close": 1865.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "6412.T",
+          "sector": "機械",
+          "atr": 44.5,
+          "turnover": 853914400.0,
+          "close": 1973.0,
+          "kind": "bb"
+        },
+        {
+          "ticker": "9519.T",
+          "sector": "電気・ガス業",
+          "atr": 25.214285714285715,
+          "turnover": 930298600.0,
+          "close": 626.0,
+          "kind": "bb"
+        }
+      ],
+      "orders": [],
+      "rules_hash": "ab32b0b98c1f208eb05ad38c4275e4e0658632210c1a80a1667234bdc1a246cc",
+      "cash": 886449.8901295001
     }
   ],
   "fills": [
@@ -700,14 +766,22 @@
       "positions": 5,
       "coverage": 0.991334958028703,
       "recorded_at": "2026-12-03T22:33:12.729518+09:00"
+    },
+    {
+      "date": "2026-12-04",
+      "equity": 3223141.82968225,
+      "cash": 886449.8901295001,
+      "positions": 5,
+      "coverage": 0.9926888708367181,
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00"
     }
   ],
   "events": [],
   "issues": [],
   "status": "observing",
-  "last_attempt_at": "2026-12-04T15:47:58.893802+09:00",
-  "latest_data_session": "2026-12-03",
-  "coverage": 0.9983753046303818,
+  "last_attempt_at": "2026-12-04T16:10:40.545566+09:00",
+  "latest_data_session": "2026-12-04",
+  "coverage": 0.9926888708367181,
   "observations": [
     {
       "date": "2026-11-24",
@@ -1644,6 +1718,140 @@
         }
       },
       "coverage": 0.991334958028703,
+      "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
+    },
+    {
+      "date": "2026-12-04",
+      "recorded_at": "2026-12-04T16:10:40.545566+09:00",
+      "bars": {
+        "2590.T": {
+          "open": 2673.0,
+          "high": 2713.0,
+          "low": 2627.0,
+          "close": 2696.0,
+          "volume": 198400.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "4071.T": {
+          "open": 1918.0,
+          "high": 1930.0,
+          "low": 1865.0,
+          "close": 1865.0,
+          "volume": 277800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "9519.T": {
+          "open": 650.0,
+          "high": 650.0,
+          "low": 621.0,
+          "close": 626.0,
+          "volume": 1486100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1419.T": {
+          "open": 2016.0,
+          "high": 2023.0,
+          "low": 1974.0,
+          "close": 1998.0,
+          "volume": 583200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1321.T": {
+          "open": 644.0,
+          "high": 647.2999877929688,
+          "low": 622.4000244140625,
+          "close": 623.9000244140625,
+          "volume": 40207930.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5711.T": {
+          "open": 4089.0,
+          "high": 4099.0,
+          "low": 3869.0,
+          "close": 3869.0,
+          "volume": 1656100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6674.T": {
+          "open": 4475.0,
+          "high": 4529.0,
+          "low": 4258.0,
+          "close": 4299.0,
+          "volume": 783900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "6412.T": {
+          "open": 1970.0,
+          "high": 1982.0,
+          "low": 1943.0,
+          "close": 1973.0,
+          "volume": 432800.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "7012.T": {
+          "open": 1849.5,
+          "high": 1864.0,
+          "low": 1766.0,
+          "close": 1771.5,
+          "volume": 17399600.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "3350.T": {
+          "open": 150.0,
+          "high": 156.0,
+          "low": 139.0,
+          "close": 140.0,
+          "volume": 40802300.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "2685.T": {
+          "open": 2900.0,
+          "high": 2923.0,
+          "low": 2841.0,
+          "close": 2902.0,
+          "volume": 382200.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "1306.T": {
+          "open": 417.79998779296875,
+          "high": 419.20001220703125,
+          "low": 411.1000061035156,
+          "close": 411.20001220703125,
+          "volume": 17701130.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5838.T": {
+          "open": 3863.0,
+          "high": 3863.0,
+          "low": 3620.0,
+          "close": 3643.0,
+          "volume": 4182900.0,
+          "split": 0.0,
+          "dividend": 0.0
+        },
+        "5713.T": {
+          "open": 6750.0,
+          "high": 6803.0,
+          "low": 6258.0,
+          "close": 6273.0,
+          "volume": 3391100.0,
+          "split": 0.0,
+          "dividend": 0.0
+        }
+      },
+      "coverage": 0.9926888708367181,
       "universe_hash": "fa05022688dbe69cd0fb8ce492c8e76fa8eb015103333dde47b29a66e5a29317"
     }
   ]
