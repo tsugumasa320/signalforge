@@ -241,3 +241,68 @@ def test_yahoo_jp_links_in_holdings():
             test_path.unlink(missing_ok=True)
         else:
             test_path.write_text(previous)
+
+
+def test_equity_curve_handles_flat_and_empty_books():
+    from signalforge.report.forward_test_page import (
+        _equity_series,
+        _mini_equity_svg,
+        forward_equity_overview_html,
+        plot_forward_equity_comparison,
+        plot_forward_strategy_equity,
+    )
+
+    empty_book = create_book("duke_stage2", now("2026-11-20"), "fixed-universe")
+    assert plot_forward_strategy_equity(empty_book) is None
+    assert plot_forward_equity_comparison([empty_book]) is None
+    assert "観測開始待ち" in _mini_equity_svg(empty_book)
+    overview_empty = forward_equity_overview_html(all_books=[empty_book])
+    assert 'data-strategy="duke_stage2"' in overview_empty
+
+    flat_book = create_book("bb_rsi_120", now("2026-11-20"), "fixed-universe")
+    flat_book["equity"] = [
+        {"date": "2026-11-24", "equity": 3_000_000.0, "cash": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-25", "equity": 3_000_000.0, "cash": 3_000_000.0, "positions": 0},
+    ]
+    fig_flat = plot_forward_strategy_equity(flat_book, all_books=[flat_book])
+    assert fig_flat is not None
+    y_range = fig_flat.layout.yaxis.range
+    assert y_range is not None and y_range[0] < 3_000_000.0 < y_range[1]
+    assert "<svg" in _mini_equity_svg(flat_book)
+
+    moved_book = create_book("duke_bull_bb_bear", now("2026-11-20"), "fixed-universe")
+    moved_book["equity"] = [
+        {"date": "2026-11-24", "equity": 3_000_000.0, "cash": 3_000_000.0, "positions": 0},
+        {"date": "2026-11-25", "equity": 2_940_000.0, "cash": 1_000_000.0, "positions": 2},
+        {"date": "2026-11-26", "equity": 3_060_000.0, "cash": 1_000_000.0, "positions": 2},
+    ]
+    s = _equity_series(moved_book)
+    assert s["max_dd_pct"] == pytest.approx(-2.0)
+    assert s["returns_pct"][-1] == pytest.approx(2.0)
+
+
+def test_all_forward_strategies_have_equity_curves_on_hub_and_detail_pages(tmp_path: Path):
+    from signalforge.report.forward_test_page import books, export_forward_pages
+    from signalforge.report.static_site import export_hub
+
+    all_books = books()
+    assert len(all_books) >= 8
+
+    export_forward_pages(tmp_path)
+    hub_path = export_hub(tmp_path, [], [], [])
+    hub_html = hub_path.read_text(encoding="utf-8")
+
+    assert 'id="forward-equity-all"' in hub_html
+    for b in all_books:
+        sid = b["strategy"]
+        assert f'data-strategy="{sid}"' in hub_html
+        assert b["label"] in hub_html
+
+        detail_path = tmp_path / "forward" / f"{sid}.html"
+        assert detail_path.exists()
+        detail_html = detail_path.read_text(encoding="utf-8")
+        assert 'id="equity-curve"' in detail_html
+        assert f'id="equity-curve-{sid}"' in detail_html
+        assert "資産曲線 &amp; ドローダウン" in detail_html
+    assert hub_html.count("<svg ") >= len(all_books)
+
