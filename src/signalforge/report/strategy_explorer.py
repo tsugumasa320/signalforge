@@ -184,6 +184,35 @@ def build_fund() -> dict[str, Any]:
     return {"rows": rows, "bench": bench, "combos": combos, "forward": forward, "n": len(rows)}
 
 
+EDGE_CARDS = (
+    {"id": "E1", "title": "急騰した銘柄は、翌日の日中に押し戻される（空売り）", "conf": "中",
+     "where": "前日にストップ高・急騰した銘柄の、翌日の寄り→引け",
+     "who": "ニュース・SNS・ランキングで一晩のうちに注目し、翌朝の寄りに成行で飛びつく人の高値買い",
+     "universal": "注目の偏りという人の行動に根ざす。中国株のストップ高研究でも同じ現象。前半・後半、上位300・1000、定義を変えても残る。"
+                  "ただし効く銘柄ほど貸株が少なく、実際に売れるかが未確認"},
+    {"id": "E2", "title": "市場全体の投げ売りの後は戻る（BNF型の本当のエッジ）", "conf": "中〜高",
+     "where": "多くの銘柄（対象の3%以上、特に10%以上）が同じ日に25日線から大きく下に離れた日の、その後数日〜10日",
+     "who": "追証・損切り・パニック・機関のリスク削減で、値段を問わず一斉に売る人の安売り（買い手が値引きを受け取る）",
+     "universal": "流動性提供の対価という制度に根ざす構図。荒れた相場ほど反転の利益が大きい研究、ニュースのない下げは戻る研究（Chan 2003）と一致。"
+                  "BNF型で同時シグナル10%以上の日は1取引+9.5%、1%未満の日は−1.3%。閾値（3%・10%）はデータを見て決めた"},
+    {"id": "E3", "title": "個別の大きな下げ（市場は平穏）は戻らない＝逆張りの落とし穴", "conf": "中〜高",
+     "where": "1〜数銘柄だけが大きく下げた日", "who": "ここでは戻りを期待して買う側（自分たち）が払う。個別の悪材料が少しずつ織り込まれる",
+     "universal": "悪いニュースの後は下げが続く研究（Chan 2003）と一致。逆張りの各戦略で、同時シグナルが少ない日はゼロ〜マイナス"},
+    {"id": "E4", "title": "シグナルの翌朝は高く寄る＝引けで買う方が得", "conf": "中",
+     "where": "シグナル日の引け→翌日の寄り（多くの買い戦略で平均+0.1〜0.6%）",
+     "who": "同じシグナルを見て翌朝の寄りに成行で買う人の高値買い（翌寄りで買うと自分もその一人になる）",
+     "universal": "株の超過リターンの多くが夜間に生まれる研究（Lou, Polk & Skouras 2019）と一致。ほぼ全ての買い戦略で引け買いの方が良い"},
+    {"id": "E5", "title": "上昇トレンドが揃った銘柄を引けで買う（順張り：多数決8つ中5つ以上）", "conf": "低〜中",
+     "where": "トレンド条件の多くを満たした銘柄の、その後数週間",
+     "who": "上がり始めた株を早く売ってしまう人（ディスポジション効果）、新しい情報への反応が遅い投資家",
+     "universal": "モメンタムは世界中で報告されるが、日本は例外的に弱い（Asness 2011）。このデータでは条件をずらしても13.6〜20.0%、"
+                  "対象を変えても18〜20%で台地に近い。ただし2016〜2026年の上昇相場に依存する恐れ"},
+    {"id": "E6", "title": "値動きの小さい株はリスクの割に儲かる（低ボラ株）", "conf": "中〜高",
+     "where": "過去60日の値動きが小さい10銘柄", "who": "値動きの大きい株を割高に買う人（宝くじ的な株を好む個人、レバレッジを使えない機関）",
+     "universal": "世界中の市場で報告（低ボラティリティ・アノマリー）。このデータでも最大DD −21〜−24%と浅い。指数に勝つ部品ではなく、組み合わせのDDを下げる部品"},
+)
+
+
 def build_loop() -> dict[str, Any]:
     """見直しループ（scripts/verify_loop.py）の結果。ノウハウは docs/lessons.md。"""
     d = _load("improvement_loop.json") or {}
@@ -196,7 +225,7 @@ def build_loop() -> dict[str, Any]:
                                            "cagr_pct", "h1_cagr_pct", "h2_cagr_pct", "cagr_2x_pct", "max_dd_pct", "sharpe", "pf_capital")}
                     | {"uni": r["key"].split("@")[1], "m": ks, "v": [round(mo[k] / v0 * 10000, 0) for k in ks],
                        "who": counterparty(r["variant"]["base"])})
-    return {"rows": rows, "iters": d.get("iters", {})}
+    return {"rows": rows, "iters": d.get("iters", {}), "edges": list(EDGE_CARDS)}
 
 
 def build_data() -> dict[str, Any]:
@@ -457,6 +486,9 @@ function renderLoop() {
   const L = D.loop, box = document.getElementById('lp-tiles'); if (!box) return;
   const key = document.getElementById('lp-sort').value;
   const rows = L.rows.slice().sort((a,b) => (b[key] ?? -1e9) - (a[key] ?? -1e9));
+  const ed = document.getElementById('lp-edges');
+  ed.innerHTML = L.edges.map(e => `<div class="ex-card" style="margin:.4rem 0"><b>${e.id} ${e.title}</b> <span class="badge ref">確信度 ${e.conf}</span>
+    <div style="margin-top:.3rem"><b>どこ：</b>${e.where}</div><div><b>誰が払うか：</b>${e.who}</div><div><b>普遍的か：</b>${e.universal}</div></div>`).join('');
   const it = document.getElementById('lp-iters');
   it.innerHTML = Object.entries(L.iters).map(([k,v]) => `<div class="ex-card" style="margin:.4rem 0"><b>${k}回目</b>：${v.lessons}<div class="ex-note">試した改良版：${v.variants.join('、')}</div></div>`).join('');
   box.innerHTML = '';
@@ -645,6 +677,10 @@ def render_body(data: dict[str, Any]) -> str:
  <p class="ex-note">全戦略に同じ診断をかけて分かったこと（ノウハウ）から改良版を作り、1段目・2段目で判定した結果。各回の改良版は回す前に登録しています。
  改良を重ねるほど過去のデータに合わせ込む危険が増えるので、合格しても最後はフォワードテストで確かめます。ノウハウの一覧は docs/lessons.md。
  灰色＝1321、黄色＝TOPIX を全期間持ち続けた場合（資産の10%ずつ・最大10銘柄・空き資金は現金、対数目盛）。</p>
+ <h4>エッジの台帳（どこで儲かり、誰が払っていて、それは普遍的か）</h4>
+ <p class="ex-note">具体的な閾値（3%・25日線・8つ中5つ…）そのものに普遍性はなく、普遍的でありうるのは仕組みの方。詳しくは docs/edges.md。</p>
+ <div id="lp-edges"></div>
+ <h4>回ごとの記録</h4>
  <div id="lp-iters"></div>
  <div class="ex-filters">並べ替え：<select id="lp-sort"><option value="cagr_pct">年利</option><option value="sharpe">Sharpe</option><option value="max_dd_pct">最大DD（浅い順）</option><option value="pf_capital">PF</option><option value="expectancy_pct">1取引の期待値</option><option value="iter">回</option></select></div>
  <div class="tiles" id="lp-tiles"></div>

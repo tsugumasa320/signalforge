@@ -55,6 +55,16 @@ ITERS = {
             {"base": "TVOTE5", "close": True, "score": "momentum"},
         ],
     },
+    3: {
+        "lessons": "合格した TVOTE5・引け買い（上位300）が「山の頂上」でないか確かめる（台地か山か）。保有日数・最大銘柄数を前後に動かし、"
+                   "上位300以外の対象銘柄でも見る",
+        "variants": [
+            {"base": "TVOTE5", "close": True},
+            {"base": "TVOTE5", "close": True, "hold": 30}, {"base": "TVOTE5", "close": True, "hold": 120},
+            {"base": "TVOTE5", "close": True, "stop": 0.05}, {"base": "TVOTE5", "close": True, "stop": 0.15},
+            {"base": "TVOTE5", "close": True, "max_pos": 5}, {"base": "TVOTE5", "close": True, "max_pos": 20},
+        ],
+    },
 }
 
 
@@ -69,13 +79,17 @@ def vname(v: dict) -> str:
     if v.get("close"):
         parts.append("引け買い")
     if v.get("hold"):
-        parts.append(f"{v['hold']}日")
+        parts.append(f"最長{v['hold']}日")
+    if v.get("stop"):
+        parts.append(f"損切り{int(v['stop'] * 100)}%")
     if v.get("score") == "deep":
         parts.append("深い順")
     if v.get("score") == "momentum":
         parts.append("強い順")
     if v.get("max_new"):
         parts.append(f"1日{v['max_new']}銘柄まで")
+    if v.get("max_pos"):
+        parts.append(f"最大{v['max_pos']}銘柄（各{100 // v['max_pos']}%）")
     return "・".join(parts)
 
 
@@ -87,6 +101,8 @@ def spec_for(v: dict, m, mask, ctx) -> dict:
         spec["entries"] = e & (share >= v["breadth"])[:, None]
     if v.get("hold"):
         spec["hold"] = v["hold"]
+    if v.get("stop"):
+        spec["stop"] = v["stop"]
     spec["close"] = bool(v.get("close"))
     return spec
 
@@ -121,7 +137,8 @@ def run(it: int, uni: str) -> None:
             curve, _ = st.pnl_curve(m, sret, cnt, si)
             res[f"s1_{slip}"] = {"all": h["all"], "h1": h["h1"], "h2": h["h2"], "sharpe": ia.metrics(curve, st.SPLIT).get("sharpe")}
             eq, ctr = st.run_capital(m, spec["entries"], score_v, spec["exit_flag"], spec["hold"], start_i=si, slippage=slip,
-                                     stop=spec["stop"], max_pos=10, pos_pct=0.10, lot=1, limit=spec.get("limit"),
+                                     stop=spec["stop"], max_pos=v.get("max_pos", 10), pos_pct=1 / v.get("max_pos", 10), lot=1,
+                                     limit=spec.get("limit"),
                                      entry_at_close=spec["close"], adv_cap=0.01, max_new=v.get("max_new"))
             mt = ia.metrics(eq, st.SPLIT)
             res[f"s2_{slip}"] = {**mt, **ia.trade_stats([t["pnl"] for t in ctr])}
