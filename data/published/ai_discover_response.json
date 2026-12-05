@@ -4245,31 +4245,6 @@
       "price": 25100.0
     },
     {
-      "ticker": "4733.T",
-      "name": "オービックビジネスコンサルタント",
-      "total": 62,
-      "decision": "WATCH",
-      "factors": {
-        "trend": 13,
-        "momentum": 18,
-        "risk": 13,
-        "liquidity": 6,
-        "event": 12
-      },
-      "why": "1年+29.5% · 20日+5.3% · vol=0.35 · turnover=1898678610",
-      "risk": "mdd_1y=-0.35407577833719583 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
-      "surprise": null,
-      "news": null,
-      "news_sentiment": null,
-      "content_data": "missing",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": null,
-      "pit_issues": [],
-      "screen_passed": true,
-      "price": 11010.0
-    },
-    {
       "ticker": "6976.T",
       "name": "太陽誘電",
       "total": 61,
@@ -5414,6 +5389,31 @@
       "price": 7658.0
     },
     {
+      "ticker": "8304.T",
+      "name": "あおぞら銀行",
+      "total": 59,
+      "decision": "SKIP",
+      "factors": {
+        "trend": 13,
+        "momentum": 8,
+        "risk": 16,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年+22.8% · 20日-6.0% · vol=0.29 · turnover=3400115495",
+      "risk": "mdd_1y=-0.18357283741899122 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "screen_passed": false,
+      "price": 2897.5
+    },
+    {
       "ticker": "7974.T",
       "name": "任天堂",
       "total": 58,
@@ -6458,31 +6458,6 @@
       "price": 5050.0
     },
     {
-      "ticker": "4732.T",
-      "name": "ユー・エス・エス",
-      "total": 56,
-      "decision": "SKIP",
-      "factors": {
-        "trend": 10,
-        "momentum": 8,
-        "risk": 16,
-        "liquidity": 10,
-        "event": 12
-      },
-      "why": "1年+6.2% · 20日-7.3% · vol=0.19 · turnover=2419977985",
-      "risk": "mdd_1y=-0.13613669654351512 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
-      "surprise": null,
-      "news": null,
-      "news_sentiment": null,
-      "content_data": "missing",
-      "pit_ok": true,
-      "pit_status": "ok",
-      "pit_available_at": null,
-      "pit_issues": [],
-      "screen_passed": false,
-      "price": 1761.0
-    },
-    {
       "ticker": "6857.T",
       "name": "アドバンテスト",
       "total": 54,
@@ -7008,8 +6983,8 @@
       "price": 282.29998779296875
     },
     {
-      "ticker": "3769.T",
-      "name": "ＧＭＯペイメントゲートウェイ",
+      "ticker": "5021.T",
+      "name": "コスモエネルギーホールディングス",
       "total": 53,
       "decision": "SKIP",
       "factors": {
@@ -7019,8 +6994,8 @@
         "liquidity": 10,
         "event": 12
       },
-      "why": "1年-18.8% · 20日-11.7% · vol=0.46 · turnover=3197706090",
-      "risk": "mdd_1y=-0.31836340080940184 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "why": "1年-13.5% · 20日-12.4% · vol=0.31 · turnover=3381940650",
+      "risk": "mdd_1y=-0.32444988386767604 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
       "surprise": null,
       "news": null,
       "news_sentiment": null,
@@ -7030,7 +7005,7 @@
       "pit_available_at": null,
       "pit_issues": [],
       "screen_passed": false,
-      "price": 7828.0
+      "price": 3400.0
     },
     {
       "ticker": "4475.T",
@@ -7608,6 +7583,31 @@
       "price": 2035.0
     },
     {
+      "ticker": "9412.T",
+      "name": "スカパーＪＳＡＴ",
+      "total": 49,
+      "decision": "SKIP",
+      "factors": {
+        "trend": 13,
+        "momentum": 8,
+        "risk": 6,
+        "liquidity": 10,
+        "event": 12
+      },
+      "why": "1年-5.9% · 20日-5.5% · vol=0.54 · turnover=3375501020",
+      "risk": "mdd_1y=-0.6512336248153504 · earnings_next=None · earnings_next_days=None · event_data=missing · content_data=missing · pit=ok",
+      "surprise": null,
+      "news": null,
+      "news_sentiment": null,
+      "content_data": "missing",
+      "pit_ok": true,
+      "pit_status": "ok",
+      "pit_available_at": null,
+      "pit_issues": [],
+      "screen_passed": false,
+      "price": 1766.0
+    },
+    {
       "ticker": "6324.T",
       "name": "ハーモニック・ドライブ・システムズ",
       "total": 46,
@@ -7858,7 +7858,7 @@
     "after_liquidity": 300,
     "min_turnover": 500000000.0,
     "limit": 300,
-    "screen_passed_in_pool": 44
+    "screen_passed_in_pool": 43
   },
   "compare": {
     "adopted": [
