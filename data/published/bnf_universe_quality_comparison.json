@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T03:29:29.085854+00:00",
+  "purpose": "BNFシグナル固定・時点ユニバース質フィルタ比較（ルックアヘッド無し）",
+  "period": "2008-01-04〜2026-11-30",
+  "signal": "不変: 25日EMA乖離率 ≤ -3%、翌日始値、100株、手数料0、slip 0.05%",
+  "benchmark": {
+    "strategy": "nikkei225_hold_price",
+    "start": "2008-01-04",
+    "end": "2026-11-30",
+    "cagr_pct": 7.73,
+    "total_return_pct": 308.73,
+    "sharpe": 0.439,
+    "max_dd_pct": -51.95,
+    "trades": 1,
+    "win_rate": 1.0,
+    "expectancy_pct": 0.0,
+    "oos_sharpe": 0.722,
+    "notes": [
+      "price_only_no_dividends",
+      "slippage_entry=0.0005"
+    ]
+  },
+  "external_reference_1321_div_cagr": 12.2,
+  "scenarios": [
+    {
+      "strategy": "top200_px500_tv5e8",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 4.61,
+      "total_return_pct": 134.53,
+      "sharpe": 0.309,
+      "max_dd_pct": -74.42,
+      "trades": 2999,
+      "win_rate": 0.4468,
+      "expectancy_pct": 0.335,
+      "oos_sharpe": 0.282,
+      "notes": [
+        "avg_universe_size=200.0",
+        "sector_limit=0"
+      ],
+      "label": "上位200 + 株価≥500 + 代金≥5億",
+      "spec": {
+        "id": "top200_px500_tv5e8",
+        "label": "上位200 + 株価≥500 + 代金≥5億",
+        "top_n": 200,
+        "min_price": 500,
+        "min_turnover_20": 500000000.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "狭く厚いユニバース"
+      },
+      "vs_nikkei_cagr": -3.12
+    },
+    {
+      "strategy": "top300",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.81,
+      "total_return_pct": 40.41,
+      "sharpe": 0.233,
+      "max_dd_pct": -73.41,
+      "trades": 2894,
+      "win_rate": 0.4267,
+      "expectancy_pct": 0.25,
+      "oos_sharpe": 0.14,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "売買代金上位300（基準）",
+      "spec": {
+        "id": "top300",
+        "label": "売買代金上位300（基準）",
+        "top_n": 300,
+        "min_price": 0.0,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "前回BNF追検証と同じ"
+      },
+      "vs_nikkei_cagr": -5.92
+    },
+    {
+      "strategy": "top300_tv5e8",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.81,
+      "total_return_pct": 40.41,
+      "sharpe": 0.233,
+      "max_dd_pct": -73.41,
+      "trades": 2894,
+      "win_rate": 0.4267,
+      "expectancy_pct": 0.25,
+      "oos_sharpe": 0.14,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "上位300 + 売買代金≥5億/日",
+      "spec": {
+        "id": "top300_tv5e8",
+        "label": "上位300 + 売買代金≥5億/日",
+        "top_n": 300,
+        "min_price": 0.0,
+        "min_turnover_20": 500000000.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "実験ポートフォリオの流動性目安"
+      },
+      "vs_nikkei_cagr": -5.92
+    },
+    {
+      "strategy": "top300_tv1e9",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.81,
+      "total_return_pct": 40.41,
+      "sharpe": 0.233,
+      "max_dd_pct": -73.41,
+      "trades": 2894,
+      "win_rate": 0.4267,
+      "expectancy_pct": 0.25,
+      "oos_sharpe": 0.14,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "上位300 + 売買代金≥10億/日",
+      "spec": {
+        "id": "top300_tv1e9",
+        "label": "上位300 + 売買代金≥10億/日",
+        "top_n": 300,
+        "min_price": 0.0,
+        "min_turnover_20": 1000000000.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "より厚い流動性"
+      },
+      "vs_nikkei_cagr": -5.92
+    },
+    {
+      "strategy": "top300_bars252",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.81,
+      "total_return_pct": 40.41,
+      "sharpe": 0.233,
+      "max_dd_pct": -73.41,
+      "trades": 2894,
+      "win_rate": 0.4267,
+      "expectancy_pct": 0.25,
+      "oos_sharpe": 0.14,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "上位300 + 履歴≥252日",
+      "spec": {
+        "id": "top300_bars252",
+        "label": "上位300 + 履歴≥252日",
+        "top_n": 300,
+        "min_price": 0.0,
+        "min_turnover_20": 0.0,
+        "min_bars": 252,
+        "sector_limit": 0,
+        "note": "データ上の存続プロキシ"
+      },
+      "vs_nikkei_cagr": -5.92
+    },
+    {
+      "strategy": "top300_px1000",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.55,
+      "total_return_pct": 33.74,
+      "sharpe": 0.226,
+      "max_dd_pct": -72.16,
+      "trades": 2886,
+      "win_rate": 0.4317,
+      "expectancy_pct": 0.265,
+      "oos_sharpe": -0.019,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "上位300 + 株価≥1000円",
+      "spec": {
+        "id": "top300_px1000",
+        "label": "上位300 + 株価≥1000円",
+        "top_n": 300,
+        "min_price": 1000,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "より高い株価帯"
+      },
+      "vs_nikkei_cagr": -6.18
+    },
+    {
+      "strategy": "top300_sector2",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.59,
+      "total_return_pct": 34.76,
+      "sharpe": 0.223,
+      "max_dd_pct": -70.06,
+      "trades": 2863,
+      "win_rate": 0.4321,
+      "expectancy_pct": 0.256,
+      "oos_sharpe": 0.252,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=2"
+      ],
+      "label": "上位300 + 同業種最大2",
+      "spec": {
+        "id": "top300_sector2",
+        "label": "上位300 + 同業種最大2",
+        "top_n": 300,
+        "min_price": 0.0,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 2,
+        "note": "業種は現行JPXマップ（完全時点ではない）"
+      },
+      "vs_nikkei_cagr": -6.14
+    },
+    {
+      "strategy": "top500",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 0.73,
+      "total_return_pct": 14.69,
+      "sharpe": 0.214,
+      "max_dd_pct": -79.62,
+      "trades": 2772,
+      "win_rate": 0.4232,
+      "expectancy_pct": 0.315,
+      "oos_sharpe": 0.151,
+      "notes": [
+        "avg_universe_size=500.0",
+        "sector_limit=0"
+      ],
+      "label": "売買代金上位500",
+      "spec": {
+        "id": "top500",
+        "label": "売買代金上位500",
+        "top_n": 500,
+        "min_price": 0.0,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "ユニバースを広げる"
+      },
+      "vs_nikkei_cagr": -7.0
+    },
+    {
+      "strategy": "top300_px500",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.26,
+      "total_return_pct": 26.67,
+      "sharpe": 0.213,
+      "max_dd_pct": -77.88,
+      "trades": 2927,
+      "win_rate": 0.4277,
+      "expectancy_pct": 0.251,
+      "oos_sharpe": 0.414,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "上位300 + 株価≥500円",
+      "spec": {
+        "id": "top300_px500",
+        "label": "上位300 + 株価≥500円",
+        "top_n": 300,
+        "min_price": 500,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "低位株除外"
+      },
+      "vs_nikkei_cagr": -6.47
+    },
+    {
+      "strategy": "top300_px500_tv5e8",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.26,
+      "total_return_pct": 26.67,
+      "sharpe": 0.213,
+      "max_dd_pct": -77.88,
+      "trades": 2927,
+      "win_rate": 0.4277,
+      "expectancy_pct": 0.251,
+      "oos_sharpe": 0.414,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=0"
+      ],
+      "label": "上位300 + 株価≥500 + 代金≥5億",
+      "spec": {
+        "id": "top300_px500_tv5e8",
+        "label": "上位300 + 株価≥500 + 代金≥5億",
+        "top_n": 300,
+        "min_price": 500,
+        "min_turnover_20": 500000000.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "質フィルタ複合"
+      },
+      "vs_nikkei_cagr": -6.47
+    },
+    {
+      "strategy": "top300_px500_sector2",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": 1.19,
+      "total_return_pct": 24.99,
+      "sharpe": 0.211,
+      "max_dd_pct": -74.13,
+      "trades": 2887,
+      "win_rate": 0.4333,
+      "expectancy_pct": 0.203,
+      "oos_sharpe": 0.208,
+      "notes": [
+        "avg_universe_size=300.0",
+        "sector_limit=2"
+      ],
+      "label": "上位300 + 株価≥500 + 同業種最大2",
+      "spec": {
+        "id": "top300_px500_sector2",
+        "label": "上位300 + 株価≥500 + 同業種最大2",
+        "top_n": 300,
+        "min_price": 500,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 2,
+        "note": "低位株除外＋業種分散"
+      },
+      "vs_nikkei_cagr": -6.54
+    },
+    {
+      "strategy": "top100",
+      "start": "2008-01-04",
+      "end": "2026-11-30",
+      "cagr_pct": -2.36,
+      "total_return_pct": -36.34,
+      "sharpe": 0.073,
+      "max_dd_pct": -79.04,
+      "trades": 3058,
+      "win_rate": 0.4418,
+      "expectancy_pct": 0.093,
+      "oos_sharpe": 0.199,
+      "notes": [
+        "avg_universe_size=100.0",
+        "sector_limit=0"
+      ],
+      "label": "売買代金上位100",
+      "spec": {
+        "id": "top100",
+        "label": "売買代金上位100",
+        "top_n": 100,
+        "min_price": 0.0,
+        "min_turnover_20": 0.0,
+        "min_bars": 0,
+        "sector_limit": 0,
+        "note": "流動性を狭める"
+      },
+      "vs_nikkei_cagr": -10.09
+    }
+  ],
+  "best_by_sharpe": "top200_px500_tv5e8",
+  "best_by_cagr": "top200_px500_tv5e8",
+  "disclaimer": "本検証は研究目的で、投資助言ではありません。業種は現行JPXマップの近似です。"
+}
