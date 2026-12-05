@@ -80,39 +80,37 @@ def target(p: xb.Panel, horizon: int) -> np.ndarray:
 
 
 def walk_forward(p: xb.Panel, feats: dict[str, np.ndarray], y: np.ndarray, horizon: int, years: list[int]) -> tuple[np.ndarray, dict[str, float]]:
+    """Yearly re-fit on member rows only (long format keeps memory small)."""
     from lightgbm import LGBMRegressor
 
-    X = np.stack([feats[k] for k in FEATURES], axis=-1)  # T × N × F
+    ti, ji = np.nonzero(p.member)
+    X = np.column_stack([feats[k][ti, ji] for k in FEATURES]).astype(np.float32)
+    yl = y[ti, ji]
     pred = np.full(y.shape, np.nan, dtype=np.float32)
     ics: dict[str, float] = {}
     dates = p.cal
     t0 = int(np.searchsorted(dates.values, np.datetime64(pd.Timestamp(TRAIN_START))))
+    finite_x = np.isfinite(X).all(axis=1)
     for yr in years:
         test_lo = int(np.searchsorted(dates.values, np.datetime64(pd.Timestamp(f"{yr}-01-01"))))
         test_hi = int(np.searchsorted(dates.values, np.datetime64(pd.Timestamp(f"{yr + 1}-01-01"))))
         train_hi = test_lo - horizon - 5
         if train_hi <= t0 + 250 or test_lo >= len(dates):
             continue
-        Xtr = X[t0:train_hi].reshape(-1, len(FEATURES))
-        ytr = y[t0:train_hi].reshape(-1)
-        ok = np.isfinite(ytr) & np.isfinite(Xtr).all(axis=1)
+        tr = (ti >= t0) & (ti < train_hi) & finite_x & np.isfinite(yl)
         model = LGBMRegressor(**PARAMS)
-        model.fit(Xtr[ok], ytr[ok])
-        Xte = X[test_lo:test_hi]
-        flat = Xte.reshape(-1, len(FEATURES))
-        okte = np.isfinite(flat).all(axis=1)
-        out = np.full(flat.shape[0], np.nan, dtype=np.float32)
-        if okte.any():
-            out[okte] = model.predict(flat[okte])
-        pred[test_lo:test_hi] = out.reshape(Xte.shape[:2])
-        # information coefficient (daily Spearman, averaged)
+        model.fit(X[tr], yl[tr])
+        te = (ti >= test_lo) & (ti < test_hi) & finite_x
+        if te.any():
+            pred[ti[te], ji[te]] = model.predict(X[te])
         daily = []
         for t in range(test_lo, test_hi):
-            a, b = pred[t], y[t]
-            m = np.isfinite(a) & np.isfinite(b)
+            a, b2 = pred[t], y[t]
+            m = np.isfinite(a) & np.isfinite(b2)
             if m.sum() > 30:
-                daily.append(pd.Series(a[m]).rank().corr(pd.Series(b[m]).rank()))
+                daily.append(pd.Series(a[m]).rank().corr(pd.Series(b2[m]).rank()))
         ics[str(yr)] = round(float(np.nanmean(daily)), 4) if daily else float("nan")
+        del model
     return pred, ics
 
 
@@ -121,6 +119,7 @@ def run(frames: dict[str, pd.DataFrame], bench: pd.DataFrame, *, start: str = xb
     cal = cal[cal >= pd.Timestamp("2009-01-01")]
     members = base.build_pit_members(frames, cal, n=base.UNIVERSE_N)
     p = xb.Panel(frames, cal, members)
+    frames.clear()  # release per-ticker frames; everything needed is in the panel
     feats = feature_cube(p)
     start_i = int(np.searchsorted(cal.values, np.datetime64(pd.Timestamp(start))))
     sp = pd.Timestamp(split)
