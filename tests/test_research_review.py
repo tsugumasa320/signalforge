@@ -24,6 +24,7 @@ def test_export_research_review_includes_plotly_cdn_unique_divs_and_metrics(tmp_
     # Check verified results are displayed
     assert "1321保有（配当込み）" in html
     assert "DUKE第2ステージ" in html
+    assert "BNF型25日乖離率逆張り" in html
     assert "切替SMA200" in html
     assert "BB+RSI" in html
     assert "トレンド上位5" in html
