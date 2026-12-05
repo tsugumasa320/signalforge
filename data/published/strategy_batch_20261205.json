@@ -193,6 +193,84 @@
       "passed": false,
       "verdict": "不採用",
       "note": "不合格"
+    },
+    {
+      "group": "1321",
+      "strategy": "C1_halloween",
+      "label": "ハロウィン（10月末〜4月末だけ保有）",
+      "cagr_pct": 2.8,
+      "first_half_cagr_pct": 1.75,
+      "second_half_cagr_pct": 3.92,
+      "max_dd_pct": -31.16,
+      "sharpe": 0.259,
+      "passed": false,
+      "verdict": "不採用",
+      "note": "この期間は5〜10月も上昇しており、休むと大きく劣後"
+    },
+    {
+      "group": "1321",
+      "strategy": "C2_trend_lowvol_2x",
+      "label": "トレンドかつ低ボラ時は2倍、それ以外1倍",
+      "cagr_pct": 12.6,
+      "first_half_cagr_pct": 6.42,
+      "second_half_cagr_pct": 19.0,
+      "max_dd_pct": -47.29,
+      "sharpe": 0.562,
+      "passed": false,
+      "verdict": "不採用",
+      "note": "常に1.5倍（+14.2%）より悪く、最大DD−47%。タイミングの価値なし"
+    },
+    {
+      "group": "1321",
+      "strategy": "C3_trend_lowvol_2x_cash",
+      "label": "トレンドかつ低ボラ時は2倍、それ以外現金",
+      "cagr_pct": 4.68,
+      "first_half_cagr_pct": -0.27,
+      "second_half_cagr_pct": 9.79,
+      "max_dd_pct": -60.04,
+      "sharpe": 0.319,
+      "passed": false,
+      "verdict": "不採用",
+      "note": "最大DD−60%"
+    },
+    {
+      "group": "1321（対照）",
+      "strategy": "C4_constant_1_5x",
+      "label": "常に1.5倍（信用金利3%）",
+      "cagr_pct": 14.17,
+      "first_half_cagr_pct": 8.85,
+      "second_half_cagr_pct": 19.62,
+      "max_dd_pct": -44.2,
+      "sharpe": 0.582,
+      "passed": false,
+      "verdict": "不採用",
+      "note": "年率は上回るが最大DD−44%で基準外。レバレッジは成績ではなくリスクを増やす"
+    },
+    {
+      "group": "個別株・機械学習",
+      "strategy": "M1_rank_5d",
+      "label": "LightGBMランキング（5日先・毎年再学習）",
+      "cagr_pct": 13.09,
+      "first_half_cagr_pct": 6.32,
+      "second_half_cagr_pct": 19.87,
+      "max_dd_pct": -30.88,
+      "sharpe": 0.611,
+      "passed": false,
+      "verdict": "不採用",
+      "note": "年率+13.1%だが前半+6.3%で負け、コスト2倍で+8.5%。情報係数は年平均+0.02前後"
+    },
+    {
+      "group": "個別株・機械学習",
+      "strategy": "M2_rank_20d",
+      "label": "LightGBMランキング（20日先・月次）",
+      "cagr_pct": 7.57,
+      "first_half_cagr_pct": -3.53,
+      "second_half_cagr_pct": 19.29,
+      "max_dd_pct": -46.38,
+      "sharpe": 0.455,
+      "passed": false,
+      "verdict": "不採用",
+      "note": "前半−3.5%"
     }
   ],
   "robustness_bnf": {
@@ -203,6 +281,8 @@
   "sources": [
     "data/published/index_anomalies_verification.json",
     "data/published/us_contrarian_verification.json",
-    "data/published/xsec_batch_verification.json"
+    "data/published/xsec_batch_verification.json",
+    "data/published/calendar_leverage_verification.json",
+    "data/published/ml_rank_verification.json"
   ]
 }

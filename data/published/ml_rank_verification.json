@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T05:46:49.385979+00:00",
+  "method": {
+    "period": "2015-07-09〜2026-11-20",
+    "split": "2021-01-01",
+    "features": [
+      "r1",
+      "r5",
+      "r20",
+      "r60",
+      "vol20",
+      "intra1",
+      "overnight1",
+      "kairi25",
+      "dist52h",
+      "log_turnover20",
+      "vol_ratio"
+    ],
+    "params": {
+      "n_estimators": 300,
+      "learning_rate": 0.03,
+      "num_leaves": 31,
+      "min_child_samples": 500,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "random_state": 0,
+      "verbose": -1
+    },
+    "doc": "LightGBM による銘柄ランキング（JPX Kaggle 型）のウォークフォワード検証（事前登録）。\n\n事前登録（結果を見る前に固定）\n- ユニバース・約定・資金・コストは xsec_batch と同じ（国内普通株・月次の売買代金上位300・翌日始値・100株・最大5銘柄）\n- 特徴量（終値時点で既知・日ごとにユニバース内で順位を0〜1に正規化）:\n  1/5/20/60日リターン、20日ボラ、当日の日中リターン、当日の夜間リターン、25日乖離、52週高値からの距離、\n  20日平均売買代金（対数）、出来高/20日平均\n- 目的変数: M1=翌日始値→5営業日後終値のリターン、M2=翌日始値→20営業日後終値のリターン（いずれも日ごとの順位）\n- 学習: 予測する年の前年末から目的変数の期間＋5営業日を空け、それ以前（2010年〜）の全データで毎年学習し直す\n- モデル: LGBMRegressor(n_estimators=300, learning_rate=0.03, num_leaves=31, min_child_samples=500,\n  subsample=0.8, subsample_freq=1, colsample_bytree=0.8, random_state=0)\n- 売買: M1=予測上位を買い5営業日保有（毎日空き枠を補充）、M2=月末に予測上位5を買い21営業日保有\n- 合格基準は xsec_batch と同じ5つ。参考として年ごとの情報係数（予測と実績の順位相関）を出す\n本検証は研究目的で、投資助言ではありません。\n"
+  },
+  "information_coefficient_by_year": {
+    "M1_rank_5d": {
+      "2015": 0.0355,
+      "2016": 0.017,
+      "2017": 0.0199,
+      "2018": 0.0385,
+      "2019": -0.0172,
+      "2020": 0.0063,
+      "2021": -0.0077,
+      "2022": 0.0222,
+      "2023": 0.021,
+      "2024": 0.0182,
+      "2025": 0.0207,
+      "2026": 0.035
+    },
+    "M2_rank_20d": {
+      "2015": 0.0364,
+      "2016": 0.0489,
+      "2017": 0.0258,
+      "2018": -0.0049,
+      "2019": 0.0137,
+      "2020": -0.006,
+      "2021": -0.0001,
+      "2022": 0.0326,
+      "2023": 0.0061,
+      "2024": 0.0069,
+      "2025": 0.0216,
+      "2026": 0.0467
+    }
+  },
+  "results": [
+    {
+      "strategy": "1321_buy_hold",
+      "cagr_pct": 11.58,
+      "total_return_pct": 247.64,
+      "sharpe": 0.628,
+      "max_dd_pct": -31.16,
+      "first_half_cagr_pct": 7.99,
+      "second_half_cagr_pct": 15.21,
+      "first_half_sharpe": 0.482,
+      "second_half_sharpe": 0.763
+    },
+    {
+      "strategy": "M1_rank_5d",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 13.09,
+      "total_return_pct": 304.78,
+      "sharpe": 0.611,
+      "max_dd_pct": -30.88,
+      "first_half_cagr_pct": 6.32,
+      "second_half_cagr_pct": 19.87,
+      "first_half_sharpe": 0.372,
+      "second_half_sharpe": 0.828,
+      "trades": 2320,
+      "ex_top3_cagr_pct": 10.84
+    },
+    {
+      "strategy": "M1_rank_5d",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 8.47,
+      "total_return_pct": 151.98,
+      "sharpe": 0.451,
+      "max_dd_pct": -35.87,
+      "first_half_cagr_pct": 3.2,
+      "second_half_cagr_pct": 13.7,
+      "first_half_sharpe": 0.253,
+      "second_half_sharpe": 0.633,
+      "trades": 2320
+    },
+    {
+      "strategy": "M2_rank_20d",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 7.57,
+      "total_return_pct": 129.3,
+      "sharpe": 0.455,
+      "max_dd_pct": -46.38,
+      "first_half_cagr_pct": -3.53,
+      "second_half_cagr_pct": 19.29,
+      "first_half_sharpe": -0.067,
+      "second_half_sharpe": 0.939,
+      "trades": 385,
+      "ex_top3_cagr_pct": 6.26
+    },
+    {
+      "strategy": "M2_rank_20d",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 7.44,
+      "total_return_pct": 126.17,
+      "sharpe": 0.447,
+      "max_dd_pct": -49.44,
+      "first_half_cagr_pct": -4.18,
+      "second_half_cagr_pct": 19.78,
+      "first_half_sharpe": -0.096,
+      "second_half_sharpe": 0.955,
+      "trades": 385
+    }
+  ],
+  "gates": {
+    "M1_rank_5d": {
+      "gates": {
+        "1_cagr_beats_1321": true,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": true,
+        "5_ex_top3_beats_1321": false
+      },
+      "passed": false
+    },
+    "M2_rank_20d": {
+      "gates": {
+        "1_cagr_beats_1321": false,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": false,
+        "5_ex_top3_beats_1321": false
+      },
+      "passed": false
+    }
+  },
+  "disclaimer": "本検証は研究目的で、投資助言ではありません。"
+}

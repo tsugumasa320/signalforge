@@ -1552,6 +1552,8 @@ def export_research_review(output_dir: Path) -> Path:
         "index_anomalies_verification.json",
         "us_contrarian_verification.json",
         "xsec_batch_verification.json",
+        "calendar_leverage_verification.json",
+        "ml_rank_verification.json",
     ):
         src = Path("data/published") / name
         if src.exists():
@@ -1691,5 +1693,6 @@ def _strategy_batch_section(path: Path) -> str:
         "フォワードテストで確認するまで採用しません。</p>"
         '<p><a href="strategy_batch_20261205.json">一括検証の要約JSON</a> · '
         '<a href="xsec_batch_verification.json">個別株</a> · <a href="us_contrarian_verification.json">米国逆張り</a> · '
-        '<a href="index_anomalies_verification.json">1321アノマリー</a></p></section>'
+        '<a href="index_anomalies_verification.json">1321アノマリー</a> · '
+        '<a href="calendar_leverage_verification.json">カレンダー・レバレッジ</a> · <a href="ml_rank_verification.json">機械学習</a></p></section>'
     )
