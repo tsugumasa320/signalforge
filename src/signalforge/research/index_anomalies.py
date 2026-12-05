@@ -44,7 +44,7 @@ import pandas as pd
 
 from signalforge.data.cache import ParquetCache
 
-START = "2015-07-09"
+START = "2016-12-01"  # 2026-12-05 直近10年に変更（以前は 2015-07-09〜）
 SPLIT = "2021-01-01"
 SLIPPAGE_GRID = (0.0002, 0.0004, 0.0008)
 GAP_THRESHOLD = 0.01
@@ -64,6 +64,27 @@ class Exposure:
 
     e_on: np.ndarray
     e_id: np.ndarray
+
+
+def load_topix(start: str = START) -> pd.DataFrame:
+    """TOPIX 連動ETF（1306.T）の調整後四本値。比較用（2026-12-05 追加）。"""
+    df = ParquetCache().load("1306.T", "1d")
+    if df is None or df.empty:
+        raise SystemExit("1306.T not in cache")
+    df = df.copy()
+    idx = pd.DatetimeIndex(df.index)
+    df.index = idx.tz_convert("UTC").tz_localize(None) if idx.tz is not None else idx
+    df = df[["open", "high", "low", "close"]].astype(float).sort_index()
+    df = df.loc[df.index >= pd.Timestamp(start)]
+    df = df[(df > 0).all(axis=1)]
+    # キャッシュに分割の未調整とみられる1日±25%超の段差がある（TOPIX ETF では起こりえない）。その日の変化を0として
+    # 終値をつなぎ直す（始値・高値・安値も同じ比率で直す）。
+    r = df["close"].pct_change().fillna(0.0)
+    bad = r.abs() > 0.25
+    if bad.any():
+        factor = (1.0 + r.where(~bad, 0.0)).cumprod() / (1.0 + r).cumprod()
+        df = df.mul(factor, axis=0)
+    return df
 
 
 def load_1321(start: str = START) -> pd.DataFrame:

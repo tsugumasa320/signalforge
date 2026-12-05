@@ -7,7 +7,7 @@
 - 片道スリッページ 0.05%（基準）／0.10%（2倍）、手数料0円。
 - 資産は「必要資金（同時に持った最大件数×100万円）＋損益の累計」。シャープレシオ・最大DD・年率はこの資産から出す
   （1取引の金額は常に100万円で複利にしない。イザナミの資金を考えない検証と同じ）。
-- 期間 2015-07-09〜、前半〜2020-12-31／後半2021-01-01〜。
+- 期間 2016-12-01〜（直近10年。2026-12-05 変更）、前半〜2020-12-31／後半2021-01-01〜。
 
 対象銘柄（国内普通株。月末の20日平均売買代金で決め、翌月末まで使う）
 - U300   : 売買代金上位300（これまでの土台）
@@ -51,6 +51,7 @@
 - OCGAP3 : 前日終値より3%以上安く寄ったら寄りで買い、その日の引けで売り（寄り底狙い）
 - OCGAP5 : 同じく5%以上安く寄ったとき
 - COSTRONG: 当日+3%以上・値幅の上側10%で引け・出来高2倍以上 → 引けで買い、翌日の寄りで売り
+  （2026-12-05 修正: ストップ高引け＝高値引けかつ+10%以上の日は引けで買えないので除く）
 - COWEAK : 当日−5%以下・値幅の下側10%で引け → 引けで買い、翌日の寄りで売り
   ※寄りの値段を見てから寄りで買うことはできないので、OCGAP は「寄り前の気配で判断できた」とみなす近似。
 分類: 逆張り＝BNF・VOTE3〜5・RSI2・PULL3・DROP7・BBREV、順張り＝DUKE1〜3・TVOTE4〜6・GC・DON20・DON55・MACD・NR7・VOLBRK・MOM、
@@ -70,7 +71,7 @@ import numpy as np
 import pandas as pd
 
 SPLIT = pd.Timestamp("2021-01-01")
-START = pd.Timestamp("2015-07-09")
+START = pd.Timestamp("2016-12-01")  # 2026-12-05 直近10年に変更（以前は 2015-07-09〜）
 NOTIONAL = 1_000_000.0
 UNIVERSES = ("U300", "U1000", "Umid", "Uliq", "Uall", "Usmall")
 CLASSIC_REV = ("RSI2", "PULL3", "DROP7", "BBREV")
@@ -438,7 +439,7 @@ def run_open_close(strategy: str, m: Mats, mask: np.ndarray, *, start_i: int, sl
             pos = (c - l) / (h - l)
             r1 = c / pc - 1
             if strategy == "COSTRONG":
-                sig = _b((r1 >= 0.03) & (pos >= 0.9) & (v >= 2 * shift(roll(v, 20), 1)))
+                sig = _b((r1 >= 0.03) & (pos >= 0.9) & (v >= 2 * shift(roll(v, 20), 1))) & ~limit_up_close(m)
             else:
                 sig = _b((r1 <= -0.05) & (pos <= 0.1))
             sig = sig & mask & _b(h > l) & ~glitch(m)
@@ -491,13 +492,20 @@ def duke_param(m: Mats, mask: np.ndarray, params: tuple) -> tuple[np.ndarray, np
     return e, x, 250, stop
 
 
+def limit_up_close(m: Mats) -> np.ndarray:
+    """ストップ高で引けたとみなす日（引けで買えない）。高値引けかつ当日+10%以上（2026-12-05 追加）。
+    調整後株価なので値幅制限の表は使えず、制限値幅（おおむね株価の14〜30%）より控えめな+10%で判定する。"""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return _b((m.c >= m.h) & (m.c / shift(m.c, 1) - 1 >= 0.10))
+
+
 def co_mask(m: Mats, mask: np.ndarray, params: tuple) -> np.ndarray:
     r_thr, pos_thr, vm = params
     c, h, l, v = m.c, m.h, m.l, m.v
     with np.errstate(invalid="ignore", divide="ignore"):
         pos = (c - l) / (h - l)
         sig = _b((c / shift(c, 1) - 1 >= r_thr) & (pos >= pos_thr) & (v >= vm * shift(roll(v, 20), 1)))
-    return sig & mask & _b(h > l) & ~glitch(m)
+    return sig & mask & _b(h > l) & ~glitch(m) & ~limit_up_close(m)
 
 
 def run_close_to_open(m: Mats, sig: np.ndarray, *, start_i: int, slippage: float) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
@@ -516,3 +524,118 @@ def run_close_to_open(m: Mats, sig: np.ndarray, *, start_i: int, slippage: float
         cnt[i + 1] += 1
         trades.append({"ticker_i": int(j), "entry_i": int(i), "exit_i": int(i + 1), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL})
     return trades, sret, cnt
+
+
+# --- 資金ありの検証（300万円・最大5銘柄・100株単位）：資金を考えない検証で合格したものを、1321と同じ物差しで比べる ---
+CAPITAL = 3_000_000.0
+LOT = 100
+
+
+def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.ndarray | None, max_hold: int, *,
+                start_i: int, slippage: float, stop: float | None = None, max_pos: int = 5, pos_pct: float = 0.2,
+                exclude: set[int] | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
+    """翌寄りで買う戦略を資金ありで売買。候補が多い日は score の高い順。"""
+    o, h, l, c = m.o, m.h, m.l, m.c
+    n = len(m.cal)
+    exclude = exclude or set()
+    cash = CAPITAL
+    pos: dict[int, dict[str, Any]] = {}
+    last = np.full(c.shape[1], np.nan)
+    pending: list[int] = []
+    exit_next: set[int] = set()
+    eq = np.full(n, np.nan)
+    trades: list[dict[str, Any]] = []
+
+    def mark(i: int) -> float:
+        tot = cash
+        for j, p in pos.items():
+            px = c[i, j]
+            if math.isfinite(px):
+                last[j] = px
+            tot += p["sh"] * (last[j] if math.isfinite(last[j]) else p["entry"])
+        return tot
+
+    def close(j: int, px: float, i: int) -> None:
+        nonlocal cash
+        p = pos.pop(j)
+        proceeds = p["sh"] * px * (1 - slippage)
+        cash += proceeds
+        trades.append({"ticker_i": j, "entry_i": p["i"], "exit_i": i, "pnl": proceeds - p["cost"], "cost": p["cost"],
+                       "ret": proceeds / p["cost"] - 1})
+
+    for i in range(start_i, n):
+        for j in list(exit_next):
+            if j in pos:
+                px = o[i, j] if math.isfinite(o[i, j]) and o[i, j] > 0 else last[j]
+                close(j, float(px), i)
+        exit_next.clear()
+        if pending:
+            eq_open = mark(i - 1)
+            for j in pending:
+                if len(pos) >= max_pos or j in pos:
+                    continue
+                op = o[i, j]
+                if not (math.isfinite(op) and op > 0) or (h[i, j] > 0 and h[i, j] == l[i, j]):
+                    continue
+                fill = float(op) * (1 + slippage)
+                sh = int(min(cash, eq_open * pos_pct) // (fill * LOT)) * LOT
+                if sh < LOT:
+                    continue
+                cash -= sh * fill
+                pos[j] = {"sh": sh, "entry": fill, "cost": sh * fill, "i": i}
+            pending = []
+        for j in list(pos):
+            p = pos[j]
+            px = c[i, j]
+            age = i - p["i"]
+            if not math.isfinite(px):
+                if age >= max_hold + 5:
+                    close(j, float(last[j]) if math.isfinite(last[j]) else p["entry"], i)
+                continue
+            if age >= max_hold:
+                close(j, float(px), i)
+            elif (stop is not None and px <= p["entry"] * (1 - stop)) or (exit_flag is not None and exit_flag[i, j]):
+                exit_next.add(j)
+        eq[i] = mark(i)
+        free = max_pos - len(pos) + len(exit_next)
+        if free <= 0 or i + 1 >= n:
+            continue
+        cand = np.where(entries[i])[0]
+        if len(cand):
+            cand = [j for j in cand[np.argsort(-np.nan_to_num(score[i, cand], nan=-np.inf))] if j not in pos and j not in exclude]
+            pending = cand[: free * 3]
+    return pd.Series(eq[start_i:], index=m.cal[start_i:]).dropna(), trades
+
+
+def run_capital_overnight(m: Mats, sig: np.ndarray, score: np.ndarray, *, start_i: int, slippage: float,
+                          max_pos: int = 5, pos_pct: float = 0.2, exclude: set[int] | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
+    """引けで買って翌寄りで売る戦略を資金ありで売買。候補が多い日は score の高い順に最大5銘柄。"""
+    o, c = m.o, m.c
+    n = len(m.cal)
+    exclude = exclude or set()
+    cash = CAPITAL
+    eq = np.full(n, np.nan)
+    trades: list[dict[str, Any]] = []
+    for i in range(start_i, n):
+        eq[i] = cash
+        if i + 1 >= n:
+            break
+        cand = np.where(sig[i])[0]
+        if not len(cand):
+            continue
+        cand = [j for j in cand[np.argsort(-np.nan_to_num(score[i, cand], nan=-np.inf))] if j not in exclude][:max_pos]
+        pnl_total = 0.0
+        for j in cand:
+            a, b = c[i, j], o[i + 1, j]
+            if not (math.isfinite(a) and math.isfinite(b) and a > 0 and b > 0):
+                continue
+            fill = float(a) * (1 + slippage)
+            sh = int(cash * pos_pct // (fill * LOT)) * LOT
+            if sh < LOT:
+                continue
+            proceeds = sh * float(b) * (1 - slippage)
+            pnl = proceeds - sh * fill
+            pnl_total += pnl
+            trades.append({"ticker_i": int(j), "entry_i": i, "exit_i": i + 1, "pnl": pnl, "cost": sh * fill, "ret": proceeds / (sh * fill) - 1})
+        cash += pnl_total
+    return pd.Series(eq[start_i:], index=m.cal[start_i:]).dropna(), trades

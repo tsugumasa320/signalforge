@@ -96,3 +96,17 @@ def test_core_satellite_half_weights():
     blended = lv.core_satellite(up, flat, slippage=0.0)
     # Half in an asset that doubles, half flat → roughly +50% (annual rebalance adds a little).
     assert 1.45 < blended.iloc[-1] / blended.iloc[0] < 1.6
+
+
+def test_build_pit_members_is_as_of_with_second_resolution_index():
+    import numpy as np
+    import pandas as pd
+
+    from signalforge.research import bnf_kairi_flat as base
+
+    idx = pd.DatetimeIndex(pd.bdate_range("2020-01-01", "2020-04-30")).as_unit("s")
+    early = pd.DataFrame({"turnover_20": np.where(idx < pd.Timestamp("2020-03-01"), 10.0, 1.0)}, index=idx)
+    late = pd.DataFrame({"turnover_20": np.where(idx < pd.Timestamp("2020-03-01"), 1.0, 10.0)}, index=idx)
+    mem = base.build_pit_members({"A.T": early, "B.T": late}, idx, n=1)
+    assert mem[pd.Timestamp("2020-01-31")] == ["A.T"]
+    assert mem[pd.Timestamp("2020-04-30")] == ["B.T"]

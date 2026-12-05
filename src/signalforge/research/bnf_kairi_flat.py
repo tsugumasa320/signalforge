@@ -188,12 +188,14 @@ def build_pit_members(
         tv = df["turnover_20"].to_numpy(dtype=float)
         if len(tv) < TURNOVER_LOOKBACK + 5:
             continue
-        ts = df.index.asi8  # int64 ns
+        # 時刻の単位をナノ秒にそろえる（pandas 2 では秒単位の索引があり、asi8 が秒になると
+        # 月末の値（ナノ秒）と比べて常に最終行を参照してしまう＝未来の売買代金でユニバースを決める不具合があった）
+        ts = pd.DatetimeIndex(df.index).as_unit("ns").asi8
         series.append((ticker, ts, tv))
 
     members: dict[pd.Timestamp, list[str]] = {}
     for me in ends:
-        me_i = int(pd.Timestamp(me).value)
+        me_i = int(pd.Timestamp(me).as_unit("ns").value)
         scores: list[tuple[float, str]] = []
         for ticker, ts, tv in series:
             j = int(np.searchsorted(ts, me_i, side="right") - 1)

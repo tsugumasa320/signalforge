@@ -77,3 +77,22 @@ def test_open_close_rules():
     trades, _, _ = st.run_open_close("OCGAP3", m, mask, start_i=0, slippage=0.0)
     assert len(trades) == 1 and trades[0]["entry_i"] == trades[0]["exit_i"] == 2
     assert trades[0]["ret"] == pytest.approx(100 / 95 - 1)
+
+
+def test_run_capital_buys_lots_and_exits():
+    m = _mats([1000.0] * 3 + [1100.0] * 15)
+    ent = np.zeros(m.c.shape, dtype=bool)
+    ent[0, 0] = True
+    eq, trades = st.run_capital(m, ent, np.ones(m.c.shape), None, 5, start_i=0, slippage=0.0)
+    assert len(trades) == 1 and trades[0]["entry_i"] == 1 and trades[0]["exit_i"] == 6
+    # 20% of 300万 = 60万 → 600株 @1000 → +6万円
+    assert eq.iloc[-1] == pytest.approx(st.CAPITAL + 600 * 100)
+
+
+def test_run_capital_overnight():
+    m = _mats([1000.0, 1000.0, 1000.0])
+    m.o[1, 0] = 1050.0
+    sig = np.zeros(m.c.shape, dtype=bool)
+    sig[0, 0] = True
+    eq, trades = st.run_capital_overnight(m, sig, np.ones(m.c.shape), start_i=0, slippage=0.0)
+    assert trades[0]["pnl"] == pytest.approx(600 * 50) and eq.iloc[1] == pytest.approx(st.CAPITAL + 30000)

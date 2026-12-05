@@ -132,8 +132,10 @@ def merge() -> dict:
     b = ia.load_1321()
     bench = 3_000_000.0 * b["close"] / b["close"].iloc[0]
     bm = ia.metrics(bench, st.SPLIT)
+    tp = ia.load_topix()
+    topix = 3_000_000.0 * tp["close"] / tp["close"].iloc[0]
     rows, gates = [], {}
-    curves = {"1321_buy_hold": iz.monthly_equity(bench)}
+    curves = {"1321_buy_hold": iz.monthly_equity(bench), "topix_buy_hold": iz.monthly_equity(topix)}
     for uni in st.UNIVERSES:
         d = {}
         for g in st.GROUPS:
@@ -170,6 +172,7 @@ def merge() -> dict:
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "benchmark": {"strategy": "1321_buy_hold", **bm},
+        "topix": {"strategy": "topix_buy_hold", **ia.metrics(topix, st.SPLIT)},
         "results": rows,
         "gates": gates,
         "monthly_equity": curves,

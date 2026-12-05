@@ -34,7 +34,7 @@ import pandas as pd
 from signalforge.research import bnf_kairi_flat as base
 from signalforge.research import index_anomalies as ia
 
-START = "2015-07-09"
+START = "2016-12-01"  # 2026-12-05 直近10年に変更（以前は 2015-07-09〜）
 SPLIT = "2021-01-01"
 LOT = 100
 INITIAL_CASH = 3_000_000.0
