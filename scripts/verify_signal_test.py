@@ -29,7 +29,9 @@ PUBLISHED = ROOT / "data" / "published" / "signal_test_verification.json"
 SLIPS = (0.0005, 0.0010, 0.0030)
 NAMES = {
     "BNF": "BNF型（乖離−20%・25日線回復で売り）",
-    "LOW": "低位株（月末に安い5銘柄・21日）⚠分割調整後の株価で選ぶため有利に偏る",
+    "LOW": "低位株（月末に安い5銘柄・21日）",
+    "BNF2": "BNF型・改（乖離−15%・翌日−2%指値・2日で売り・地合いで閾値調整）",
+    "BNF3": "BNF型・改（市場全体の投げ売りの日だけ：BNF2＋同時シグナルが対象の3%以上）",
     "VOTE3": "多数決 8つ中3つ以上で買い",
     "VOTE4": "多数決 8つ中4つ以上で買い",
     "VOTE5": "多数決 8つ中5つ以上で買い",
@@ -91,6 +93,7 @@ def load() -> st.Mats:
     cal = pd.DatetimeIndex(sorted(set().union(*[f.index for f in frames.values()])))
     m = st.Mats(frames, cal)
     frames.clear()
+    m.bench_c = st.bench_arrays(m, ia.load_1321())[1]  # 地合いの判定（BNF2）に使う日経（1321）の終値
     ca = Path(os.environ.get("SIGNALFORGE_DATA_DIR", ROOT / "data")) / "universe" / "corporate_actions.json"
     if ca.exists():
         n = m.apply_corporate_actions(json.loads(ca.read_text())["tickers"])

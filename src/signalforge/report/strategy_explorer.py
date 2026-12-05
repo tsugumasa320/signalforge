@@ -184,6 +184,21 @@ def build_fund() -> dict[str, Any]:
     return {"rows": rows, "bench": bench, "combos": combos, "forward": forward, "n": len(rows)}
 
 
+def build_loop() -> dict[str, Any]:
+    """見直しループ（scripts/verify_loop.py）の結果。ノウハウは docs/lessons.md。"""
+    d = _load("improvement_loop.json") or {}
+    rows = []
+    for r in d.get("results", []):
+        mo = r.get("monthly") or {}
+        ks = sorted(mo)
+        v0 = mo[ks[0]] if ks else 1
+        rows.append({k: r.get(k) for k in ("iter", "key", "name", "gates", "passed", "trades", "expectancy_pct", "profit_factor",
+                                           "cagr_pct", "h1_cagr_pct", "h2_cagr_pct", "cagr_2x_pct", "max_dd_pct", "sharpe", "pf_capital")}
+                    | {"uni": r["key"].split("@")[1], "m": ks, "v": [round(mo[k] / v0 * 10000, 0) for k in ks],
+                       "who": counterparty(r["variant"]["base"])})
+    return {"rows": rows, "iters": d.get("iters", {})}
+
+
 def build_data() -> dict[str, Any]:
     sig = _load("signal_test_verification.json") or {}
     rob = _load("robustness_verification.json") or {}
@@ -219,7 +234,7 @@ def build_data() -> dict[str, Any]:
         "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "period": "2016-12-01〜（直近10年）",
         "bench": {"sh1": b.get("first_half_sharpe"), "sh2": b.get("second_half_sharpe"), "sh": b.get("sharpe")},
-        "rows": rows, "cum": cum, "forward": _forward_cum({r["key"] for r in rows}), "fund": build_fund(), "n_trials_signal": len(rows),
+        "rows": rows, "cum": cum, "forward": _forward_cum({r["key"] for r in rows}), "fund": build_fund(), "loop": build_loop(), "n_trials_signal": len(rows),
         "season": season,
         "n_trials": (sig.get("method") or {}).get("n_trials") or ((rob.get("n_trials") or 0) + len(rows)),
     }
@@ -437,6 +452,24 @@ function renderCombos() {
   });
 }
 
+// ---- 見直しループ
+function renderLoop() {
+  const L = D.loop, box = document.getElementById('lp-tiles'); if (!box) return;
+  const key = document.getElementById('lp-sort').value;
+  const rows = L.rows.slice().sort((a,b) => (b[key] ?? -1e9) - (a[key] ?? -1e9));
+  const it = document.getElementById('lp-iters');
+  it.innerHTML = Object.entries(L.iters).map(([k,v]) => `<div class="ex-card" style="margin:.4rem 0"><b>${k}回目</b>：${v.lessons}<div class="ex-note">試した改良版：${v.variants.join('、')}</div></div>`).join('');
+  box.innerHTML = '';
+  const gl = {'1_edge':'1段目','2_cagr_beats_both':'全期間で指数に勝つ','3_both_halves_beat_both':'前半・後半とも','4_beats_both_at_2x':'コスト2倍でも'};
+  rows.forEach(r => {
+    const g = Object.entries(r.gates||{}).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}" style="font-size:.6rem">${v?'○':'×'}${gl[k]||k}</span>`).join(' ');
+    const t = el('div', {class:'tile'}, `<h4>${r.name} <span class="mut">（${r.iter}回目）</span></h4><div class="sub">${r.uni} ${r.passed?'<span class="badge ok">合格</span>':''}</div>
+      ${spark({m:r.m, v:r.v, color:'#2563eb'}, benchLines(), null, {log:true})}
+      <div class="st"><span>年利 <b class="${r.cagr_pct>0?'p':'n'}">${pc(r.cagr_pct)}</b>（${pc(r.h1_cagr_pct)}／${pc(r.h2_cagr_pct)}）</span><span>最大DD <b>${pc(r.max_dd_pct,0)}</b></span><span>PF <b>${num(r.pf_capital)}</b></span><span>Sharpe <b>${num(r.sharpe)}</b></span><span>1取引 <b>${pct(r.expectancy_pct,2)}</b></span></div><div style="margin-top:.2rem">${g}</div>`);
+    box.appendChild(t);
+  });
+}
+
 // ---- tab 1B: 戦略のタイル（同じ日に同額で1321・TOPIXを持った場合の線を重ねる）
 let tileSel = null;
 const fStyle = new Set(['逆張り','順張り','寄り引け','その他','売り']);
@@ -538,12 +571,13 @@ const funis = [...new Set(F.rows.map(r => r.uni))];
 document.getElementById('fd-uni').innerHTML = '<option value="">すべての対象銘柄</option>' + funis.map(u => `<option>${u}</option>`).join('');
 ['fd-uni','fd-pass','fd-q','fd-sort','fd-log'].forEach(id => document.getElementById(id).addEventListener('input', () => { renderFundTiles(); renderCombos(); if (fSel) { const r = [...F.rows, ...Object.values(FB)].find(x => x.key === fSel); if (r) showFund(r); } }));
 document.querySelectorAll('.fd-style').forEach(cb => cb.onchange = renderFundTiles);
+document.getElementById('lp-sort').addEventListener('input', renderLoop);
 const unis = [...new Set(D.rows.map(r => r.uni))];
 document.getElementById('f-uni').innerHTML = '<option value="">すべての対象銘柄</option>' + unis.map(u => `<option>${u}</option>`).join('');
-const rerender = () => { renderFundTiles(); renderCombos(); renderSigTiles(); renderTable(); };
+const rerender = () => { renderFundTiles(); renderCombos(); renderLoop(); renderSigTiles(); renderTable(); };
 document.querySelectorAll('.f-style').forEach(cb => cb.onchange = () => { cb.checked ? fStyle.add(cb.value) : fStyle.delete(cb.value); rerender(); });
 ['f-uni','f-pass','f-q','sig-sort'].forEach(id => document.getElementById(id).addEventListener('input', rerender));
-renderFundTiles(); renderCombos(); renderSigTiles(); renderTable(); renderCompare(); renderSeason();
+renderFundTiles(); renderCombos(); renderLoop(); renderSigTiles(); renderTable(); renderCompare(); renderSeason();
 """
 
 
@@ -554,6 +588,7 @@ def render_body(data: dict[str, Any]) -> str:
 <div class="ex-tabs">
  <button class="on" data-p="p-tiles">1段目：優位性（資金を考えない）</button>
  <button data-p="p-fund">2段目：実際の成績（資金あり）</button>
+ <button data-p="p-loop">見直しループ</button>
  <button data-p="p-list">表で見る・比較</button>
  <button data-p="p-season">月ごとの傾向</button>
 </div>
@@ -604,6 +639,15 @@ def render_body(data: dict[str, Any]) -> str:
  <h3>組み合わせ（お金が遊ぶ時間を減らす）</h3>
  <p class="ex-note">合格した戦略のうち、分類（順張り・逆張り・売り…）が2種類以上になる2〜3本を、資金を等分して同時に動かした場合（途中で配分は戻さない）。リカバリーファクターの高い順。組み合わせも試した数に入るので、上位ほど偶然の要素が混ざります。</p>
  <div class="tiles" id="fd-combos"></div>
+</section>
+<section id="p-loop" class="ex-panel">
+ <h3>見直しループ（改良の記録）</h3>
+ <p class="ex-note">全戦略に同じ診断をかけて分かったこと（ノウハウ）から改良版を作り、1段目・2段目で判定した結果。各回の改良版は回す前に登録しています。
+ 改良を重ねるほど過去のデータに合わせ込む危険が増えるので、合格しても最後はフォワードテストで確かめます。ノウハウの一覧は docs/lessons.md。
+ 灰色＝1321、黄色＝TOPIX を全期間持ち続けた場合（資産の10%ずつ・最大10銘柄・空き資金は現金、対数目盛）。</p>
+ <div id="lp-iters"></div>
+ <div class="ex-filters">並べ替え：<select id="lp-sort"><option value="cagr_pct">年利</option><option value="sharpe">Sharpe</option><option value="max_dd_pct">最大DD（浅い順）</option><option value="pf_capital">PF</option><option value="expectancy_pct">1取引の期待値</option><option value="iter">回</option></select></div>
+ <div class="tiles" id="lp-tiles"></div>
 </section>
 <section id="p-list" class="ex-panel">
  <p class="ex-note">「グラフ一覧」の絞り込みがそのまま効きます。列名を押すと並べ替え、左のチェックで損益の累計を重ねて比較。</p>

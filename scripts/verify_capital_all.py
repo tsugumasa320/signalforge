@@ -81,7 +81,8 @@ def run(uni: str, groups: list[str], lot: int = 100) -> None:
             spec = st.entry_spec(strat, m, mask, ctx)
             if spec is None:
                 continue
-            kw = {"start_i": si, "max_pos": MAX_POS, "pos_pct": POS_PCT, "stop": spec["stop"], "lot": lot, "adv_cap": ADV_CAP}
+            kw = {"start_i": si, "max_pos": MAX_POS, "pos_pct": POS_PCT, "stop": spec["stop"], "lot": lot, "adv_cap": ADV_CAP,
+                  "limit": spec.get("limit")}
             eq_a2, _ = st.run_capital(m, spec["entries"], score, spec["exit_flag"], spec["hold"], slippage=S2, **kw)
             eq_a, tr = st.run_capital(m, spec["entries"], score, spec["exit_flag"], spec["hold"], slippage=S1, **kw)
             eq_b, _ = st.run_capital(m, spec["entries"], score, spec["exit_flag"], spec["hold"], slippage=S1, sweep=sweep, **kw)

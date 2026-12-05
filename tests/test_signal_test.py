@@ -203,3 +203,12 @@ def test_overlay_intraday_costs_hurt_both_directions():
         eq0, _ = st.run_overlay_intraday(m, sig, np.ones(m.c.shape), np.zeros(3), start_i=0, slippage=0.0, borrow=0.0, direction=d)
         eq1, _ = st.run_overlay_intraday(m, sig, np.ones(m.c.shape), np.zeros(3), start_i=0, slippage=0.001, borrow=0.0, direction=d)
         assert eq1.iloc[-1] < eq0.iloc[-1]
+
+
+def test_entry_at_close_buys_signal_close_and_counts_hold_from_there():
+    m = _mats([100.0, 100.0, 104.0, 108.0, 108.0, 108.0])
+    ent = np.zeros(m.c.shape, dtype=bool)
+    ent[1, 0] = True
+    trades, _, _ = st.run_signals(m, ent, None, 2, start_i=0, slippage=0.0, entry_at_close=True)
+    t = trades[0]
+    assert t["entry_i"] == 1 and t["exit_i"] == 3 and t["ret"] == pytest.approx(0.08)
