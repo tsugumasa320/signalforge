@@ -101,7 +101,8 @@ def add_lowvol_features(df: pd.DataFrame) -> pd.DataFrame:
     out["vol126"] = rets.rolling(VOL_WINDOW).std()
     out["mom12_1"] = close.shift(MOM_SKIP) / close.shift(MOM_LONG) - 1.0
     out["sma200"] = close.rolling(SMA_WINDOW).mean()
-    return out
+    # Drop the BNF-only columns to keep ~3,700 frames within a few GB of RAM.
+    return out.drop(columns=["ema25", "kairi", "atr14", "turnover"], errors="ignore")
 
 
 def load_sectors(path: Path = Path("config/forward/universe.json")) -> dict[str, str]:
@@ -533,6 +534,25 @@ def run(
     }
 
 
+def load_cached_benchmark(ticker: str, start: pd.Timestamp) -> pd.DataFrame:
+    """Benchmark from the local OHLCV cache; refuses series with broken bars after ``start``."""
+    df = base.ParquetCache().load(ticker, "1d")
+    if df is None or df.empty:
+        raise SystemExit(f"{ticker} not in cache")
+    df = df.copy()
+    df.index = base._tz_naive(pd.DatetimeIndex(df.index))
+    bad = df[(df["close"] <= 0) | (df["open"] <= 0)]
+    if len(bad) and bad.index.max() >= start:
+        raise SystemExit(
+            f"{ticker} cache has non-positive bars until {bad.index.max().date()}; use --start after that"
+        )
+    out = base._sanitize_ohlcv(df[["open", "high", "low", "close", "volume"]])
+    jumps = out["close"].pct_change().abs()
+    if (jumps[out.index >= start] > 0.25).any():
+        raise SystemExit(f"{ticker} cache has >25% daily jumps after start (split not adjusted?)")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--start", default="2010-02-04")
@@ -540,6 +560,11 @@ def main() -> None:
     ap.add_argument("--oos-start", default=OOS_START)
     ap.add_argument("--universe-n", type=int, default=base.UNIVERSE_N)
     ap.add_argument("--output", type=Path, default=Path("data/published/lowvol_pit_verification.json"))
+    ap.add_argument(
+        "--benchmark",
+        default="nikkei",
+        help="nikkei (^N225 price via yfinance) or cache:<ticker> (e.g. cache:1321.T, dividend-adjusted cache)",
+    )
     args = ap.parse_args()
 
     print("Loading OHLCV cache…")
@@ -548,18 +573,32 @@ def main() -> None:
     if "7203.T" not in raw:
         raise SystemExit("7203.T missing — run `signalforge fetch --universe tse_domestic` first")
     print("Computing features…")
-    frames = {t: add_lowvol_features(df) for t, df in raw.items()}
+    frames: dict[str, pd.DataFrame] = {}
+    for t in list(raw):
+        frames[t] = add_lowvol_features(raw.pop(t))
     start, end, oos = pd.Timestamp(args.start), pd.Timestamp(args.end), pd.Timestamp(args.oos_start)
     cal = frames["7203.T"].index
     cal = cal[(cal >= start) & (cal <= end)]
-    print("Loading Nikkei 225 benchmark…")
-    nikkei = base.load_nikkei_close(args.start, (end + pd.Timedelta(days=5)).strftime("%Y-%m-%d"))
+    if args.benchmark.startswith("cache:"):
+        bt = args.benchmark.split(":", 1)[1]
+        print(f"Loading benchmark {bt} from local cache…")
+        nikkei = load_cached_benchmark(bt, start)
+    else:
+        print("Loading Nikkei 225 benchmark…")
+        nikkei = base.load_nikkei_close(args.start, (end + pd.Timedelta(days=5)).strftime("%Y-%m-%d"))
     print("Simulating (A, B × 3 slippage, ex-top3, C core-satellite)…")
     doc = run(
         frames, cal, nikkei,
         start=start, end=end, oos_start=oos,
         universe_n=args.universe_n, sectors=load_sectors(),
     )
+    if args.benchmark.startswith("cache:"):
+        bt = args.benchmark.split(":", 1)[1]
+        doc["benchmark"]["strategy"] = f"{bt}_hold_cache_adj"
+        doc["method"]["benchmark_note"] = (
+            f"{bt} のローカル調整後終値（分配金調整込み）を保有。個別株も調整後なので配当の扱いは揃う。"
+            f"FLAT報告の1321配当込み年率{FLAT_1321_DIV_CAGR}%も参照。"
+        )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"benchmark": doc["benchmark"], "gates": doc["gates"]}, ensure_ascii=False, indent=2))
