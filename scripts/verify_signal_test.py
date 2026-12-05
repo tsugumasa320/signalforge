@@ -220,14 +220,11 @@ def merge() -> dict:
                         "beta_topix": (r1.get("alpha") or {}).get("topix", {}).get("beta"),
                         "x2_alpha_topix_t": a2.get("topix", {}).get("t"), "x2_alpha_nikkei_t": a2.get("nikkei", {}).get("t")})
             stats[key] = r1.get("sharpe_stats")
-            # 2026-12-05 基準（ユーザーの判断）：「指数を持つより儲かるか」で合否。コスト2倍でも前半・後半とも
-            #  ① 1取引の平均損益がプラス ② 同じ日に同額で 1321（日経平均）を持った場合より儲かる ③ TOPIX の場合より儲かる
-            # α の t値・DSR は合否に使わず、参考（偶然・リスクの取りすぎの注意）として載せる
-            g = {
-                "1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct")),
-                "2_beats_nikkei_both_halves_at_2x": bool(pos2("h1", "excess_nikkei_pct") and pos2("h2", "excess_nikkei_pct")),
-                "3_beats_topix_both_halves_at_2x": bool(pos2("h1", "excess_topix_pct") and pos2("h2", "excess_topix_pct")),
-            }
+            # 2026-12-05 基準（ユーザーの判断。日本の個人のシストレで定番の2段階のうち1段目）：
+            #  ルールに優位性があるか＝売買コスト2倍でも、前半・後半とも1取引の平均損益がプラス。
+            #  指数との比較（超過）・α の t値・DSR は参考。実際の成績（年利・最大DD・リカバリーファクター）は2段目
+            #  （scripts/verify_capital_all.py：資産の10%ずつ・最大10銘柄・空いているお金は現金）で見る。
+            g = {"1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct"))}
             gates[key] = {"gates": g, "passed": bool(all(g.values()))}
             curves[key] = r1["monthly_equity"]
             cums[key] = r1.get("cum")
@@ -254,7 +251,7 @@ def merge() -> dict:
         "names": NAMES,
         "universe_names": UNAMES,
         "method": {"doc": st.__doc__, "slippage": list(SLIPS), "n_trials": n_trials,
-                   "gates": "コスト2倍でも前半・後半とも ①期待値>0 ②同じ日に同額で1321を持つより儲かる ③TOPIXより儲かる。α t値・DSR は参考"},
+                   "gates": "1段目（優位性）：コスト2倍でも前半・後半とも1取引の期待値>0。指数との比較・α t値・DSR は参考"},
         "disclaimer": "本検証は研究目的で、投資助言ではありません。",
     }
 

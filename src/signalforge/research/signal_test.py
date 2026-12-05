@@ -664,7 +664,7 @@ LOT = 100
 def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.ndarray | None, max_hold: int, *,
                 start_i: int, slippage: float, stop: float | None = None, max_pos: int = 5, pos_pct: float = 0.2,
                 exclude: set[int] | None = None, sweep: np.ndarray | None = None,
-                sweep_slippage: float = 0.0002, lot: int = LOT) -> tuple[pd.Series, list[dict[str, Any]]]:
+                sweep_slippage: float = 0.0002, lot: int = LOT, adv_cap: float | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
     """翌寄りで買う戦略を資金ありで売買。候補が多い日は score の高い順。
     lot=1 で単元未満株（S株・かぶミニの寄付注文）として1株単位で買う。
     sweep（日次リターン）を渡すと、使っていない現金をその資産（例: TOPIX ETF）で持ったものとする。"""
@@ -713,7 +713,11 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                     continue
                 fill = float(op) * (1 + slippage)
                 f = float(m.rf[i, j]) if lot > 1 else 1.0  # 単元の判定は当時の株価で（分割履歴がなければ1）
-                units = int(min(cash / (1 + sw), eq_open * pos_pct) // (fill * f * lot)) * lot
+                budget = min(cash / (1 + sw), eq_open * pos_pct)
+                if adv_cap is not None:
+                    tv = m.tv[i - 1, j]
+                    budget = min(budget, float(tv) * adv_cap if math.isfinite(tv) else 0.0)
+                units = int(budget // (fill * f * lot)) * lot
                 if units < lot:
                     continue
                 sh = units * f  # 調整後の株数に直す
@@ -974,9 +978,17 @@ def short_intraday_sig(strategy: str, m: Mats, mask: np.ndarray) -> np.ndarray:
     raise ValueError(strategy)
 
 
+def oc_gap_sig(strategy: str, m: Mats, mask: np.ndarray) -> np.ndarray:
+    """OCGAP3/5：前日終値より3%/5%以上安く寄った日（その日の寄りで買い・引けで売り）。run_open_close と同じ条件。"""
+    pc = shift(m.c, 1)
+    thr = 0.97 if strategy == "OCGAP3" else 0.95
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return _b(m.o <= pc * thr) & shift(mask.astype(np.float32), 1).astype(bool) & _b(m.h > m.l) & ~glitch(m)
+
+
 def run_overlay_intraday(m: Mats, sig: np.ndarray, score: np.ndarray, base_ret: np.ndarray, *, start_i: int,
                          slippage: float, max_pos: int = 5, pos_pct: float = 0.10,
-                         borrow: float = BORROW) -> tuple[pd.Series, list[dict[str, Any]]]:
+                         borrow: float = BORROW, direction: int = -1, adv_cap: float | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
     """資金は全額インデックス（base_ret の日次リターン）で持ち、それを担保に
     シグナル翌日だけ寄りで空売り・引けで買い戻す（1銘柄＝前日の資産×pos_pct、最大 max_pos 銘柄、1株単位）。
     当日中に決済するので持ち越しはなく、インデックスの保有は崩さない（信用取引の代用有価証券を想定）。"""
@@ -999,12 +1011,17 @@ def run_overlay_intraday(m: Mats, sig: np.ndarray, score: np.ndarray, base_ret: 
                     a, b = o[i, j], c[i, j]
                     if not (math.isfinite(a) and math.isfinite(b) and a > 0) or (h[i, j] > 0 and h[i, j] == l[i, j]):
                         continue
-                    ent = float(a) * (1 - slippage)
-                    sh = int(prev * pos_pct // ent)
+                    ent = float(a) * (1 + direction * slippage)  # 不利な側に約定（売りは安く・買いは高く）
+                    budget = prev * pos_pct
+                    if adv_cap is not None:  # 1回の注文は前日までの20日平均売買代金×adv_cap まで
+                        tv = m.tv[i - 1, j]
+                        budget = min(budget, float(tv) * adv_cap if math.isfinite(tv) else 0.0)
+                    sh = int(budget // ent)
                     if sh < 1:
                         continue
-                    ex = float(b) * (1 + slippage)
-                    pnl = sh * (ent - ex) - sh * ent * borrow / 245
+                    ex = float(b) * (1 - direction * slippage)
+                    fee = sh * ent * borrow / 245 if direction < 0 else 0.0
+                    pnl = direction * sh * (ex - ent) - fee
                     cur += pnl
                     used += 1
                     trades.append({"ticker_i": int(j), "entry_i": i, "exit_i": i, "pnl": pnl, "ret": pnl / (sh * ent)})

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-05T13:09:04+00:00",
+ "generated_at": "2026-12-05T13:36:00+00:00",
  "benchmark": {
   "strategy": "1321_buy_hold",
   "cagr_pct": 13.84,
@@ -11454,1635 +11454,1227 @@
  "gates": {
   "BNF@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "VOTE3@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE4@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE5@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DUKE1@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE2@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE3@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "TVOTE4@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE5@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE6@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "LOW@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "RSI2@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "PULL3@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DROP7@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BBREV@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "GC@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DON20@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DON55@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MACD@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "NR7@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOLBRK@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MOM@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP3@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP5@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "COSTRONG@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COWEAK@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "SIMPLEREV@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "EXRIGHTS@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOWVOL@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MREV@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PRICE52@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "HIGHVOL@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "S_STOPHIGH@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_HICLOSE10@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_TOPGAIN@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_YORIZOKO@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "S_OVERBOUGHT@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "S_BREAKDOWN@U300": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BNF@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "VOTE3@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE4@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE5@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DUKE1@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE2@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE3@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE4@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE5@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE6@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOW@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "RSI2@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "PULL3@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DROP7@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BBREV@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "GC@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DON20@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DON55@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MACD@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "NR7@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOLBRK@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MOM@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP3@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP5@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "COSTRONG@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COWEAK@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "SIMPLEREV@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "EXRIGHTS@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOWVOL@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MREV@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PRICE52@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "HIGHVOL@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "S_STOPHIGH@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_HICLOSE10@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_TOPGAIN@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_YORIZOKO@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "S_OVERBOUGHT@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "S_BREAKDOWN@U1000": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BNF@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "VOTE3@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE4@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE5@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DUKE1@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE2@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE3@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE4@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE5@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE6@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOW@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "RSI2@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PULL3@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DROP7@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BBREV@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "GC@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DON20@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DON55@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MACD@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "NR7@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOLBRK@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MOM@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP3@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP5@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "COSTRONG@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COWEAK@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "SIMPLEREV@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "EXRIGHTS@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOWVOL@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MREV@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PRICE52@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "HIGHVOL@Umid": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "BNF@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "VOTE3@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE4@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE5@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DUKE1@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE2@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE3@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE4@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "TVOTE5@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE6@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOW@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "RSI2@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PULL3@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DROP7@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BBREV@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "GC@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DON20@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DON55@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MACD@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "NR7@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOLBRK@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MOM@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP3@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP5@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "COSTRONG@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COWEAK@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "SIMPLEREV@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "EXRIGHTS@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOWVOL@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MREV@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PRICE52@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "HIGHVOL@Uliq": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BNF@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "VOTE3@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE4@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE5@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DUKE1@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE2@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE3@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE4@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE5@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE6@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOW@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "RSI2@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "PULL3@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DROP7@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BBREV@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "GC@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DON20@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DON55@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MACD@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "NR7@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOLBRK@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MOM@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP3@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP5@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COSTRONG@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COWEAK@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "SIMPLEREV@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "EXRIGHTS@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOWVOL@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MREV@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PRICE52@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "HIGHVOL@Uall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "BNF@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": true
    },
    "passed": true
   },
   "VOTE3@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE4@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOTE5@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DUKE1@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE2@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DUKE3@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE4@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE5@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "TVOTE6@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOW@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "RSI2@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "PULL3@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DROP7@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "BBREV@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "GC@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "DON20@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "DON55@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "MACD@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "NR7@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "VOLBRK@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MOM@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP3@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "OCGAP5@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": true,
-    "3_beats_topix_both_halves_at_2x": true
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COSTRONG@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "COWEAK@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "SIMPLEREV@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "EXRIGHTS@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "LOWVOL@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "MREV@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": false,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": false
    },
    "passed": false
   },
   "PRICE52@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   },
   "HIGHVOL@Usmall": {
    "gates": {
-    "1_expectancy_positive_both_halves_at_2x": true,
-    "2_beats_nikkei_both_halves_at_2x": false,
-    "3_beats_topix_both_halves_at_2x": false
+    "1_expectancy_positive_both_halves_at_2x": true
    },
-   "passed": false
+   "passed": true
   }
  },
  "monthly_equity": {
@@ -138237,7 +137829,7 @@
    0.003
   ],
   "n_trials": 549,
-  "gates": "コスト2倍でも前半・後半とも ①期待値>0 ②同じ日に同額で1321を持つより儲かる ③TOPIXより儲かる。α t値・DSR は参考"
+  "gates": "1段目（優位性）：コスト2倍でも前半・後半とも1取引の期待値>0。指数との比較・α t値・DSR は参考"
  },
  "disclaimer": "本検証は研究目的で、投資助言ではありません。"
 }
