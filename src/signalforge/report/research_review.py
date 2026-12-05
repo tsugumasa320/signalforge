@@ -1523,7 +1523,7 @@ def export_research_review(output_dir: Path) -> Path:
     batch_section = _strategy_batch_section(Path("data/published/strategy_batch_20261205.json"))
 
     body = f"""<section class="ex-banner" style="background:#1e3a5f;border:1px solid #3b82f6;border-radius:8px;padding:.8rem 1rem;margin-bottom:1rem">
-<strong>🧭 <a href="explorer.html">戦略エクスプローラー</a></strong> — 全戦略の検証結果を、順張り・逆張り・寄り引けや対象銘柄で絞り込み、資産曲線を重ねて比較できます。ロバスト性の評価と月ごとの傾向もここにあります。</section>
+<strong>🧭 <a href="explorer.html">戦略エクスプローラー</a></strong> — 全戦略の検証結果を、順張り・逆張り・寄り引けや対象銘柄で絞り込み、1段目（優位性）と2段目（資金ありの実際の成績）で比較できます。月ごとの傾向もここにあります。</section>
 <section style="background:#3f1d1d;border:1px solid #ef4444;border-radius:8px;padding:.8rem 1rem;margin-bottom:1rem">
 <strong>⚠ 訂正（2026-12-05）</strong> このページの下にある「売買代金上位300」を土台にした資金ありの検証（BNF型・低位株・機械学習・低ボラ・一括検証の個別株・組み合わせなど）は、
 ユニバースの選び方に不具合（どの月も最新月の上位300を使う先読み）があり、実際より良く出ていました。修正して直近10年で取り直した結果は

@@ -190,3 +190,16 @@ def test_stop_high_needs_full_limit_width_with_raw_prices():
     m = st.Mats({"A.T": df}, cal)
     m.apply_corporate_actions({})
     assert not st.limit_up_close(m)[5, 0] and st.high_close_10(m)[5, 0]
+
+
+def test_overlay_intraday_costs_hurt_both_directions():
+    cal = pd.bdate_range("2020-01-01", periods=3)
+    df = pd.DataFrame({"open": [100.0] * 3, "high": [101.0] * 3, "low": [99.0] * 3, "close": [100.0] * 3,
+                       "volume": 1e6, "turnover_20": 1e9}, index=cal)
+    m = st.Mats({"A.T": df}, cal)
+    sig = np.zeros(m.c.shape, dtype=bool)
+    sig[0, 0] = True
+    for d in (-1, 1):
+        eq0, _ = st.run_overlay_intraday(m, sig, np.ones(m.c.shape), np.zeros(3), start_i=0, slippage=0.0, borrow=0.0, direction=d)
+        eq1, _ = st.run_overlay_intraday(m, sig, np.ones(m.c.shape), np.zeros(3), start_i=0, slippage=0.001, borrow=0.0, direction=d)
+        assert eq1.iloc[-1] < eq0.iloc[-1]
