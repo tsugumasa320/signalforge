@@ -111,3 +111,54 @@ def test_attach_bench_matches_holding_window():
     assert daily.sum() == pytest.approx(t["bret_n"])
     h = st.half_stats(trades, m.cal)["all"]
     assert h["excess_nikkei_pct"] == pytest.approx(t["ret"] - t["bret_n"], abs=1e-4)
+
+
+def test_short_direction_and_borrow():
+    m = _mats([100.0, 100.0, 90.0, 90.0, 90.0])
+    ent = np.zeros(m.c.shape, dtype=bool)
+    ent[0, 0] = True
+    trades, sret, _ = st.run_signals(m, ent, None, 2, start_i=0, slippage=0.0, direction=-1, borrow=0.0245)
+    t = trades[0]
+    assert t["ret"] == pytest.approx(0.10 - 0.0245 * 3 / 245)
+    assert sret.sum() == pytest.approx(t["ret"])
+
+
+def test_new_rules_run():
+    rng = np.random.default_rng(3)
+    m = _mats(list(100 * np.cumprod(1 + rng.normal(0.0, 0.03, 400))))
+    mask = np.ones(m.c.shape, dtype=bool)
+    for s in st.NEW_LONG + st.SHORTS:
+        trades, sret, _ = st.new_rule(s, m, mask, mask, start_i=0, slippage=0.0005)
+        assert np.isfinite(sret).all()
+        assert sum(t["ret"] for t in trades) == pytest.approx(sret.sum(), abs=1e-6) or s in ("SIMPLEREV",)
+
+
+def test_fix_jumps_removes_unadjusted_split():
+    m = _mats([1000.0, 1000.0, 500.0, 510.0, 520.0])  # 2分割が未調整
+    assert m.adjusted_jumps == 1
+    assert m.c[0, 0] == pytest.approx(500.0) and m.c[2, 0] == pytest.approx(500.0)
+    assert m.c[3, 0] / m.c[2, 0] == pytest.approx(1.02)
+
+
+def test_overlay_intraday_short_adds_open_to_close_drop():
+    cal = pd.bdate_range("2020-01-01", periods=4)
+    df = pd.DataFrame({"open": [100.0, 100, 200, 200], "high": [101.0, 101, 201, 201], "low": [99.0, 99, 180, 199],
+                       "close": [100.0, 100, 180, 200], "volume": 1e6, "turnover_20": 1e9}, index=cal)
+    m = st.Mats({"A.T": df}, cal)
+    sig = np.zeros(m.c.shape, dtype=bool)
+    sig[1, 0] = True  # 翌日（i=2）寄り200で売り、引け180で買い戻し
+    base = np.zeros(4)
+    eq, tr = st.run_overlay_intraday(m, sig, np.ones(m.c.shape), base, start_i=0, slippage=0.0, borrow=0.0, pos_pct=0.10)
+    sh = int(st.CAPITAL * 0.10 // 200)
+    assert len(tr) == 1 and eq.iloc[2] == pytest.approx(st.CAPITAL + sh * 20)
+    assert eq.iloc[3] == pytest.approx(eq.iloc[2])  # 持ち越しなし
+
+
+def test_run_capital_one_share_lot_buys_expensive_stock():
+    # 1株10万円：300万×10%＝30万では100株は買えないが、1株単位なら3株買える
+    m = _mats([100000.0] * 10)
+    ent = np.zeros(m.c.shape, dtype=bool)
+    ent[0, 0] = True
+    _, tr100 = st.run_capital(m, ent, np.ones(m.c.shape), None, 3, start_i=0, slippage=0.0, max_pos=10, pos_pct=0.10)
+    _, tr1 = st.run_capital(m, ent, np.ones(m.c.shape), None, 3, start_i=0, slippage=0.0, max_pos=10, pos_pct=0.10, lot=1)
+    assert not tr100 and tr1 and tr1[0]["cost"] == pytest.approx(3 * 100000.0)

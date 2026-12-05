@@ -130,7 +130,7 @@ def summary(eq: pd.Series, trades: pd.DataFrame | None, *, initial: float) -> di
         "net_pnl": _r(final - initial, 0),
         "total_return": _r(final / initial - 1),
         # 年率は他の検証表と同じく検証初日の資産からの複利（1321系は初日の値動きぶん運用金額とずれる）
-        "cagr": _r((final / float(eq.iloc[0])) ** (1 / years) - 1) if years > 0 else None,
+        "cagr": (_r((final / float(eq.iloc[0])) ** (1 / years) - 1) if final > 0 else -1.0) if years > 0 else None,
         "sharpe": sharpe(eq),
         "profit_factor_daily": _r(daily[daily > 0].sum() / -daily[daily < 0].sum(), 3) if (daily < 0).any() else None,
         "win_rate_daily": _r((daily > 0).mean()),
@@ -346,3 +346,38 @@ SUMMARY_LABELS = (
     ("max_dd_days", "最大DD期間（営業日）"), ("max_dd_recovery_days", "最大DDからの回復期間（営業日）"),
     ("longest_dd_start", "最長DD開始日"), ("longest_dd_end", "最長DD終了日"), ("longest_dd_days", "最長DD期間（営業日）"),
 )
+
+
+def fund_metrics(eq: pd.Series, bench: pd.Series) -> dict[str, Any]:
+    """投資信託と同じ物差し：基準価額（開始=1万円）、1・3・5・10年リターン（年率）、超過リターン、
+    トラッキングエラー、インフォメーションレシオ、暦年で勝った年数（2026-12-05 追加）。"""
+    eq = eq.dropna()
+    b = bench.reindex(eq.index).ffill().dropna()
+    eq = eq.reindex(b.index)
+    out: dict[str, Any] = {}
+    end = eq.index[-1]
+    for yrs in (1, 3, 5, 10):
+        start = end - pd.DateOffset(years=yrs)
+        if eq.index[0] > start + pd.Timedelta(days=20):
+            out[f"ret_{yrs}y"] = None
+            out[f"bench_{yrs}y"] = None
+            continue
+        e0 = eq[eq.index >= start].iloc[0]
+        b0 = b[b.index >= start].iloc[0]
+        out[f"ret_{yrs}y"] = _r((eq.iloc[-1] / e0) ** (1 / yrs) - 1)
+        out[f"bench_{yrs}y"] = _r((b.iloc[-1] / b0) ** (1 / yrs) - 1)
+    re, rb = eq.pct_change().dropna(), b.pct_change().dropna()
+    diff = (re - rb).dropna()
+    te = float(diff.std() * math.sqrt(TRADING_DAYS))
+    out["excess_annual"] = _r(float(diff.mean() * TRADING_DAYS))
+    out["tracking_error"] = _r(te)
+    out["information_ratio"] = _r(float(diff.mean() * TRADING_DAYS) / te, 3) if te > 0 else None
+    cov = float(np.cov(re.reindex(rb.index).fillna(0), rb)[0, 1]) if len(rb) > 2 else None
+    out["beta"] = _r(cov / float(rb.var()), 3) if cov is not None and rb.var() > 0 else None
+    ye, yb = eq.groupby(eq.index.year).last(), b.groupby(b.index.year).last()
+    pe, pb = pd.concat([pd.Series([eq.iloc[0]]), ye]).pct_change().dropna(), pd.concat([pd.Series([b.iloc[0]]), yb]).pct_change().dropna()
+    years = [{"year": int(y), "fund": _r(pe.iloc[i]), "bench": _r(pb.iloc[i])} for i, y in enumerate(ye.index)]
+    out["years"] = years
+    out["years_won"] = sum(1 for y in years if y["fund"] is not None and y["bench"] is not None and y["fund"] > y["bench"])
+    out["nav"] = {ts.strftime("%Y-%m"): round(float(v), 0) for ts, v in (eq / eq.iloc[0] * 10000).resample("ME").last().dropna().items()}
+    return out

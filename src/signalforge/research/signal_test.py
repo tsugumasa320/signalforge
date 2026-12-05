@@ -20,6 +20,7 @@
 戦略
 - BNF   : 25日線乖離−20%以下で買い、終値が25日線以上になったら翌寄りで売り、最大10営業日
 - LOW   : 月末に株価100円以上で最も安い5銘柄を買い、21営業日後の引けで売り
+          ⚠ 株価データは分割調整後のため、後で分割する（＝値上がりした）銘柄が過去は安く見え、有利に偏る（2026-12-05 判明）
 - VOTEk : 買いの下位シグナル8つのうち k 個以上が同時に出たら買い（k=3,4,5）。
           売りの下位シグナル4つのうち2つ以上（半分以上）が出たら翌寄りで売り、最大10営業日
   買いの下位シグナル: ①25日線乖離−10%以下 ②RSI(14)30以下 ③5日騰落率−10%以下 ④終値がボリンジャー−2σ以下
@@ -82,11 +83,19 @@ CLASSIC_TREND = ("GC", "DON20", "DON55", "MACD", "NR7", "VOLBRK", "MOM")
 STRATEGIES = ("BNF", "VOTE3", "VOTE4", "VOTE5", "DUKE1", "DUKE2", "DUKE3", "TVOTE4", "TVOTE5", "TVOTE6", "LOW", *CLASSIC_REV, *CLASSIC_TREND)
 OPEN_CLOSE = ("OCGAP3", "OCGAP5", "COSTRONG", "COWEAK")
 STRATEGIES = (*STRATEGIES, *OPEN_CLOSE)
-GROUPS = {"a": STRATEGIES[:11], "b1": CLASSIC_REV, "b2": CLASSIC_TREND[:4], "b3": CLASSIC_TREND[4:], "c": OPEN_CLOSE}
+NEW_LONG = ("SIMPLEREV", "EXRIGHTS", "LOWVOL", "MREV", "PRICE52", "HIGHVOL")
+SHORTS = ("S_STOPHIGH", "S_TOPGAIN", "S_YORIZOKO", "S_OVERBOUGHT", "S_BREAKDOWN")
+SHORT_UNIVERSES = ("U300", "U1000")
+BORROW = 0.0115  # 制度信用の貸株料（年率）。逆日歩は入れない
+STRATEGIES = (*STRATEGIES, *NEW_LONG, *SHORTS)
+GROUPS = {"a": STRATEGIES[:11], "b1": CLASSIC_REV, "b2": CLASSIC_TREND[:4], "b3": CLASSIC_TREND[4:], "c": OPEN_CLOSE,
+          "d": NEW_LONG, "s": SHORTS}
 STYLE = {"BNF": "逆張り", "VOTE3": "逆張り", "VOTE4": "逆張り", "VOTE5": "逆張り", "DUKE1": "順張り", "DUKE2": "順張り",
          "DUKE3": "順張り", "TVOTE4": "順張り", "TVOTE5": "順張り", "TVOTE6": "順張り", "LOW": "その他",
          **dict.fromkeys(CLASSIC_REV, "逆張り"), **dict.fromkeys(CLASSIC_TREND, "順張り"),
-         **dict.fromkeys(OPEN_CLOSE, "寄り引け")}
+         **dict.fromkeys(OPEN_CLOSE, "寄り引け"),
+         "SIMPLEREV": "逆張り", "EXRIGHTS": "その他", "LOWVOL": "その他", "MREV": "逆張り", "PRICE52": "順張り", "HIGHVOL": "順張り",
+         **dict.fromkeys(SHORTS, "売り")}
 BUY_SIGNAL_NAMES = ("乖離−10%以下", "RSI30以下", "5日−10%以下", "BB−2σ以下", "3日続落", "出来高2倍", "200日線より上", "上側30%で引け")
 SELL_SIGNAL_NAMES = ("25日線以上", "RSI55以上", "5日線以上", "3日+5%以上")
 
@@ -103,6 +112,30 @@ class Mats:
 
         self.o, self.h, self.l, self.c, self.v = (mat(f) for f in ("open", "high", "low", "close", "volume"))
         self.tv = mat("turnover_20")
+        self.adjusted_jumps = self._fix_jumps()
+
+    def _fix_jumps(self, thr: float = 0.45) -> int:
+        """1日で±45%を超える終値の段差（東証の値幅制限では起こりえない＝未調整の分割・併合）を、
+        その日の変化が0になるよう過去側の株価をつなぎ直す（2026-12-05 追加）。直した件数を返す。"""
+        c = self.c
+        prev = np.vstack([np.full((1, c.shape[1]), np.nan, dtype=np.float32), c[:-1]])
+        # 欠損をまたぐ場合に備え、直前の有効な終値と比べる
+        prev = pd.DataFrame(prev).ffill().to_numpy(dtype=np.float32)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r = c / prev
+        bad = np.isfinite(r) & ((r > 1 + thr) | (r < 1 - thr))
+        n = int(bad.sum())
+        if not n:
+            return 0
+        factor = np.where(bad, r, 1.0).astype(np.float64)
+        # その日より前の価格に、その日の段差の比率を掛ける（後ろから累積）
+        cum = np.cumprod(factor[::-1], axis=0)[::-1]
+        adj = np.vstack([cum[1:], np.ones((1, c.shape[1]))])
+        for name in ("o", "h", "l", "c"):
+            setattr(self, name, (getattr(self, name) * adj).astype(np.float32))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            self.v = (self.v / adj).astype(np.float32)
+        return n
 
 
 def roll(x: np.ndarray, w: int, how: str = "mean", minp: int | None = None) -> np.ndarray:
@@ -278,7 +311,8 @@ def exits_for(strategy: str, m: Mats, sv: np.ndarray, sma25: np.ndarray, tr: Tre
 
 
 def run_signals(m: Mats, entries: np.ndarray, exit_flag: np.ndarray | None, max_hold: int, *, start_i: int,
-                slippage: float, stop: float | None = None) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+                slippage: float, stop: float | None = None, direction: int = 1,
+                borrow: float = 0.0) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
     """全シグナルを同額で売買。返り値: 取引一覧、日次損益（1取引＝1として、買値に対する値動きの合計）、日次の保有件数。"""
     o, h, l, c = m.o, m.h, m.l, m.c
     n, k = c.shape
@@ -297,7 +331,7 @@ def run_signals(m: Mats, entries: np.ndarray, exit_flag: np.ndarray | None, max_
             op = o[e, j]
             if not (math.isfinite(op) and op > 0) or (h[e, j] > 0 and h[e, j] == l[e, j]):
                 continue
-            entry = float(op) * (1 + slippage)
+            entry = float(op) * (1 + direction * slippage)
             prev = entry
             last = entry
             d = e
@@ -306,28 +340,30 @@ def run_signals(m: Mats, entries: np.ndarray, exit_flag: np.ndarray | None, max_
             while d < n:
                 px = c[d, j]
                 if math.isfinite(px):
-                    sret[d] += (px - prev) / entry
+                    sret[d] += direction * (px - prev) / entry
                     cnt[d] += 1
                     prev = last = float(px)
                 if d - e >= max_hold or (not math.isfinite(px) and d - e >= max_hold + 5):
-                    exit_px, exit_d, exit_at = last * (1 - slippage), d, "close"
+                    exit_px, exit_d, exit_at = last * (1 - direction * slippage), d, "close"
                     sret[d] += -slippage * last / entry if math.isfinite(px) else 0.0
                     break
-                stopped = stop is not None and math.isfinite(px) and px <= entry * (1 - stop)
+                stopped = stop is not None and math.isfinite(px) and direction * (px - entry) <= -stop * entry
                 if (stopped or (exit_flag is not None and math.isfinite(px) and exit_flag[d, j])) and d + 1 < n:
                     nx = o[d + 1, j]
                     nx = float(nx) if math.isfinite(nx) and nx > 0 else last
-                    exit_px, exit_d, exit_at = nx * (1 - slippage), d + 1, "open"
-                    sret[d + 1] += (exit_px - prev) / entry
+                    exit_px, exit_d, exit_at = nx * (1 - direction * slippage), d + 1, "open"
+                    sret[d + 1] += direction * (exit_px - prev) / entry
                     cnt[d + 1] += 1
                     break
                 d += 1
             if exit_px is None:  # 期間末で保有中
                 continue
             busy_until = exit_d
-            trades.append({"ticker_i": j, "entry_i": e, "exit_i": exit_d, "ret": exit_px / entry - 1,
-                           "pnl": (exit_px / entry - 1) * NOTIONAL, "cost": NOTIONAL,
-                           "entry_at": "open", "exit_at": exit_at})
+            fee = borrow * (exit_d - e + 1) / 245 if direction < 0 else 0.0
+            sret[exit_d] -= fee
+            r = direction * (exit_px / entry - 1) - fee
+            trades.append({"ticker_i": j, "entry_i": e, "exit_i": exit_d, "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL,
+                           "entry_at": "open", "exit_at": exit_at, "dir": direction})
     return trades, sret, cnt
 
 
@@ -545,8 +581,12 @@ LOT = 100
 
 def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.ndarray | None, max_hold: int, *,
                 start_i: int, slippage: float, stop: float | None = None, max_pos: int = 5, pos_pct: float = 0.2,
-                exclude: set[int] | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
-    """翌寄りで買う戦略を資金ありで売買。候補が多い日は score の高い順。"""
+                exclude: set[int] | None = None, sweep: np.ndarray | None = None,
+                sweep_slippage: float = 0.0002, lot: int = LOT) -> tuple[pd.Series, list[dict[str, Any]]]:
+    """翌寄りで買う戦略を資金ありで売買。候補が多い日は score の高い順。
+    lot=1 で単元未満株（S株・かぶミニの寄付注文）として1株単位で買う。
+    sweep（日次リターン）を渡すと、使っていない現金をその資産（例: TOPIX ETF）で持ったものとする。"""
+    sw = sweep_slippage if sweep is not None else 0.0
     o, h, l, c = m.o, m.h, m.l, m.c
     n = len(m.cal)
     exclude = exclude or set()
@@ -571,7 +611,7 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
         nonlocal cash
         p = pos.pop(j)
         proceeds = p["sh"] * px * (1 - slippage)
-        cash += proceeds
+        cash += proceeds * (1 - sw)
         trades.append({"ticker_i": j, "entry_i": p["i"], "exit_i": i, "pnl": proceeds - p["cost"], "cost": p["cost"],
                        "ret": proceeds / p["cost"] - 1})
 
@@ -590,10 +630,10 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                 if not (math.isfinite(op) and op > 0) or (h[i, j] > 0 and h[i, j] == l[i, j]):
                     continue
                 fill = float(op) * (1 + slippage)
-                sh = int(min(cash, eq_open * pos_pct) // (fill * LOT)) * LOT
-                if sh < LOT:
+                sh = int(min(cash / (1 + sw), eq_open * pos_pct) // (fill * lot)) * lot
+                if sh < lot:
                     continue
-                cash -= sh * fill
+                cash -= sh * fill * (1 + sw)
                 pos[j] = {"sh": sh, "entry": fill, "cost": sh * fill, "i": i}
             pending = []
         for j in list(pos):
@@ -608,6 +648,8 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                 close(j, float(px), i)
             elif (stop is not None and px <= p["entry"] * (1 - stop)) or (exit_flag is not None and exit_flag[i, j]):
                 exit_next.add(j)
+        if sweep is not None and i > start_i and math.isfinite(sweep[i]):
+            cash *= 1.0 + sweep[i]
         eq[i] = mark(i)
         free = max_pos - len(pos) + len(exit_next)
         if free <= 0 or i + 1 >= n:
@@ -698,3 +740,261 @@ def attach_bench(trades: list[dict[str, Any]], io: np.ndarray, ic: np.ndarray, k
     prev_c = ic[np.maximum(x - 1, 0)]
     np.add.at(out, x[xo], (w * (io[x] - prev_c))[xo])
     return np.nan_to_num(out)
+
+
+
+# --- 追加の戦略（2026-12-05 事前登録。調査で集めたアイデア）---------------------------------------------
+# 買い
+# - SIMPLEREV: イザナミのサンプル「シンプル逆張り」。3日続落・当日陰線・株価120〜6000円・売買代金20億円未満。
+#              月〜木の翌日は寄りだけ有効の指値（終値×98%、寄りが指値以下なら寄りで約定）。
+#              金曜は騰落レシオ(25日)>100のときだけ、翌日の終日有効の指値（終値×92%、安値が届けば約定）。翌々日の寄りで売り
+# - EXRIGHTS : 3月・9月の権利付き最終日の4営業日前の引けで買い、権利付き最終日の引けで売り（対象銘柄すべて）
+# - LOWVOL   : 月末に60日ボラティリティが最も低い10銘柄を買い、21営業日
+# - MREV     : 月末に直近21日の騰落率が最も低い10銘柄を買い、21営業日（月単位の逆張り）
+# - PRICE52  : 月末に「終値÷250日高値」が最も高い10銘柄を買い、21営業日
+# - HIGHVOL  : 出来高が直前50日の最大を超えた日の翌寄りで買い、20営業日
+# 売り（対象は上位300・上位1000のみ。貸株料 年1.15%を保有日数分差し引く。逆日歩は入れない）
+# - S_STOPHIGH  : ストップ高引け（高値引け・+10%以上）の翌日、寄りで売り引けで買い戻し
+# - S_TOPGAIN   : 当日の上昇率上位5銘柄を、翌日の寄りで売り引けで買い戻し
+# - S_YORIZOKO  : 寄り底（始値=安値）で+10%以上の大陽線の翌日、寄りで売り引けで買い戻し
+# - S_OVERBOUGHT: 25日線乖離+20%以上で翌寄りに売り、終値が25日線以下で翌寄りに買い戻し、最大10日（BNF型の逆）
+# - S_BREAKDOWN : 終値が直前20日の最安値を割ったら翌寄りに売り、直前10日の最高値超えか+10%で買い戻し、最大60日
+# 売りの判定: 前後半とも、コスト2倍・貸株料込みで期待値>0（指数との比較はしない）
+
+
+def _adr25(m: Mats, base: np.ndarray) -> np.ndarray:
+    with np.errstate(invalid="ignore"):
+        up = np.nan_to_num((m.c > shift(m.c, 1)) & base, nan=0).sum(1).astype(float)
+        dn = np.nan_to_num((m.c < shift(m.c, 1)) & base, nan=0).sum(1).astype(float)
+    a = pd.Series(up).rolling(25).sum()
+    d = pd.Series(dn).rolling(25).sum()
+    return (a / d.replace(0, np.nan) * 100).to_numpy()
+
+
+def run_simple_rev(m: Mats, mask: np.ndarray, base: np.ndarray, *, start_i: int, slippage: float) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+    o, l, c = m.o, m.l, m.c
+    n = len(m.cal)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        dn = _b(c < shift(c, 1))
+        sig = dn & _b(shift(dn.astype(np.float32), 1)) & _b(shift(dn.astype(np.float32), 2)) & _b(c < o) \
+            & _b((c >= 120) & (c <= 6000)) & _b(m.tv < 2e9) & mask & ~glitch(m)
+    adr = _adr25(m, base)
+    wd = np.array([d.weekday() for d in m.cal])
+    sret, cnt = np.zeros(n), np.zeros(n)
+    trades: list[dict[str, Any]] = []
+    rows, cols = np.where(sig[start_i:n - 2])
+    for t, j in zip(rows + start_i, cols, strict=True):
+        e, x = t + 1, t + 2
+        op, lo, ox = o[e, j], l[e, j], o[x, j]
+        if not (math.isfinite(op) and math.isfinite(ox) and op > 0):
+            continue
+        if wd[t] <= 3:
+            lim = c[t, j] * 0.98
+            if op > lim:
+                continue
+            fill = float(op)
+        elif wd[t] == 4 and math.isfinite(adr[t]) and adr[t] > 100:
+            lim = c[t, j] * 0.92
+            if not (math.isfinite(lo) and lo <= lim):
+                continue
+            fill = float(min(op, lim))
+        else:
+            continue
+        ent = fill * (1 + slippage)
+        r = float(ox) * (1 - slippage) / ent - 1
+        ce = c[e, j]
+        if math.isfinite(ce):
+            sret[e] += (ce - ent) / ent
+            sret[x] += (float(ox) * (1 - slippage) - ce) / ent
+        else:
+            sret[x] += r
+        cnt[e] += 1
+        trades.append({"ticker_i": int(j), "entry_i": int(e), "exit_i": int(x), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL,
+                       "entry_at": "open", "exit_at": "open"})
+    return trades, sret, cnt
+
+
+def run_close_to_close(m: Mats, sig: np.ndarray, hold_of, *, start_i: int, slippage: float) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+    """シグナル日の引けで買い、hold_of(t) 営業日後の引けで売る。"""
+    c = m.c
+    n = len(m.cal)
+    sret, cnt = np.zeros(n), np.zeros(n)
+    trades: list[dict[str, Any]] = []
+    rows, cols = np.where(sig[start_i:])
+    for t, j in zip(rows + start_i, cols, strict=True):
+        x = t + hold_of(t)
+        if x >= n:
+            continue
+        a, b = c[t, j], c[x, j]
+        if not (math.isfinite(a) and math.isfinite(b) and a > 0):
+            continue
+        ent = float(a) * (1 + slippage)
+        prev = ent
+        for d in range(t + 1, x + 1):
+            px = c[d, j]
+            if math.isfinite(px):
+                sret[d] += (px - prev) / ent
+                cnt[d] += 1
+                prev = float(px)
+        sret[x] -= slippage * prev / ent
+        r = float(b) * (1 - slippage) / ent - 1
+        trades.append({"ticker_i": int(j), "entry_i": int(t), "exit_i": int(x), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL,
+                       "entry_at": "close", "exit_at": "close"})
+    return trades, sret, cnt
+
+
+def run_next_day_intraday(m: Mats, sig: np.ndarray, *, start_i: int, slippage: float, direction: int = -1,
+                          borrow: float = BORROW) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+    """シグナル日の翌日、寄りで売り（買い）引けで買い戻す（売る）。"""
+    o, h, l, c = m.o, m.h, m.l, m.c
+    n = len(m.cal)
+    sret, cnt = np.zeros(n), np.zeros(n)
+    trades: list[dict[str, Any]] = []
+    rows, cols = np.where(sig[start_i:n - 1])
+    for t, j in zip(rows + start_i, cols, strict=True):
+        e = t + 1
+        a, b = o[e, j], c[e, j]
+        if not (math.isfinite(a) and math.isfinite(b) and a > 0) or (h[e, j] > 0 and h[e, j] == l[e, j]):
+            continue
+        ent = float(a) * (1 + direction * slippage)
+        ex = float(b) * (1 - direction * slippage)
+        fee = borrow / 245 if direction < 0 else 0.0
+        r = direction * (ex / ent - 1) - fee
+        sret[e] += r
+        cnt[e] += 1
+        trades.append({"ticker_i": int(j), "entry_i": int(e), "exit_i": int(e), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL,
+                       "entry_at": "open", "exit_at": "close", "dir": direction})
+    return trades, sret, cnt
+
+
+INTRADAY_SHORTS = ("S_STOPHIGH", "S_TOPGAIN", "S_YORIZOKO")
+
+
+def short_intraday_sig(strategy: str, m: Mats, mask: np.ndarray) -> np.ndarray:
+    """当日決済の空売り（翌日寄りで売り・引けで買い戻し）のシグナル日。"""
+    o, l, c = m.o, m.l, m.c
+    if strategy == "S_STOPHIGH":
+        return limit_up_close(m) & mask
+    if strategy == "S_TOPGAIN":
+        r1 = c / shift(c, 1) - 1
+        row = np.where(mask, r1, -np.inf)
+        k = np.argsort(-np.nan_to_num(row, nan=-np.inf), axis=1)[:, :5]
+        sig = np.zeros(c.shape, dtype=bool)
+        np.put_along_axis(sig, k, True, axis=1)
+        return sig & mask & np.isfinite(row) & ~glitch(m)
+    if strategy == "S_YORIZOKO":
+        return _b((o <= l) & (c / shift(c, 1) - 1 >= 0.10)) & mask & ~glitch(m)
+    raise ValueError(strategy)
+
+
+def run_overlay_intraday(m: Mats, sig: np.ndarray, score: np.ndarray, base_ret: np.ndarray, *, start_i: int,
+                         slippage: float, max_pos: int = 5, pos_pct: float = 0.10,
+                         borrow: float = BORROW) -> tuple[pd.Series, list[dict[str, Any]]]:
+    """資金は全額インデックス（base_ret の日次リターン）で持ち、それを担保に
+    シグナル翌日だけ寄りで空売り・引けで買い戻す（1銘柄＝前日の資産×pos_pct、最大 max_pos 銘柄、1株単位）。
+    当日中に決済するので持ち越しはなく、インデックスの保有は崩さない（信用取引の代用有価証券を想定）。"""
+    o, h, l, c = m.o, m.h, m.l, m.c
+    n = len(m.cal)
+    eq = np.full(n, np.nan)
+    trades: list[dict[str, Any]] = []
+    cur = float(CAPITAL)
+    for i in range(start_i, n):
+        prev = cur
+        cur = prev * (1.0 + float(base_ret[i]))
+        if i - 1 >= start_i:
+            cand = np.where(sig[i - 1])[0]
+            if len(cand):
+                cand = cand[np.argsort(-score[i - 1, cand])]
+                used = 0
+                for j in cand:
+                    if used >= max_pos:
+                        break
+                    a, b = o[i, j], c[i, j]
+                    if not (math.isfinite(a) and math.isfinite(b) and a > 0) or (h[i, j] > 0 and h[i, j] == l[i, j]):
+                        continue
+                    ent = float(a) * (1 - slippage)
+                    sh = int(prev * pos_pct // ent)
+                    if sh < 1:
+                        continue
+                    ex = float(b) * (1 + slippage)
+                    pnl = sh * (ent - ex) - sh * ent * borrow / 245
+                    cur += pnl
+                    used += 1
+                    trades.append({"ticker_i": int(j), "entry_i": i, "exit_i": i, "pnl": pnl, "ret": pnl / (sh * ent)})
+        eq[i] = cur
+    return pd.Series(eq[start_i:], index=m.cal[start_i:]), trades
+
+
+def exrights_mask(m: Mats, mask: np.ndarray) -> tuple[np.ndarray, dict[int, int]]:
+    """3月・9月の権利付き最終日の4営業日前を True にする。保有日数（4）も返す。"""
+    per = m.cal.to_period("M")
+    sig = np.zeros(m.c.shape, dtype=bool)
+    hold = {}
+    t2 = pd.Timestamp("2019-07-16")  # 受渡しが T+2 に短縮された日
+    for i in range(len(m.cal) - 1):
+        if per[i] != per[i + 1] and m.cal[i].month in (3, 9):
+            last_cum = i - (2 if m.cal[i] >= t2 else 3) + 1  # 月末から数えて2（3）営業日前が権利付き最終日
+            t = last_cum - 4
+            if t > 0:
+                sig[t] = mask[t] & np.isfinite(m.c[t])
+                hold[t] = 4
+    return sig & ~glitch(m), hold
+
+
+def new_rule(strategy: str, m: Mats, mask: np.ndarray, base: np.ndarray, *, start_i: int, slippage: float):
+    """追加戦略をまとめて回す。返り値は run_signals と同じ形。"""
+    c, v = m.c, m.v
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if strategy == "SIMPLEREV":
+            return run_simple_rev(m, mask, base, start_i=start_i, slippage=slippage)
+        if strategy == "EXRIGHTS":
+            sig, hold = exrights_mask(m, mask)
+            return run_close_to_close(m, sig, lambda t: hold.get(t, 4), start_i=start_i, slippage=slippage)
+        if strategy in ("LOWVOL", "MREV", "PRICE52"):
+            r1 = c / shift(c, 1) - 1
+            if strategy == "LOWVOL":
+                score = -roll(r1, 60, "std")
+            elif strategy == "MREV":
+                score = -(c / shift(c, 21) - 1)
+            else:
+                score = c / roll(c, 250, "max", minp=200)
+            ent = _month_end_top(m, mask, score, 10) & ~glitch(m)
+            return run_signals(m, ent, None, 21, start_i=start_i, slippage=slippage)
+        if strategy == "HIGHVOL":
+            ent = _b(v > shift(roll(v, 50, "max"), 1)) & mask & ~glitch(m)
+            return run_signals(m, ent, None, 20, start_i=start_i, slippage=slippage)
+        if strategy in INTRADAY_SHORTS:
+            return run_next_day_intraday(m, short_intraday_sig(strategy, m, mask), start_i=start_i, slippage=slippage)
+        if strategy == "S_OVERBOUGHT":
+            sma25 = roll(c, 25)
+            ent = _b(c / sma25 - 1 >= 0.20) & mask & ~glitch(m)
+            return run_signals(m, ent, _b(c <= sma25), 10, start_i=start_i, slippage=slippage, direction=-1, borrow=BORROW)
+        if strategy == "S_BREAKDOWN":
+            ent = _b(c < shift(roll(c, 20, "min"), 1)) & mask & ~glitch(m)
+            x = _b(c > shift(roll(c, 10, "max"), 1))
+            return run_signals(m, ent, x, 60, start_i=start_i, slippage=slippage, stop=0.10, direction=-1, borrow=BORROW)
+    raise ValueError(strategy)
+
+
+
+def entry_spec(strategy: str, m: Mats, mask: np.ndarray, ctx: dict[str, Any]) -> dict[str, Any] | None:
+    """翌寄りで買う戦略の (買いシグナル, 売りフラグ, 最大保有日数, 損切り)。資金ありの検証で使う。それ以外は None。"""
+    if strategy in CLASSIC_REV + CLASSIC_TREND:
+        e, x, hold, stop = classic(strategy, m, mask)
+        return {"entries": e, "exit_flag": x, "hold": hold, "stop": stop}
+    if strategy in STRATEGIES[:11]:
+        if "bv" not in ctx:
+            ctx["bv"], ctx["sv"], ctx["sma25"] = sub_signals(m)
+            ctx["tr"] = Trend(m, ctx["liquid"])
+        e = entries_for(strategy, m, mask, ctx["bv"], ctx["sma25"], ctx["tr"])
+        x, hold, stop = exits_for(strategy, m, ctx["sv"], ctx["sma25"], ctx["tr"])
+        return {"entries": e, "exit_flag": x, "hold": hold, "stop": stop}
+    c, v = m.c, m.v
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if strategy in ("LOWVOL", "MREV", "PRICE52"):
+            r1 = c / shift(c, 1) - 1
+            score = -roll(r1, 60, "std") if strategy == "LOWVOL" else (-(c / shift(c, 21) - 1) if strategy == "MREV" else c / roll(c, 250, "max", minp=200))
+            return {"entries": _month_end_top(m, mask, score, 10) & ~glitch(m), "exit_flag": None, "hold": 21, "stop": None}
+        if strategy == "HIGHVOL":
+            return {"entries": _b(v > shift(roll(v, 50, "max"), 1)) & mask & ~glitch(m), "exit_flag": None, "hold": 20, "stop": None}
+    return None

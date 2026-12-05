@@ -27,7 +27,7 @@ PUBLISHED = ROOT / "data" / "published" / "signal_test_verification.json"
 SLIPS = (0.0005, 0.0010, 0.0030)
 NAMES = {
     "BNF": "BNF型（乖離−20%・25日線回復で売り）",
-    "LOW": "低位株（月末に安い5銘柄・21日）",
+    "LOW": "低位株（月末に安い5銘柄・21日）⚠分割調整後の株価で選ぶため有利に偏る",
     "VOTE3": "多数決 8つ中3つ以上で買い",
     "VOTE4": "多数決 8つ中4つ以上で買い",
     "VOTE5": "多数決 8つ中5つ以上で買い",
@@ -52,6 +52,17 @@ NAMES = {
     "OCGAP5": "5%以上安く寄ったら寄り買い→引け売り",
     "COSTRONG": "強い引け（+3%・高値引け・出来高2倍）→翌寄り売り",
     "COWEAK": "弱い引け（−5%・安値引け）→翌寄り売り",
+    "SIMPLEREV": "イザナミ「シンプル逆張り」（指値・翌々寄り売り）",
+    "EXRIGHTS": "権利付き最終日の4日前に買い（3・9月）",
+    "LOWVOL": "低ボラ株10銘柄（月次）",
+    "MREV": "月単位の逆張り（直近1か月の下落上位10）",
+    "PRICE52": "52週高値に近い10銘柄（月次）",
+    "HIGHVOL": "出来高が50日で最大の日に買い（20日）",
+    "S_STOPHIGH": "【売り】ストップ高の翌日を日中だけ売り",
+    "S_TOPGAIN": "【売り】前日の上昇率上位5を日中だけ売り",
+    "S_YORIZOKO": "【売り】寄り底の大陽線の翌日を日中だけ売り",
+    "S_OVERBOUGHT": "【売り】25日線+20%以上を売り（BNF型の逆）",
+    "S_BREAKDOWN": "【売り】20日安値割れを売り",
 }
 UNAMES = {"U300": "売買代金上位300", "U1000": "上位1000", "Umid": "上位301〜1000（中小型）",
           "Uliq": "売買代金1億円以上", "Uall": "1000万円以上（ほぼ全銘柄）", "Usmall": "1001位以下・1000万円以上（小型株）"}
@@ -84,6 +95,7 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
     masks = st.universe_masks(m)
     mask = masks[uni]
     liquid = masks["Uliq"]
+    masks_all = {"Uall": masks["Uall"]}
     del masks
     if group == "a":
         bv, sv, sma25 = st.sub_signals(m)
@@ -101,8 +113,13 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
 
     month_keys = sorted(set(months))
     out = {}
+    base = masks_all["Uall"] if group in ("d",) else None
     for strat in st.GROUPS[group]:
-        if strat in st.OPEN_CLOSE:
+        if strat in st.SHORTS and uni not in st.SHORT_UNIVERSES:
+            continue
+        if strat in st.NEW_LONG + st.SHORTS:
+            ent = "new"
+        elif strat in st.OPEN_CLOSE:
             ent = None
         elif strat in st.CLASSIC_REV + st.CLASSIC_TREND:
             ent, xf, hold, stop = st.classic(strat, m, mask)
@@ -111,7 +128,9 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
             xf, hold, stop = st.exits_for(strat, m, sv, sma25, tr)
         res = {}
         for slip in SLIPS:
-            if ent is None:
+            if isinstance(ent, str):
+                trades, sret, cnt = st.new_rule(strat, m, mask, base, start_i=si, slippage=slip)
+            elif ent is None:
                 trades, sret, cnt = st.run_open_close(strat, m, mask, start_i=si, slippage=slip)
             else:
                 trades, sret, cnt = st.run_signals(m, ent, xf, hold, start_i=si, slippage=slip, stop=stop)
@@ -177,6 +196,15 @@ def merge() -> dict:
             g2 = r2["halves"]
             pos2 = lambda p, k, g2=g2: (g2[p].get(k) or -1) > 0
             # 2026-12-05 基準変更（ユーザーと合意）：Sharpe の比較をやめ、同じ日に同額で指数を持った場合との差（超過期待値）で判定
+            if strat in st.SHORTS:  # 売り：指数との比較はしない（貸株料込みの期待値だけ）
+                for k in list(row):
+                    if "excess" in k:
+                        row[k] = None
+                g = {"1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct"))}
+                gates[key] = {"gates": g, "passed": bool(all(g.values()))}
+                curves[key] = r1["monthly_equity"]
+                cums[key] = r1.get("cum")
+                continue
             g = {
                 "1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct")),
                 "2_beats_nikkei_both_halves_at_2x": bool(pos2("h1", "excess_nikkei_pct") and pos2("h2", "excess_nikkei_pct")),

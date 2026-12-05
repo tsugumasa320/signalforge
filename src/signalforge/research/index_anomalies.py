@@ -164,7 +164,10 @@ def _cagr(eq: pd.Series) -> float:
     if len(eq) < 2:
         return 0.0
     years = (eq.index[-1] - eq.index[0]).days / 365.25
-    return ((eq.iloc[-1] / eq.iloc[0]) ** (1 / years) - 1) * 100 if years > 0 else 0.0
+    ratio = eq.iloc[-1] / eq.iloc[0]
+    if ratio <= 0:
+        return -100.0
+    return (ratio ** (1 / years) - 1) * 100 if years > 0 else 0.0
 
 
 def _sharpe(eq: pd.Series) -> float:
