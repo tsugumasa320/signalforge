@@ -166,7 +166,7 @@ def metrics(eq: pd.Series, split: pd.Timestamp) -> dict[str, float]:
     first = eq[eq.index < split]
     second = eq[eq.index >= split]
     return {
-        "cagr_pct": round(_cagr(eq), 2),
+        "cagr_pct": round(float(_cagr(eq)), 2),
         "total_return_pct": round((eq.iloc[-1] / eq.iloc[0] - 1) * 100, 2),
         "sharpe": round(_sharpe(eq), 3),
         "max_dd_pct": round(_max_dd(eq), 2),
@@ -205,18 +205,18 @@ def run(df: pd.DataFrame, *, split: str = SPLIT) -> dict[str, Any]:
         r = by_key[(v, SLIPPAGE_GRID[0])]
         r2 = by_key[(v, SLIPPAGE_GRID[1])]
         g = {
-            "1_cagr_beats_buy_hold": r["cagr_pct"] > base["cagr_pct"],
-            "2_both_halves_beat_buy_hold": (
+            "1_cagr_beats_buy_hold": bool(r["cagr_pct"] > base["cagr_pct"]),
+            "2_both_halves_beat_buy_hold": bool(
                 r["first_half_cagr_pct"] > base["first_half_cagr_pct"]
                 and r["second_half_cagr_pct"] > base["second_half_cagr_pct"]
             ),
-            "3_beats_at_2x_slippage": r2["cagr_pct"] > base["cagr_pct"],
-            "4_max_dd_within_5pt": r["max_dd_pct"] >= base["max_dd_pct"] - 5.0,
+            "3_beats_at_2x_slippage": bool(r2["cagr_pct"] > base["cagr_pct"]),
+            "4_max_dd_within_5pt": bool(r["max_dd_pct"] >= base["max_dd_pct"] - 5.0),
         }
         gates[v] = {
             "gates": g,
-            "passed": all(g.values()),
-            "risk_reduction_sharpe_both_halves": (
+            "passed": bool(all(g.values())),
+            "risk_reduction_sharpe_both_halves": bool(
                 r["first_half_sharpe"] > base["first_half_sharpe"]
                 and r["second_half_sharpe"] > base["second_half_sharpe"]
             ),
@@ -258,6 +258,12 @@ def run(df: pd.DataFrame, *, split: str = SPLIT) -> dict[str, Any]:
     }
 
 
+def _json_default(o: Any) -> Any:
+    if hasattr(o, "item"):
+        return o.item()
+    raise TypeError(type(o).__name__)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="1321 time-of-day / seasonality / vol-managed anomaly test")
     ap.add_argument("--start", default=START)
@@ -267,7 +273,7 @@ def main() -> None:
     df = load_1321(args.start)
     doc = run(df, split=args.split)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(doc, ensure_ascii=False, indent=2, default=_json_default) + "\n", encoding="utf-8")
     for r in doc["results"]:
         print(
             f"{r['strategy']:<17} slip {r['slippage_one_way_pct']:.2f}%  CAGR {r['cagr_pct']:+6.2f}%  "
