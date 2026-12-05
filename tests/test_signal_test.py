@@ -96,3 +96,18 @@ def test_run_capital_overnight():
     sig[0, 0] = True
     eq, trades = st.run_capital_overnight(m, sig, np.ones(m.c.shape), start_i=0, slippage=0.0)
     assert trades[0]["pnl"] == pytest.approx(600 * 50) and eq.iloc[1] == pytest.approx(st.CAPITAL + 30000)
+
+
+def test_attach_bench_matches_holding_window():
+    m = _mats([100.0] * 3 + [110.0] * 20)
+    ent = np.zeros(m.c.shape, dtype=bool)
+    ent[0, 0] = True
+    trades, _, _ = st.run_signals(m, ent, None, 3, start_i=0, slippage=0.0)
+    io = np.linspace(100, 122, 23)
+    ic = io + 0.5
+    daily = st.attach_bench(trades, io, ic, "bret_n")
+    t = trades[0]
+    assert t["bret_n"] == pytest.approx(ic[4] / io[1] - 1)
+    assert daily.sum() == pytest.approx(t["bret_n"])
+    h = st.half_stats(trades, m.cal)["all"]
+    assert h["excess_nikkei_pct"] == pytest.approx(t["ret"] - t["bret_n"], abs=1e-4)

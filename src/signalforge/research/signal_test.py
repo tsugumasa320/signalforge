@@ -57,8 +57,11 @@
 分類: 逆張り＝BNF・VOTE3〜5・RSI2・PULL3・DROP7・BBREV、順張り＝DUKE1〜3・TVOTE4〜6・GC・DON20・DON55・MACD・NR7・VOLBRK・MOM、
 その他＝LOW（低位株）
 
-判定（すべて必要）: 前半・後半とも期待値>0（スリッページ2倍で）、前半・後半とも取引PF>1、
-この資産の日次シャープレシオが前半・後半とも1321買い持ちを上回る。
+判定（すべて必要。2026-12-05 変更）: 前半・後半とも、スリッページ2倍で
+①期待値>0 ②1321に対する超過期待値>0 ③TOPIXに対する超過期待値>0。
+（1取引の金額が同じなので「取引PF>1」は「期待値>0」と同じ意味になり、条件から外した。PFは表示だけする）
+超過期待値＝各取引の損益率 −「同じ日・同じタイミングで同額の1321（TOPIX）を持った場合の損益率」の平均。
+（以前の基準「資産の日次シャープレシオが1321を上回る」は、元手の決め方で値が変わるのでやめた）
 5つの対象銘柄×5戦略＝25通りすべてを報告する（良いものだけを選んで載せない）。
 本検証は研究目的で、投資助言ではありません。
 """
@@ -307,14 +310,14 @@ def run_signals(m: Mats, entries: np.ndarray, exit_flag: np.ndarray | None, max_
                     cnt[d] += 1
                     prev = last = float(px)
                 if d - e >= max_hold or (not math.isfinite(px) and d - e >= max_hold + 5):
-                    exit_px, exit_d = last * (1 - slippage), d
+                    exit_px, exit_d, exit_at = last * (1 - slippage), d, "close"
                     sret[d] += -slippage * last / entry if math.isfinite(px) else 0.0
                     break
                 stopped = stop is not None and math.isfinite(px) and px <= entry * (1 - stop)
                 if (stopped or (exit_flag is not None and math.isfinite(px) and exit_flag[d, j])) and d + 1 < n:
                     nx = o[d + 1, j]
                     nx = float(nx) if math.isfinite(nx) and nx > 0 else last
-                    exit_px, exit_d = nx * (1 - slippage), d + 1
+                    exit_px, exit_d, exit_at = nx * (1 - slippage), d + 1, "open"
                     sret[d + 1] += (exit_px - prev) / entry
                     cnt[d + 1] += 1
                     break
@@ -323,7 +326,8 @@ def run_signals(m: Mats, entries: np.ndarray, exit_flag: np.ndarray | None, max_
                 continue
             busy_until = exit_d
             trades.append({"ticker_i": j, "entry_i": e, "exit_i": exit_d, "ret": exit_px / entry - 1,
-                           "pnl": (exit_px / entry - 1) * NOTIONAL, "cost": NOTIONAL})
+                           "pnl": (exit_px / entry - 1) * NOTIONAL, "cost": NOTIONAL,
+                           "entry_at": "open", "exit_at": exit_at})
     return trades, sret, cnt
 
 
@@ -351,6 +355,11 @@ def half_stats(trades: list[dict[str, Any]], cal: pd.DatetimeIndex) -> dict[str,
             "expectancy_pct": round(float(rs.mean()), 5),
             "profit_factor": round(float(w.sum() / -lo.sum()), 3) if len(lo) and lo.sum() < 0 else None,
         }
+        for bk, label in (("bret_n", "excess_nikkei"), ("bret_t", "excess_topix")):
+            ex = [t["ret"] - t[bk] for t in trades if bk in t and t[bk] is not None and sel(cal[t["exit_i"]])]
+            if ex:
+                out[name][f"{label}_pct"] = round(float(np.mean(ex)), 5)
+                out[name][f"{label}_win_rate"] = round(float(np.mean(np.asarray(ex) > 0)), 4)
     return out
 
 
@@ -435,6 +444,7 @@ def run_open_close(strategy: str, m: Mats, mask: np.ndarray, *, start_i: int, sl
             # 判断は前日終値で決まる対象銘柄と、当日の寄り値
             sig = _b(o <= pc * thr) & shift(mask.astype(np.float32), 1).astype(bool) & _b(h > l) & ~glitch(m)
             ent_px, ex_px, lag = o, c, 0
+            timing = ("open", "close")
         else:
             pos = (c - l) / (h - l)
             r1 = c / pc - 1
@@ -444,6 +454,7 @@ def run_open_close(strategy: str, m: Mats, mask: np.ndarray, *, start_i: int, sl
                 sig = _b((r1 <= -0.05) & (pos <= 0.1))
             sig = sig & mask & _b(h > l) & ~glitch(m)
             ent_px, ex_px, lag = c, np.vstack([o[1:], np.full((1, o.shape[1]), np.nan, dtype=np.float32)]), 1
+            timing = ("close", "open")
     sret = np.zeros(n)
     cnt = np.zeros(n)
     trades: list[dict[str, Any]] = []
@@ -458,7 +469,8 @@ def run_open_close(strategy: str, m: Mats, mask: np.ndarray, *, start_i: int, sl
         r = ex / ent - 1
         sret[i + lag] += r
         cnt[i + lag] += 1
-        trades.append({"ticker_i": int(j), "entry_i": int(i), "exit_i": int(i + lag), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL})
+        trades.append({"ticker_i": int(j), "entry_i": int(i), "exit_i": int(i + lag), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL,
+                       "entry_at": timing[0], "exit_at": timing[1]})
     trades.sort(key=lambda t: (t["exit_i"], t["ticker_i"]))
     return trades, sret, cnt
 
@@ -639,3 +651,50 @@ def run_capital_overnight(m: Mats, sig: np.ndarray, score: np.ndarray, *, start_
             trades.append({"ticker_i": int(j), "entry_i": i, "exit_i": i + 1, "pnl": pnl, "cost": sh * fill, "ret": proceeds / (sh * fill) - 1})
         cash += pnl_total
     return pd.Series(eq[start_i:], index=m.cal[start_i:]).dropna(), trades
+
+
+# --- 指数との比較（2026-12-05 追加）：同じ日に同じ金額で指数（1321 / TOPIX）を持った場合と比べる ---
+def bench_arrays(m: Mats, df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """指数ETFの始値・終値を m.cal にそろえる（無い日は前の値で埋める）。"""
+    o = df["open"].reindex(m.cal).ffill().to_numpy(dtype=float)
+    c = df["close"].reindex(m.cal).ffill().to_numpy(dtype=float)
+    return o, c
+
+
+def attach_bench(trades: list[dict[str, Any]], io: np.ndarray, ic: np.ndarray, key: str, *, daily: bool = True) -> np.ndarray | None:
+    """各取引に、同じタイミングで同額の指数を持った場合の損益率（trades[key]）を付ける。
+    daily=True なら日次損益（1取引＝1、買値に対する値動き）も返す。"""
+    n = len(ic)
+    if not trades:
+        return np.zeros(n) if daily else None
+    e = np.array([t["entry_i"] for t in trades])
+    x = np.array([t["exit_i"] for t in trades])
+    e_open = np.array([t.get("entry_at", "open") == "open" for t in trades])
+    x_close = np.array([t.get("exit_at", "close") == "close" for t in trades])
+    px_in = np.where(e_open, io[e], ic[e])
+    px_out = np.where(x_close, ic[x], io[x])
+    ok = np.isfinite(px_in) & np.isfinite(px_out) & (px_in > 0)
+    r = np.where(ok, px_out / np.where(ok, px_in, 1.0) - 1, np.nan)
+    for t, v in zip(trades, r, strict=True):
+        t[key] = None if not np.isfinite(v) else float(v)
+    if not daily:
+        return None
+    w = np.where(ok, 1.0 / np.where(ok, px_in, 1.0), 0.0)
+    out = np.zeros(n)
+    dc = np.zeros(n)
+    dc[1:] = np.diff(ic)
+    # 引けから引けの値動きを足す区間：始まり＝寄りで買えば e+1、引けで買えば e+1。終わり＝引けで売れば x、寄りで売れば x-1
+    start = e + 1
+    end = np.where(x_close, x, x - 1)
+    act = np.zeros(n + 1)
+    valid = end >= start
+    np.add.at(act, start[valid], w[valid])
+    np.add.at(act, end[valid] + 1, -w[valid])
+    out += dc * np.cumsum(act)[:n]
+    # 寄りで買った日の寄り→引け
+    np.add.at(out, e[e_open], (w * (ic[e] - io[e]))[e_open])
+    # 寄りで売った日の前日引け→寄り
+    xo = ~x_close
+    prev_c = ic[np.maximum(x - 1, 0)]
+    np.add.at(out, x[xo], (w * (io[x] - prev_c))[xo])
+    return np.nan_to_num(out)

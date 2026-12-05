@@ -91,6 +91,15 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
     else:
         bv = sv = sma25 = tr = None
     si = int(np.searchsorted(m.cal.values, np.datetime64(st.START)))
+    bn = st.bench_arrays(m, ia.load_1321())
+    bt = st.bench_arrays(m, ia.load_topix())
+    months = m.cal[si:].strftime("%Y-%m")
+
+    def monthly_cum(daily: np.ndarray) -> list[float]:
+        cum = pd.Series(np.cumsum(daily[si:]) * st.NOTIONAL / 1e4, index=months)
+        return [round(float(v), 1) for v in cum.groupby(level=0).last().to_numpy()]
+
+    month_keys = sorted(set(months))
     out = {}
     for strat in st.GROUPS[group]:
         if strat in st.OPEN_CLOSE:
@@ -106,6 +115,8 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
                 trades, sret, cnt = st.run_open_close(strat, m, mask, start_i=si, slippage=slip)
             else:
                 trades, sret, cnt = st.run_signals(m, ent, xf, hold, start_i=si, slippage=slip, stop=stop)
+            dn = st.attach_bench(trades, *bn, "bret_n", daily=slip == SLIPS[0])
+            dt = st.attach_bench(trades, *bt, "bret_t", daily=slip == SLIPS[0])
             if slip == SLIPS[2]:
                 res[str(slip)] = {"halves": st.half_stats(trades, m.cal)}
                 continue
@@ -114,6 +125,7 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
                  "total_pnl": round(float(curve.iloc[-1] - need), 0),
                  "avg_open_positions": round(float(cnt[si:].mean()), 1), "max_open_positions": int(cnt[si:].max())}
             if slip == SLIPS[0]:
+                r["cum"] = {"m": month_keys, "s": monthly_cum(sret), "n": monthly_cum(dn), "t": monthly_cum(dt)}
                 for t in trades:
                     t["ticker"] = m.tickers[t.pop("ticker_i")]
                 rep = iz.report(curve, trades, initial=need, cal=m.cal)
@@ -134,7 +146,7 @@ def merge() -> dict:
     bm = ia.metrics(bench, st.SPLIT)
     tp = ia.load_topix()
     topix = 3_000_000.0 * tp["close"] / tp["close"].iloc[0]
-    rows, gates = [], {}
+    rows, gates, cums = [], {}, {}
     curves = {"1321_buy_hold": iz.monthly_equity(bench), "topix_buy_hold": iz.monthly_equity(topix)}
     for uni in st.UNIVERSES:
         d = {}
@@ -151,6 +163,9 @@ def merge() -> dict:
                    "h1_expectancy_pct": h["h1"].get("expectancy_pct"), "h2_expectancy_pct": h["h2"].get("expectancy_pct"),
                    "h1_profit_factor": h["h1"].get("profit_factor"), "h2_profit_factor": h["h2"].get("profit_factor"),
                    "expectancy_2x_pct": r2["halves"]["all"].get("expectancy_pct"),
+                   **{f"{p}_{k}": h[p].get(f"{k}_pct") for p in ("all", "h1", "h2") for k in ("excess_nikkei", "excess_topix")},
+                   "excess_nikkei_win_rate": h["all"].get("excess_nikkei_win_rate"),
+                   **{f"x2_{p}_{k}": r2["halves"][p].get(f"{k}_pct") for p in ("h1", "h2") for k in ("excess_nikkei", "excess_topix")},
                    "expectancy_slip030_pct": res[str(SLIPS[2])]["halves"]["all"].get("expectancy_pct"),
                    "h1_expectancy_slip030_pct": res[str(SLIPS[2])]["halves"]["h1"].get("expectancy_pct"),
                    "h2_expectancy_slip030_pct": res[str(SLIPS[2])]["halves"]["h2"].get("expectancy_pct"),
@@ -160,14 +175,16 @@ def merge() -> dict:
                    **{f"curve_{k}": v for k, v in r1["curve"].items()}}
             rows.append(row)
             g2 = r2["halves"]
+            pos2 = lambda p, k, g2=g2: (g2[p].get(k) or -1) > 0
+            # 2026-12-05 基準変更（ユーザーと合意）：Sharpe の比較をやめ、同じ日に同額で指数を持った場合との差（超過期待値）で判定
             g = {
-                "1_expectancy_positive_both_halves_at_2x": bool((g2["h1"].get("expectancy_pct") or -1) > 0 and (g2["h2"].get("expectancy_pct") or -1) > 0),
-                "2_trade_pf_above_1_both_halves": bool((h["h1"].get("profit_factor") or 0) > 1 and (h["h2"].get("profit_factor") or 0) > 1),
-                "3_curve_sharpe_beats_1321_both_halves": bool(r1["curve"]["first_half_sharpe"] > bm["first_half_sharpe"]
-                                                              and r1["curve"]["second_half_sharpe"] > bm["second_half_sharpe"]),
+                "1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct")),
+                "2_beats_nikkei_both_halves_at_2x": bool(pos2("h1", "excess_nikkei_pct") and pos2("h2", "excess_nikkei_pct")),
+                "3_beats_topix_both_halves_at_2x": bool(pos2("h1", "excess_topix_pct") and pos2("h2", "excess_topix_pct")),
             }
             gates[key] = {"gates": g, "passed": bool(all(g.values()))}
             curves[key] = r1["monthly_equity"]
+            cums[key] = r1.get("cum")
     return {
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -176,6 +193,7 @@ def merge() -> dict:
         "results": rows,
         "gates": gates,
         "monthly_equity": curves,
+        "cum_vs_index": cums,
         "names": NAMES,
         "universe_names": UNAMES,
         "method": {"doc": st.__doc__, "slippage": list(SLIPS)},
