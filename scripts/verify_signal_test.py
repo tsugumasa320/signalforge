@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,6 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from signalforge.research import index_anomalies as ia
 from signalforge.research import izanami_report as iz
+from signalforge.research import robustness as rb
 from signalforge.research import signal_test as st
 from signalforge.research import xsec_batch as xb
 
@@ -59,6 +61,7 @@ NAMES = {
     "PRICE52": "52週高値に近い10銘柄（月次）",
     "HIGHVOL": "出来高が50日で最大の日に買い（20日）",
     "S_STOPHIGH": "【売り】ストップ高の翌日を日中だけ売り",
+    "S_HICLOSE10": "【売り】高値引け+10%以上の翌日を日中だけ売り",
     "S_TOPGAIN": "【売り】前日の上昇率上位5を日中だけ売り",
     "S_YORIZOKO": "【売り】寄り底の大陽線の翌日を日中だけ売り",
     "S_OVERBOUGHT": "【売り】25日線+20%以上を売り（BNF型の逆）",
@@ -88,6 +91,12 @@ def load() -> st.Mats:
     cal = pd.DatetimeIndex(sorted(set().union(*[f.index for f in frames.values()])))
     m = st.Mats(frames, cal)
     frames.clear()
+    ca = Path(os.environ.get("SIGNALFORGE_DATA_DIR", ROOT / "data")) / "universe" / "corporate_actions.json"
+    if ca.exists():
+        n = m.apply_corporate_actions(json.loads(ca.read_text())["tickers"])
+        print(f"分割・併合の履歴を {n} 件使って当時の株価に戻しました", flush=True)
+    else:
+        print("※ data/universe/corporate_actions.json がないため、株価は分割調整後のまま（単元・株価水準の判定に偏りあり）", flush=True)
     return m
 
 
@@ -106,6 +115,10 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
     bn = st.bench_arrays(m, ia.load_1321())
     bt = st.bench_arrays(m, ia.load_topix())
     months = m.cal[si:].strftime("%Y-%m")
+    # 指数の日次リターン（終値→終値）。α の回帰に使う
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ret_n = np.r_[np.nan, bn[1][1:] / bn[1][:-1] - 1][si:]
+        ret_t = np.r_[np.nan, bt[1][1:] / bt[1][:-1] - 1][si:]
 
     def monthly_cum(daily: np.ndarray) -> list[float]:
         cum = pd.Series(np.cumsum(daily[si:]) * st.NOTIONAL / 1e4, index=months)
@@ -140,7 +153,11 @@ def run_universe(m: st.Mats, uni: str, group: str) -> dict:
                 res[str(slip)] = {"halves": st.half_stats(trades, m.cal)}
                 continue
             curve, need = st.pnl_curve(m, sret, cnt, si)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                book = np.where(cnt[si:] > 0, sret[si:] / cnt[si:], np.nan)  # 保有中の銘柄の平均日次リターン（資金の大きさに依らない）
+            alpha = {"nikkei": rb.capm_alpha(book, ret_n), "topix": rb.capm_alpha(book, ret_t)}
             r = {"halves": st.half_stats(trades, m.cal), "curve": ia.metrics(curve, st.SPLIT), "required_capital": need,
+                 "alpha": alpha, "sharpe_stats": rb.sharpe_stats(book),
                  "total_pnl": round(float(curve.iloc[-1] - need), 0),
                  "avg_open_positions": round(float(cnt[si:].mean()), 1), "max_open_positions": int(cnt[si:].max())}
             if slip == SLIPS[0]:
@@ -165,7 +182,7 @@ def merge() -> dict:
     bm = ia.metrics(bench, st.SPLIT)
     tp = ia.load_topix()
     topix = 3_000_000.0 * tp["close"] / tp["close"].iloc[0]
-    rows, gates, cums = [], {}, {}
+    rows, gates, cums, stats = [], {}, {}, {}
     curves = {"1321_buy_hold": iz.monthly_equity(bench), "topix_buy_hold": iz.monthly_equity(topix)}
     for uni in st.UNIVERSES:
         d = {}
@@ -195,24 +212,39 @@ def merge() -> dict:
             rows.append(row)
             g2 = r2["halves"]
             pos2 = lambda p, k, g2=g2: (g2[p].get(k) or -1) > 0
-            # 2026-12-05 基準変更（ユーザーと合意）：Sharpe の比較をやめ、同じ日に同額で指数を持った場合との差（超過期待値）で判定
-            if strat in st.SHORTS:  # 売り：指数との比較はしない（貸株料込みの期待値だけ）
-                for k in list(row):
-                    if "excess" in k:
-                        row[k] = None
-                g = {"1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct"))}
-                gates[key] = {"gates": g, "passed": bool(all(g.values()))}
-                curves[key] = r1["monthly_equity"]
-                cums[key] = r1.get("cum")
-                continue
+            a2 = r2.get("alpha") or {}
+            row.update({"alpha_topix_annual": (r1.get("alpha") or {}).get("topix", {}).get("alpha_annual"),
+                        "alpha_topix_t": (r1.get("alpha") or {}).get("topix", {}).get("t"),
+                        "alpha_nikkei_annual": (r1.get("alpha") or {}).get("nikkei", {}).get("alpha_annual"),
+                        "alpha_nikkei_t": (r1.get("alpha") or {}).get("nikkei", {}).get("t"),
+                        "beta_topix": (r1.get("alpha") or {}).get("topix", {}).get("beta"),
+                        "x2_alpha_topix_t": a2.get("topix", {}).get("t"), "x2_alpha_nikkei_t": a2.get("nikkei", {}).get("t")})
+            stats[key] = r1.get("sharpe_stats")
+            # 2026-12-05 基準変更（調査に基づく。docs/research_standards.md）：
+            #  ① コスト2倍でも前半・後半とも期待値がプラス
+            #  ② コスト2倍でも、TOPIX・1321（日経平均）それぞれに対する α の t値が 3.0 以上（Harvey, Liu & Zhu 2016）
+            #  ③ 試行回数で割り引いた Sharpe（DSR）が 0.95 以上（Bailey & López de Prado 2014）← 下でまとめて計算
             g = {
                 "1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct")),
-                "2_beats_nikkei_both_halves_at_2x": bool(pos2("h1", "excess_nikkei_pct") and pos2("h2", "excess_nikkei_pct")),
-                "3_beats_topix_both_halves_at_2x": bool(pos2("h1", "excess_topix_pct") and pos2("h2", "excess_topix_pct")),
+                "2_alpha_t3_vs_topix_and_nikkei_at_2x": bool((a2.get("topix", {}).get("t") or -9) >= 3.0
+                                                            and (a2.get("nikkei", {}).get("t") or -9) >= 3.0),
             }
-            gates[key] = {"gates": g, "passed": bool(all(g.values()))}
+            gates[key] = {"gates": g, "passed": False}
             curves[key] = r1["monthly_equity"]
             cums[key] = r1.get("cum")
+    # ③ DSR：試行回数 N はこの表の通り数＋これまでのロバスト性・パラメータ調整の試行
+    prior = 0
+    rob_path = ROOT / "data/published/robustness_verification.json"
+    if rob_path.exists():
+        prior = int(json.loads(rob_path.read_text()).get("n_trials") or 0)
+    n_trials = len(rows) + prior
+    srs = [v["sr"] for v in stats.values() if v]
+    for row in rows:
+        d = rb.dsr_from_stats(stats.get(row["key"]), n_trials, srs)
+        row["dsr"] = d
+        g = gates[row["key"]]["gates"]
+        g["3_dsr_at_least_0_95"] = bool(d is not None and d >= 0.95)
+        gates[row["key"]]["passed"] = bool(all(g.values()))
     return {
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -224,7 +256,8 @@ def merge() -> dict:
         "cum_vs_index": cums,
         "names": NAMES,
         "universe_names": UNAMES,
-        "method": {"doc": st.__doc__, "slippage": list(SLIPS)},
+        "method": {"doc": st.__doc__, "slippage": list(SLIPS), "n_trials": n_trials,
+                   "gates": "①コスト2倍でも前半・後半とも期待値>0 ②コスト2倍でも TOPIX・1321 に対する α の t値≥3.0（Newey-West 5日） ③DSR≥0.95"},
         "disclaimer": "本検証は研究目的で、投資助言ではありません。",
     }
 

@@ -3,9 +3,8 @@
 データは data/published の JSON から作って HTML に埋め込む（外部ライブラリなし。グラフは素の SVG）。
 - signal_test_verification.json   : 資金を考えないシグナル検証（全戦略×対象銘柄）
 - robustness_verification.json    : ロバスト性の3項目（PBO・DSR・損益分岐コスト）
-- capital_all_verification.json   : 投資信託方式（300万円・最大10銘柄・1株単位）と TOPIX・1321 の持ちっぱなし
-- short_overlay_verification.json : TOPIX持ちっぱなし＋当日決済の空売り
-- data/paper/forward_tests/*.json : フォワード口座。同じルールのバックテストの基準価額の後ろにつなげて描く
+- data/paper/forward_tests/*.json : フォワード口座。決済済みの取引を「1取引100万円」に直し、同じルールのバックテストの線の後ろにつなげる
+（2026-12-05 ユーザーの判断で、資金ありの検証（投資信託方式）は画面から外し、資金を考えない検証だけにした）
 """
 from __future__ import annotations
 
@@ -61,57 +60,49 @@ def _season(curves: dict[str, dict[str, float]]) -> list[dict[str, Any]]:
              "n": len(v)} for v in (by[m] for m in range(1, 13))]
 
 
-def _fund_row(key: str, name: str, uni: str, style: str, mt: dict[str, Any], fund: dict[str, Any], *,
-              x2: float | None, passed: bool | None, gates: dict[str, bool] | None, trades: dict[str, Any] | None) -> dict[str, Any]:
-    nav = fund.get("nav", {})
-    return {"key": key, "name": name, "uni": uni, "style": style, "pass": passed, "gates": gates,
-            "cagr": mt.get("cagr_pct"), "h1": mt.get("first_half_cagr_pct"), "h2": mt.get("second_half_cagr_pct"),
-            "sh": mt.get("sharpe"), "pf": mt.get("profit_factor_daily"), "dd": mt.get("max_dd_pct"), "x2": x2,
-            "ex": _r(fund.get("excess_annual")), "te": _r(fund.get("tracking_error")), "ir": fund.get("information_ratio"),
-            "beta": fund.get("beta"), "won": fund.get("years_won"), "ny": len(fund.get("years", [])),
-            "r1": fund.get("ret_1y"), "r3": fund.get("ret_3y"), "r5": fund.get("ret_5y"), "r10": fund.get("ret_10y"),
-            "years": [[y["year"], _r(y["fund"]), _r(y["bench"])] for y in fund.get("years", [])],
-            "trades": (trades or {}).get("trades"), "win": (trades or {}).get("win_rate"), "tpf": (trades or {}).get("profit_factor"),
-            "m": list(nav), "v": list(nav.values())}
+def _forward_cum(rows_keys: set[str]) -> dict[str, Any]:
+    """フォワード口座の決済済みの取引を「1取引100万円」に直した損益の累計（万円）。バックテストの線の後ろにつなげる。"""
+    fw = _forward_books_raw()
+    link = dict(FORWARD_MAP)
+    for name, d in fw.items():
+        if d.get("backtest_key"):
+            link[d["backtest_key"]] = name
+    out = {}
+    for key, name in link.items():
+        d = fw.get(name)
+        if d is None or key not in rows_keys:
+            continue
+        rets, open_cost = [], {}
+        for f in d.get("fills", []):
+            if f.get("side") == "buy":
+                open_cost[f["ticker"]] = open_cost.get(f["ticker"], 0.0) + float(f["shares"]) * float(f["price"]) * 1.00105
+            elif f.get("side") == "sell" and f.get("pnl") is not None and open_cost.get(f["ticker"]):
+                rets.append((f["date"], float(f["pnl"]) / open_cost.pop(f["ticker"])))
+            elif f.get("side") == "short_open_cover_close" and f.get("pnl") is not None:
+                rets.append((f["date"], float(f["pnl"]) / (float(f["shares"]) * float(f["entry"]))))
+        days = [e["date"] for e in d.get("equity", [])]
+        if not days:
+            continue
+        by_day: dict[str, float] = {}
+        for day, r in rets:
+            by_day[day] = by_day.get(day, 0.0) + r * 100  # 万円（1取引100万円）
+        cum, v = 0.0, []
+        for day in days:
+            cum += by_day.get(day, 0.0)
+            v.append(round(cum, 1))
+        out[key] = {"label": d.get("label", name), "start": d.get("start_date"), "d": days, "v": v, "n": len(rets)}
+    return out
 
 
-def build_fund() -> dict[str, Any]:
-    """投資信託方式の結果（(b) 空き資金TOPIX＝sweep、(a) 現金＝cash）と空売り上乗せ、ベンチマーク。"""
-    cap = _load("capital_all_verification.json") or {}
-    ov = _load("short_overlay_verification.json") or {}
-    sig = _load("signal_test_verification.json") or {}
-    names = {r["key"]: r for r in sig.get("results", [])}
-    rows: dict[str, list[dict[str, Any]]] = {"sweep": [], "cash": []}
-    for r in cap.get("results", []):
-        g = cap.get("gates", {}).get(r["key"], {})
-        n = names.get(r["key"], {})
-        uni = r.get("universe_name") or n.get("universe_name", "")
-        for mode in ("sweep", "cash"):
-            mt = r[mode]
-            rows[mode].append(_fund_row(r["key"], r["name"], uni, r.get("style") or n.get("style", "その他"), mt, mt.get("fund", {}),
-                                        x2=r.get("sweep_2x_cagr_pct") if mode == "sweep" else None,
-                                        passed=bool(g.get("passed")) if mode == "sweep" else None,
-                                        gates=g.get("gates") if mode == "sweep" else None,
-                                        trades={k: r["cash"].get(k) for k in ("trades", "win_rate", "profit_factor")}))
-    uni_names = {"U300": "上位300", "U1000": "上位1000"}
-    for r in ov.get("results", []):
-        row = _fund_row(r["key"], r["name"], uni_names.get(r["universe"], r["universe"]), "空売り上乗せ", r["metrics"], r["fund"],
-                        x2=r["metrics_2x"].get("cagr_pct"), passed=r["passed"], gates=r["gates"], trades=r.get("trades"))
-        rows["sweep"].append(row)
-        rows["cash"].append(row)
-    bench = {}
-    for key, lab in (("topix_buy_hold", "TOPIX"), ("1321_buy_hold", "1321")):
-        b = cap.get("benchmarks", {}).get(key)
-        if b:
-            bench[lab] = _fund_row(lab, f"{lab}を持ちっぱなし", "—", "指数", b, b.get("fund", {}), x2=None, passed=None, gates=None, trades=None)
-    fw = _forward_books()
-    link = {k: v for k, v in FORWARD_MAP.items()}
-    for name, b in fw.items():
-        if b.get("bt"):
-            link[b["bt"]] = name
-    forward = {k: fw[v] for k, v in link.items() if v in fw and fw[v]["d"]}
-    return {"rows": rows, "bench": bench, "forward": forward, "doc": cap.get("doc", ""),
-            "n": len(cap.get("results", [])) + len(ov.get("results", []))}
+def _forward_books_raw() -> dict[str, Any]:
+    out = {}
+    for f in sorted(Path("data/paper/forward_tests").glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        out[d.get("strategy", f.stem)] = d
+    return out
 
 
 def build_data() -> dict[str, Any]:
@@ -132,6 +123,10 @@ def build_data() -> dict[str, Any]:
             "exn1": _r(r.get("h1_excess_nikkei"), 5), "exn2": _r(r.get("h2_excess_nikkei"), 5),
             "ext1": _r(r.get("h1_excess_topix"), 5), "ext2": _r(r.get("h2_excess_topix"), 5),
             "exwin": _r(r.get("excess_nikkei_win_rate"), 4),
+            "at": r.get("alpha_topix_t"), "an": r.get("alpha_nikkei_t"), "aa": r.get("alpha_topix_annual"),
+            "aan": r.get("alpha_nikkei_annual"), "beta": r.get("beta_topix"), "at2": r.get("x2_alpha_topix_t"),
+            "an2": r.get("x2_alpha_nikkei_t"), "dsr": r.get("dsr"), "e2x": _r(r.get("expectancy_2x_pct"), 5),
+            "dd": r.get("curve_max_dd_pct"), "gates": g.get("gates"),
         })
     cum = {k: v for k, v in (sig.get("cum_vs_index") or {}).items() if v}
     season = {}
@@ -144,9 +139,9 @@ def build_data() -> dict[str, Any]:
         "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "period": "2016-12-01〜（直近10年）",
         "bench": {"sh1": b.get("first_half_sharpe"), "sh2": b.get("second_half_sharpe"), "sh": b.get("sharpe")},
-        "rows": rows, "cum": cum, "fund": build_fund(), "n_trials_signal": len(rows),
+        "rows": rows, "cum": cum, "forward": _forward_cum({r["key"] for r in rows}), "n_trials_signal": len(rows),
         "season": season, "robust": rob.get("targets", {}), "criteria": rob.get("criteria", {}),
-        "n_trials": (rob.get("n_trials") or 0) + len(rows) + 2 * len((_load("capital_all_verification.json") or {}).get("results", [])),
+        "n_trials": (sig.get("method") or {}).get("n_trials") or ((rob.get("n_trials") or 0) + len(rows)),
     }
 
 
@@ -282,74 +277,6 @@ function barChart(target, cats, series, {title='', fmt=v => pct(v,1)}={}) {
   draw();
 }
 
-// ---- tab 1: 投資信託方式（基準価額。バックテストの後ろにフォワードをつなげる）
-const F = D.fund, FB = F.bench;
-let fSel = null;
-const isLog = () => document.getElementById('fd-log').checked;
-const pc = (x, d=1) => x == null ? '—' : Number(x).toFixed(d) + '%';
-// フォワード口座の資産を、開始月の直前のバックテスト基準価額につなげる
-function withForward(r) {
-  const f = F.forward[r.key];
-  if (!f || !f.d.length) return {bt: {m: r.m, v: r.v}, fw: null};
-  const cut = f.d[0].slice(0, 7);
-  const m = [], v = [];
-  r.m.forEach((mm, i) => { if (mm < cut) { m.push(mm); v.push(r.v[i]); } });
-  const base = v.length ? v[v.length-1] : 10000, f0 = f.v[0] || 1;
-  return {bt: {m, v}, fw: {m: [m.length ? m[m.length-1] + '-28' : f.d[0], ...f.d], v: [base, ...f.v.map(x => x / f0 * base)], start: f.d[0], label: f.label}};
-}
-function fRows() {
-  const mode = document.getElementById('fd-mode').value, uni = document.getElementById('fd-uni').value;
-  const onlyPass = document.getElementById('fd-pass').checked, q = document.getElementById('fd-q').value.trim();
-  const st = new Set([...document.querySelectorAll('.fd-style:checked')].map(x => x.value));
-  return F.rows[mode].filter(r => st.has(r.style) && (!uni || r.uni === uni) && (!onlyPass || r.pass) && (!q || r.name.includes(q)));
-}
-function benchLines(m) {
-  const pick = (b, color) => ({m: b.m, v: b.v, color});
-  return [FB['1321'] && pick(FB['1321'], '#94a3b8'), FB['TOPIX'] && pick(FB['TOPIX'], '#eab308')].filter(Boolean);
-}
-function renderFundTiles() {
-  const key = document.getElementById('fd-sort').value;
-  const rows = fRows().sort((a,b) => (b[key] ?? -1e9) - (a[key] ?? -1e9));
-  document.getElementById('fd-count').textContent = `${rows.length} 通り（合格 ${rows.filter(r=>r.pass).length}）`;
-  const box = document.getElementById('fd-tiles'); box.innerHTML = '';
-  const benchTiles = Object.values(FB).map(b => ({...b, isBench: true}));
-  [...benchTiles, ...rows].forEach(r => {
-    const {bt, fw} = withForward(r);
-    const t = el('div', {class:'tile' + (fSel === r.key ? ' on' : '') + (r.isBench ? ' bench' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4>
-      <div class="sub">${r.uni}${r.pass ? ' <span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}</div>
-      ${spark({...bt, color: r.isBench ? '#475569' : '#2563eb'}, r.isBench ? [] : benchLines(), fw, {log: isLog()})}
-      <div class="st"><span>年率 <b class="${r.cagr > (FB.TOPIX||{}).cagr ? 'p' : 'n'}">${pc(r.cagr)}</b></span><span>対TOPIX <b class="${r.ex>0?'p':'n'}">${pct(r.ex,1)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span><span>PF <b>${num(r.pf)}</b></span><span>最大DD <b>${pc(r.dd,0)}</b></span><span>勝ち年 <b>${r.won ?? '—'}/${r.ny}</b></span></div>`);
-    t.onclick = () => { fSel = r.key; showFund(r); renderFundTiles(); };
-    box.appendChild(t);
-  });
-}
-function showFund(r) {
-  const box = document.getElementById('fd-detail'), {bt, fw} = withForward(r);
-  let peak = -Infinity; const dd = r.v.map(v => { peak = Math.max(peak, v); return (v / peak - 1); });
-  const T = FB.TOPIX || {}, N = FB['1321'] || {};
-  const per = [['1年', 'r1'], ['3年（年率）', 'r3'], ['5年（年率）', 'r5'], ['10年（年率）', 'r10']].map(([l,k]) => `<tr><td class="l">${l}</td><td class="${cls(r[k])}">${pct(r[k])}</td><td>${pct(T[k])}</td><td>${pct(N[k])}</td><td class="${cls(r[k]-T[k])}">${r[k]==null||T[k]==null?'—':pct(r[k]-T[k])}</td></tr>`).join('');
-  const yrs = r.years.map(([y,f,b]) => `<tr><td class="l">${y}</td><td class="${cls(f)}">${pct(f)}</td><td>${pct(b)}</td><td class="${cls(f-b)}">${pct(f-b)}</td><td>${f > b ? '○' : '×'}</td></tr>`).join('');
-  const gl = {'1_cagr_beats_both':'全期間でTOPIX・1321に勝つ','2_both_halves_beat_both':'前半・後半とも両方に勝つ','3_beats_both_at_2x':'コスト2倍でも勝つ','4_max_dd_within_5pt':'最大DDが指数より5pt以上深くない'};
-  const gates = r.gates ? Object.entries(r.gates).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}">${v?'○':'×'} ${gl[k]||k}</span>`).join(' ') : '';
-  box.innerHTML = `<div class="ex-card"><h3>${r.name} <span class="mut">／ ${r.uni}</span> ${r.pass?'<span class="badge ok">合格</span>':''}</h3><p>${gates}</p>
-   <div class="ex-grid">${[['年率（全期間）',pc(r.cagr)],['前半／後半',pc(r.h1)+'／'+pc(r.h2)],['コスト2倍の年率',pc(r.x2)],['Sharpe',num(r.sh)],['PF（日次）',num(r.pf)],['最大DD',pc(r.dd)],['対TOPIXの超過（年率）',pct(r.ex)],['トラッキングエラー',pct(r.te)],['インフォメーションレシオ',num(r.ir)],['β（TOPIX）',num(r.beta)],['TOPIXに勝った年',(r.won??'—')+'/'+r.ny],['取引回数／勝率',r.trades==null?'—':r.trades.toLocaleString()+'回／'+pct(r.win)]].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
-   <div id="fd-chart"></div><div id="fd-dd"></div>
-   <div class="ex-grid" style="grid-template-columns:1fr 1fr;align-items:start">
-    <div><h4>期間別リターン（投資信託の表示と同じ）</h4><table class="ex-table"><tr><th class="l">期間</th><th>戦略</th><th>TOPIX</th><th>1321</th><th>対TOPIX</th></tr>${per}</table></div>
-    <div><h4>年ごとのリターン（対TOPIX）</h4><div class="ex-wrap" style="max-height:300px"><table class="ex-table"><tr><th class="l">年</th><th>戦略</th><th>TOPIX</th><th>差</th><th>勝ち</th></tr>${yrs}</table></div></div>
-   </div>
-   <p class="ex-note">基準価額は開始時を1万円とした月末の値（ドローダウンも月末の値で計算するため、日次の最大DDより浅く見えます）。${fw ? `青い背景の部分が ${fw.start} からのフォワードテスト（実際に毎日記録している口座）で、開始月の直前のバックテストの値につなげています。` : 'フォワードテストが始まると、この線の後ろに続けて描かれます。'}</p></div>`;
-  const ser = [{name:'戦略（バックテスト）', m:bt.m, v:bt.v, color:'#3b82f6'}];
-  if (fw) ser.push({name:'戦略（フォワード）', m:fw.m.map(x => x.slice(0,7)), v:fw.v, color:'#22c55e'});
-  if (!r.isBench) { if (N.m) ser.push({name:'1321を持ちっぱなし', m:N.m, v:N.v, color:'#94a3b8'}); if (T.m) ser.push({name:'TOPIXを持ちっぱなし', m:T.m, v:T.v, color:'#eab308'}); }
-  lineChart(document.getElementById('fd-chart'), ser, {title:'基準価額（開始時＝1万円）' + (isLog() ? '・対数目盛' : ''), yfmt: v => Math.round(v).toLocaleString(), log: isLog()});
-  const tdd = (b) => { let p = -Infinity; return b.v.map(v => { p = Math.max(p, v); return v / p - 1; }); };
-  const dser = [{name:'戦略', m:r.m, v:dd, color:'#ef4444'}];
-  if (!r.isBench && T.m) dser.push({name:'TOPIX', m:T.m, v:tdd(T), color:'#eab308'});
-  lineChart(document.getElementById('fd-dd'), dser, {title:'ドローダウン（高値からの下落率）', yfmt: v => pct(v,0), zero:true});
-  box.scrollIntoView({behavior:'smooth', block:'start'});
-}
-
 // ---- tab 1B: 戦略のタイル（同じ日に同額で1321・TOPIXを持った場合の線を重ねる）
 let tileSel = null;
 const fStyle = new Set(['逆張り','順張り','寄り引け','その他','売り']);
@@ -357,35 +284,51 @@ function filtered() {
   const uni = document.getElementById('f-uni').value, onlyPass = document.getElementById('f-pass').checked, q = document.getElementById('f-q').value.trim();
   return D.rows.filter(r => fStyle.has(r.style) && (!uni || r.uni === uni) && (!onlyPass || r.pass) && (!q || r.name.includes(q)));
 }
+// フォワードの「1取引100万円の損益の累計」を、開始月の直前のバックテストの値につなげる
+function fwSeries(key, c) {
+  const f = D.forward[key]; if (!f || !f.d.length) return {bt: c, fw: null};
+  const cut = f.d[0].slice(0, 7), idx = c.m.filter(m => m < cut).length;
+  const bt = {m: c.m.slice(0, idx), s: c.s.slice(0, idx), n: c.n.slice(0, idx), t: c.t.slice(0, idx)};
+  const base = idx ? c.s[idx-1] : 0;
+  return {bt, fw: {m: [idx ? c.m[idx-1] + '-28' : f.d[0], ...f.d], v: [base, ...f.v.map(v => base + v)], start: f.d[0], n: f.n}};
+}
+const tcls = t => t == null ? 'mut' : (t >= 3 ? 'p' : (t < 0 ? 'n' : ''));
 function renderSigTiles() {
   const key = document.getElementById('sig-sort').value;
   const rows = filtered().sort((a,b) => (b[key] ?? -1e9) - (a[key] ?? -1e9));
   document.getElementById('ex-count').textContent = `${rows.length} / ${D.rows.length} 通り（合格 ${rows.filter(r=>r.pass).length}）`;
   const box = document.getElementById('sig-tiles'); box.innerHTML = '';
   rows.forEach(r => {
-    const c = D.cum[r.key]; if (!c) return;
-    const t = el('div', {class:'tile' + (tileSel === r.key ? ' on' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4><div class="sub">${r.uni} ${r.pass ? '<span class="badge ok">合格</span>' : ''}</div>
-      ${spark({m:c.m, v:c.s, color:'#2563eb'}, [{m:c.m, v:c.n, color:'#94a3b8'}, {m:c.m, v:c.t, color:'#fcd34d'}], null, {zero:true})}
-      <div class="st"><span>対日経 <b class="${r.exn>0?'p':'n'}">${pct(r.exn,2)}</b></span><span>対TOPIX <b class="${r.ext>0?'p':'n'}">${pct(r.ext,2)}</b></span><span>期待値 <b>${pct(r.e,2)}</b></span><span>PF <b>${num(r.pf)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span><span>${r.n.toLocaleString()}回</span></div>`);
+    const c0 = D.cum[r.key]; if (!c0) return;
+    const {bt: c, fw} = fwSeries(r.key, c0);
+    const t = el('div', {class:'tile' + (tileSel === r.key ? ' on' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4><div class="sub">${r.uni} ${r.pass ? '<span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}</div>
+      ${spark({m:c.m, v:c.s, color:'#2563eb'}, [{m:c.m, v:c.n, color:'#94a3b8'}, {m:c.m, v:c.t, color:'#fcd34d'}], fw, {zero:true})}
+      <div class="st"><span>期待値 <b class="${r.e>0?'p':'n'}">${pct(r.e,2)}</b></span><span>PF <b>${num(r.pf)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span><span>α t値 TOPIX <b class="${tcls(r.at)}">${num(r.at,1)}</b>／日経 <b class="${tcls(r.an)}">${num(r.an,1)}</b></span><span>DSR <b class="${(r.dsr??0)>=0.95?'p':''}">${num(r.dsr)}</b></span><span>${r.n.toLocaleString()}回</span></div>`);
     t.onclick = () => { tileSel = r.key; showDetail(r.key); renderSigTiles(); };
     box.appendChild(t);
   });
 }
 function yearDiff(m, v) { const y = {}; m.forEach((mm,i) => { y[mm.slice(0,4)] = v[i]; }); let prev = 0; return Object.entries(y).map(([k,val]) => { const d = val - prev; prev = val; return [k, d]; }); }
 function showDetail(key) {
-  const r = D.rows.find(x => x.key === key), box = document.getElementById('ex-detail'), c = D.cum[key];
+  const r = D.rows.find(x => x.key === key), box = document.getElementById('ex-detail'), c = D.cum[key], fw = fwSeries(key, c).fw;
+  const gl = {'1_expectancy_positive_both_halves_at_2x':'コスト2倍でも前半・後半とも期待値プラス','2_alpha_t3_vs_topix_and_nikkei_at_2x':'コスト2倍でも TOPIX・日経に対する α の t値≥3','3_dsr_at_least_0_95':'試行回数で割り引いた Sharpe（DSR）≥0.95'};
+  const gates = r.gates ? Object.entries(r.gates).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}">${v?'○':'×'} ${gl[k]||k}</span>`).join(' ') : '';
   const ex_n = c.s.map((v,i) => v - c.n[i]), ex_t = c.s.map((v,i) => v - c.t[i]);
   let peak = -Infinity; const dd = c.s.map(v => { peak = Math.max(peak, v); return v - peak; });
   const ys = yearDiff(c.m, c.s), yn = yearDiff(c.m, c.n), yt = yearDiff(c.m, c.t);
   const yrows = ys.map(([y,v],i) => `<tr><td class="l">${y}</td><td class="${cls(v)}">${man(v)}</td><td>${man(yn[i][1])}</td><td>${man(yt[i][1])}</td><td>${v > yn[i][1] ? '○' : '×'}</td><td>${v > yt[i][1] ? '○' : '×'}</td></tr>`).join('');
   const wins = ys.filter(([y,v],i) => v > yn[i][1]).length;
   box.innerHTML = `<div class="ex-card"><h3>${r.name} <span class="mut">／ ${r.uni}</span> ${r.pass?'<span class="badge ok">合格</span>':''}</h3>
-   <div class="ex-grid">${[['取引回数',r.n.toLocaleString()],['勝率',pct(r.win)],['期待値（1取引）',pct(r.e,2)],['対日経の超過（前半／後半）',pct(r.exn,2)+'（'+pct(r.exn1,2)+'／'+pct(r.exn2,2)+'）'],['対TOPIXの超過（前半／後半）',pct(r.ext,2)+'（'+pct(r.ext1,2)+'／'+pct(r.ext2,2)+'）'],['日経に勝った取引の割合',pct(r.exwin)],['PF',num(r.pf)],['Sharpe',num(r.sh)],['平均保有',num(r.hold,1)+'日'],['同時保有 最大',r.maxpos]].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
+   <p>${gates}</p>
+   <div class="ex-grid">${[['取引回数',r.n.toLocaleString()],['勝率',pct(r.win)],['期待値（1取引）',pct(r.e,2)],['期待値（コスト2倍）',pct(r.e2x,2)],['PF',num(r.pf)],['Sharpe',num(r.sh)],['DSR（試行'+D.n_trials+'回で割引）',num(r.dsr)],['最大DD（必要資金比）',pp(r.dd,1)],['対TOPIX α（保有1日あたり）／t値',(r.aa==null?'—':pct(r.aa/245,3))+'／'+num(r.at,1)],['対日経 α（保有1日あたり）／t値',(r.aan==null?'—':pct(r.aan/245,3))+'／'+num(r.an,1)],['β（TOPIX）',num(r.beta)],['対日経の超過（前半／後半）',pct(r.exn,2)+'（'+pct(r.exn1,2)+'／'+pct(r.exn2,2)+'）'],['対TOPIXの超過（前半／後半）',pct(r.ext,2)+'（'+pct(r.ext1,2)+'／'+pct(r.ext2,2)+'）'],['平均保有',num(r.hold,1)+'日']].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
    <div id="ex-dchart"></div><div id="ex-xchart"></div><div id="ex-ddchart"></div>
    <h4>年ごとの損益（万円）と指数との勝ち負け <span class="mut">日経に勝った年 ${wins}/${ys.length}</span></h4>
    <div class="ex-wrap" style="max-height:320px"><table class="ex-table"><tr><th class="l">年</th><th>戦略</th><th>同じ日に1321</th><th>同じ日にTOPIX</th><th>対日経</th><th>対TOPIX</th></tr>${yrows}</table></div>
-   <p class="ex-note">1取引100万円で条件を満たした銘柄を全部買ったときの損益の累計（資金の上限なし・単純合計）。灰色／黄色の線は、各取引と同じ日・同じタイミングに同じ金額で1321／TOPIXを持った場合。</p></div>`;
-  lineChart(document.getElementById('ex-dchart'), [{name:'戦略', m:c.m, v:c.s, color:'#3b82f6'}, {name:'同じ日に同額で1321', m:c.m, v:c.n, color:'#94a3b8'}, {name:'同じ日に同額でTOPIX', m:c.m, v:c.t, color:'#eab308'}], {title:'損益の累計（万円）', yfmt: v => man(v), zero:true});
+   <p class="ex-note">1取引100万円で条件を満たした銘柄を全部買ったときの損益の累計（資金の上限なし・単純合計）。灰色／黄色の線は、各取引と同じ日・同じタイミングに同じ金額で1321／TOPIXを持った場合。
+   α は、保有中の銘柄の平均日次リターンを指数の日次リターンに回帰した切片（指数の値動きで説明できない、保有1日あたりの超過リターン）で、t値は Newey-West（5日）。β がマイナスなら指数と逆に動く（売りなど）。${fw ? `緑の線は ${fw.start} からのフォワードテスト（決済済みの取引を1取引100万円に直した損益）。` : 'フォワードテストが始まると、決済済みの取引の損益がこの線の後ろに続きます。'}</p></div>`;
+  const dser = [{name:'戦略（バックテスト）', m:c.m, v:c.s, color:'#3b82f6'}, {name:'同じ日に同額で1321', m:c.m, v:c.n, color:'#94a3b8'}, {name:'同じ日に同額でTOPIX', m:c.m, v:c.t, color:'#eab308'}];
+  if (fw) dser.push({name:'フォワード', m:fw.m.map(x => x.slice(0,7)), v:fw.v, color:'#22c55e'});
+  lineChart(document.getElementById('ex-dchart'), dser, {title:'損益の累計（万円）', yfmt: v => man(v), zero:true});
   lineChart(document.getElementById('ex-xchart'), [{name:'日経に対する超過', m:c.m, v:ex_n, color:'#22c55e'}, {name:'TOPIXに対する超過', m:c.m, v:ex_t, color:'#a855f7'}], {title:'指数に対する超過損益の累計（万円）：右肩上がりなら指数に勝ち続けている', yfmt: v => man(v), zero:true});
   lineChart(document.getElementById('ex-ddchart'), [{name:'高値からの下落（万円）', m:c.m, v:dd, color:'#ef4444'}], {title:'ドローダウン（損益の累計の最高値からの下落）', yfmt: v => man(v), zero:true});
   box.scrollIntoView({behavior:'smooth', block:'start'});
@@ -393,8 +336,8 @@ function showDetail(key) {
 
 // ---- tab 2: 表
 const COLS = [['style','分類','l'], ['name','戦略','l'], ['uni','対象銘柄','l'], ['pass','判定','l'], ['n','取引回数'], ['win','勝率'], ['e','期待値'],
-  ['exn','対日経'], ['exn1','対日経 前半'], ['exn2','対日経 後半'], ['ext','対TOPIX'], ['e3','期待値 コスト0.3%'], ['pf','PF'], ['sh','Sharpe'], ['hold','平均保有日数']];
-let sortKey = 'sh', sortDir = -1, picked = new Set();
+  ['e2x','期待値 コスト2倍'], ['pf','PF'], ['sh','Sharpe'], ['dsr','DSR'], ['at','α t値 TOPIX'], ['an','α t値 日経'], ['aa','α/日 TOPIX'], ['exn','対日経 超過'], ['ext','対TOPIX 超過'], ['e3','期待値 コスト0.3%'], ['hold','平均保有日数']];
+let sortKey = 'at', sortDir = -1, picked = new Set();
 function renderTable() {
   const rows = filtered();
   rows.sort((a,b) => { const x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
@@ -402,8 +345,8 @@ function renderTable() {
   const body = rows.map(r => `<tr data-key="${r.key}" class="${picked.has(r.key)?'sel':''}"><td class="l"><input type="checkbox" ${picked.has(r.key)?'checked':''}></td>
     <td class="l ${styleCls(r.style)}">${r.style}</td><td class="l">${r.name}</td><td class="l">${r.uni}</td>
     <td class="l">${r.pass?'<span class="badge ok">合格</span>':'<span class="mut">—</span>'}</td>
-    <td>${r.n.toLocaleString()}</td><td>${pct(r.win)}</td><td class="${cls(r.e)}">${pct(r.e,2)}</td><td class="${cls(r.exn)}">${pct(r.exn,2)}</td><td class="${cls(r.exn1)}">${pct(r.exn1,2)}</td><td class="${cls(r.exn2)}">${pct(r.exn2,2)}</td>
-    <td class="${cls(r.ext)}">${pct(r.ext,2)}</td><td class="${cls(r.e3)}">${pct(r.e3,2)}</td><td>${num(r.pf)}</td><td>${num(r.sh)}</td><td>${num(r.hold,1)}</td></tr>`).join('');
+    <td>${r.n.toLocaleString()}</td><td>${pct(r.win)}</td><td class="${cls(r.e)}">${pct(r.e,2)}</td><td class="${cls(r.e2x)}">${pct(r.e2x,2)}</td><td>${num(r.pf)}</td><td>${num(r.sh)}</td><td>${num(r.dsr)}</td>
+    <td class="${tcls(r.at)}">${num(r.at,1)}</td><td class="${tcls(r.an)}">${num(r.an,1)}</td><td class="${cls(r.aa)}">${r.aa==null?'—':pct(r.aa/245,3)}</td><td class="${cls(r.exn)}">${pct(r.exn,2)}</td><td class="${cls(r.ext)}">${pct(r.ext,2)}</td><td class="${cls(r.e3)}">${pct(r.e3,2)}</td><td>${num(r.hold,1)}</td></tr>`).join('');
   const t = document.getElementById('ex-table'); t.innerHTML = head + body;
   t.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : -1; sortKey = k; renderTable(); });
   t.querySelectorAll('tr[data-key]').forEach(tr => {
@@ -447,16 +390,12 @@ function renderSeason() {
   barChart(document.getElementById('ex-season-pos'), cats, names.map(n => ({name:n, v:D.season[n].map(x => x.pos)})), {title:'その月がプラスだった割合', fmt: v => pct(v,0)});
 }
 
-const funis = [...new Set(F.rows.sweep.map(r => r.uni))];
-document.getElementById('fd-uni').innerHTML = '<option value="">すべての対象銘柄</option>' + funis.map(u => `<option>${u}</option>`).join('');
-['fd-mode','fd-uni','fd-pass','fd-q','fd-sort','fd-log'].forEach(id => document.getElementById(id).addEventListener('input', () => { renderFundTiles(); if (fSel) { const r = [...F.rows[document.getElementById('fd-mode').value], ...Object.values(FB)].find(x => x.key === fSel); if (r) showFund(r); } }));
-document.querySelectorAll('.fd-style').forEach(cb => cb.onchange = renderFundTiles);
 const unis = [...new Set(D.rows.map(r => r.uni))];
 document.getElementById('f-uni').innerHTML = '<option value="">すべての対象銘柄</option>' + unis.map(u => `<option>${u}</option>`).join('');
 const rerender = () => { renderSigTiles(); renderTable(); };
 document.querySelectorAll('.f-style').forEach(cb => cb.onchange = () => { cb.checked ? fStyle.add(cb.value) : fStyle.delete(cb.value); rerender(); });
 ['f-uni','f-pass','f-q','sig-sort'].forEach(id => document.getElementById(id).addEventListener('input', rerender));
-renderFundTiles(); renderSigTiles(); renderTable(); renderCompare(); renderRobust(); renderSeason();
+renderSigTiles(); renderTable(); renderCompare(); renderRobust(); renderSeason();
 """
 
 
@@ -465,40 +404,18 @@ def render_body(data: dict[str, Any]) -> str:
     return f"""<style>{PAGE_CSS}</style>
 <p class="ex-note">検証期間は {data['period']}。前半＝〜2020年、後半＝2021年〜。本ページは研究目的で、投資助言ではありません。<a href="index.html">検証状況のページに戻る</a></p>
 <div class="ex-tabs">
- <button class="on" data-p="p-fund">投資信託方式（資金あり）</button>
- <button data-p="p-tiles">1取引ごとの検証</button>
+ <button class="on" data-p="p-tiles">グラフ一覧</button>
  <button data-p="p-list">表で見る・比較</button>
  <button data-p="p-robust">ロバスト性</button>
  <button data-p="p-season">月ごとの傾向</button>
 </div>
-<section id="p-fund" class="ex-panel on">
- <p class="ex-note">300万円で始め、最大10銘柄・1銘柄は資産の10%・<b>1株単位</b>（S株・かぶミニの寄付注文を想定）で売買したときの<b>基準価額</b>（開始時＝1万円）。
- 灰色＝1321、黄色＝TOPIXを初日に買って持ちっぱなしにした場合。投資信託の比べ方と同じく、期間別リターン・超過リターン・インフォメーションレシオ・勝った年で比べます。
- フォワードテスト中の戦略は、バックテストの線の後ろに<b style="color:#1d4ed8">青い背景</b>で実際の成績が続きます。<br>
- 合格＝(b)の形で ①全期間 ②前半・後半 ③コスト2倍 のすべてでTOPIX・1321の両方に勝ち、④最大DDが指数より5pt以上深くない。
- 「空売り上乗せ」は、全額TOPIXを持ったうえで当日決済の空売りを足した形（貸株料込み、プレミアム空売り料は含まない）。</p>
- <div class="ex-card" style="background:#1e3a5f;border-color:#3b82f6"><b>試した数：</b>ここに並ぶのは {data['fund']['n']} 通り。これまでに試した戦略・条件は全部で {data['n_trials']} 通り以上あり、数が多いほど偶然の「合格」も混ざります。</div>
- <div class="ex-filters">
-  空き資金：<select id="fd-mode"><option value="sweep">(b) TOPIXで持つ（コア・サテライト）</option><option value="cash">(a) 現金で待つ</option></select>
-  <span>分類：</span>
-  <label><input type="checkbox" class="fd-style" value="逆張り" checked> <span class="tag-rev">逆張り</span></label>
-  <label><input type="checkbox" class="fd-style" value="順張り" checked> <span class="tag-trend">順張り</span></label>
-  <label><input type="checkbox" class="fd-style" value="その他" checked> <span class="tag-oth">その他</span></label>
-  <label><input type="checkbox" class="fd-style" value="空売り上乗せ" checked> <span class="tag-short">空売り上乗せ</span></label>
-  <select id="fd-uni"></select>
-  <label><input type="checkbox" id="fd-pass"> 合格だけ</label>
-  <label title="増え方の速さ（年率）が傾きで比べられる"><input type="checkbox" id="fd-log" checked> 対数目盛</label>
-  <input type="text" id="fd-q" placeholder="戦略名で絞り込み">
-  並べ替え：<select id="fd-sort"><option value="cagr">年率</option><option value="ex">対TOPIXの超過</option><option value="ir">インフォメーションレシオ</option><option value="sh">Sharpe</option><option value="pf">PF</option><option value="dd">最大DD（浅い順）</option><option value="won">勝った年</option><option value="h1">前半の年率</option><option value="h2">後半の年率</option><option value="x2">コスト2倍の年率</option><option value="r5">5年リターン</option><option value="r1">1年リターン</option></select>
-  <span id="fd-count" class="mut"></span>
- </div>
- <div id="fd-detail"></div>
- <div class="tiles" id="fd-tiles"></div>
-</section>
-<section id="p-tiles" class="ex-panel">
- <h3>1取引ごとの成績と指数との比較（イザナミ方式・資金を考えない）</h3>
- <p class="ex-note">青＝戦略（条件を満たした銘柄を全部1取引100万円で買ったときの損益の累計）。灰色＝同じ日・同じタイミングに同じ金額で1321（日経平均）を持った場合、黄色＝TOPIXの場合。<br>
- 合格（買い）＝2016〜2020年と2021〜2026年の両方で、売買コスト2倍でも ①1取引の平均損益がプラス ②日経（1321）に勝ち ③TOPIXに勝ち。売りは貸株料込みの平均損益が前後半ともプラス。</p>
+<section id="p-tiles" class="ex-panel on">
+ <h3>戦略ごとの成績と指数との比較（イザナミ方式・資金を考えない）</h3>
+ <p class="ex-note">青＝戦略（条件を満たした銘柄を全部1取引100万円で買ったときの損益の累計）。灰色＝同じ日・同じタイミングに同じ金額で1321（日経平均）を持った場合、黄色＝TOPIXの場合。フォワードテスト中の戦略は、青い背景の部分に実際の成績が続きます。<br>
+ <b>合格</b>＝次の3つをすべて満たす（根拠は docs/research_standards.md）：①売買コスト2倍でも、2016〜2020年と2021〜2026年の両方で1取引の平均損益がプラス
+ ②コスト2倍でも、TOPIX・日経（1321）それぞれに対する α（指数の値動きで説明できない超過リターン）の t値が3.0以上（Harvey, Liu &amp; Zhu 2016）
+ ③試した数（{data['n_trials']}通り）で割り引いた Sharpe（DSR）が0.95以上（Bailey &amp; López de Prado 2014）。</p>
+ <div class="ex-card" style="background:#1e3a5f;border-color:#3b82f6"><b>試した数：</b>この表は {data['n_trials_signal']} 通り。ロバスト性の評価やパラメータ調整を含め、これまでに {data['n_trials']} 通り試しています。数が多いほど偶然の「合格」も混ざるので、③で割り引いています。</div>
  <div class="ex-filters">
   <span>分類：</span>
   <label><input type="checkbox" class="f-style" value="逆張り" checked> <span class="tag-rev">逆張り</span></label>
@@ -509,7 +426,7 @@ def render_body(data: dict[str, Any]) -> str:
   <select id="f-uni"></select>
   <label><input type="checkbox" id="f-pass"> 合格だけ</label>
   <input type="text" id="f-q" placeholder="戦略名で絞り込み">
-  並べ替え：<select id="sig-sort"><option value="exn">対日経の超過</option><option value="ext">対TOPIXの超過</option><option value="exn2">後半の対日経の超過</option><option value="sh">Sharpe</option><option value="e">期待値</option><option value="e2">後半の期待値</option><option value="pf">PF</option><option value="win">勝率</option><option value="n">取引回数</option><option value="pnl">損益合計</option></select>
+  並べ替え：<select id="sig-sort"><option value="at">α t値（TOPIX）</option><option value="an">α t値（日経）</option><option value="dsr">DSR</option><option value="e2x">期待値（コスト2倍）</option><option value="exn">対日経の超過</option><option value="ext">対TOPIXの超過</option><option value="exn2">後半の対日経の超過</option><option value="sh">Sharpe</option><option value="e">期待値</option><option value="e2">後半の期待値</option><option value="pf">PF</option><option value="win">勝率</option><option value="n">取引回数</option><option value="pnl">損益合計</option></select>
   <span id="ex-count" class="mut"></span>
  </div>
  <div id="ex-detail"></div>

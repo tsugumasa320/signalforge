@@ -30,7 +30,7 @@ from signalforge.research import izanami_report as iz
 from signalforge.research import signal_test as st
 
 PUBLISHED = ROOT / "data" / "published" / "short_overlay_verification.json"
-NAMES = {"S_STOPHIGH": "TOPIX＋ストップ高翌日の空売り", "S_TOPGAIN": "TOPIX＋前日値上がり上位の空売り",
+NAMES = {"S_STOPHIGH": "TOPIX＋ストップ高翌日の空売り", "S_HICLOSE10": "TOPIX＋高値引け+10%翌日の空売り", "S_TOPGAIN": "TOPIX＋前日値上がり上位の空売り",
          "S_YORIZOKO": "TOPIX＋寄り底大陽線翌日の空売り", "S_ALL": "TOPIX＋空売り3種の合算"}
 
 
@@ -55,7 +55,7 @@ def main() -> None:
     curves["topix_from_start"] = iz.monthly_equity(base_eq)
     for uni in st.SHORT_UNIVERSES:
         sigs = {k: st.short_intraday_sig(k, m, masks[uni]) for k in st.INTRADAY_SHORTS}
-        sigs["S_ALL"] = sigs["S_STOPHIGH"] | sigs["S_TOPGAIN"] | sigs["S_YORIZOKO"]
+        sigs["S_ALL"] = sigs["S_STOPHIGH"] | sigs["S_HICLOSE10"] | sigs["S_TOPGAIN"] | sigs["S_YORIZOKO"]
         for k, sig in sigs.items():
             eq, tr = st.run_overlay_intraday(m, sig, score, base, start_i=si, slippage=0.0005)
             eq2, _ = st.run_overlay_intraday(m, sig, score, base, start_i=si, slippage=0.0010)

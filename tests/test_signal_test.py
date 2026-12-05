@@ -162,3 +162,31 @@ def test_run_capital_one_share_lot_buys_expensive_stock():
     _, tr100 = st.run_capital(m, ent, np.ones(m.c.shape), None, 3, start_i=0, slippage=0.0, max_pos=10, pos_pct=0.10)
     _, tr1 = st.run_capital(m, ent, np.ones(m.c.shape), None, 3, start_i=0, slippage=0.0, max_pos=10, pos_pct=0.10, lot=1)
     assert not tr100 and tr1 and tr1[0]["cost"] == pytest.approx(3 * 100000.0)
+
+
+def test_corporate_actions_restore_as_traded_price_and_stop_high():
+    # 調整後で 400→500（+25%）。当時は 2000→2500 円で、分割（1:5）は最終日。
+    closes = [400.0] * 5 + [500.0] + [500.0] * 3
+    cal = pd.bdate_range("2020-01-01", periods=len(closes))
+    df = pd.DataFrame({"open": closes, "high": closes, "low": np.array(closes) * 0.98, "close": closes,
+                       "volume": 1e6, "turnover_20": 1e9}, index=cal)
+    m = st.Mats({"A.T": df}, cal)
+    assert not m.has_raw
+    n = m.apply_corporate_actions({"A.T": {"splits": [[str(cal[-1].date()), 5.0]]}})
+    assert n == 1 and m.has_raw
+    assert m.raw(m.c)[0, 0] == pytest.approx(2000.0) and m.raw(m.c)[-1, 0] == pytest.approx(500.0)
+    # 2000円の制限値幅は500円 → 2500円で引ければストップ高
+    lu = st.limit_up_close(m)
+    assert lu[5, 0] and not lu[4, 0]
+    assert st.limit_width(np.array([99.0, 100.0, 1999.0, 2000.0]))[:4].tolist() == [30, 50, 400, 500]
+
+
+def test_stop_high_needs_full_limit_width_with_raw_prices():
+    # 当時200円 → 230円（+15%）は高値引けでも制限値幅（80円）に届かない
+    closes = [200.0] * 5 + [230.0]
+    cal = pd.bdate_range("2020-01-01", periods=len(closes))
+    df = pd.DataFrame({"open": closes, "high": closes, "low": np.array(closes) * 0.98, "close": closes,
+                       "volume": 1e6, "turnover_20": 1e9}, index=cal)
+    m = st.Mats({"A.T": df}, cal)
+    m.apply_corporate_actions({})
+    assert not st.limit_up_close(m)[5, 0] and st.high_close_10(m)[5, 0]

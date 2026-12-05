@@ -84,7 +84,7 @@ STRATEGIES = ("BNF", "VOTE3", "VOTE4", "VOTE5", "DUKE1", "DUKE2", "DUKE3", "TVOT
 OPEN_CLOSE = ("OCGAP3", "OCGAP5", "COSTRONG", "COWEAK")
 STRATEGIES = (*STRATEGIES, *OPEN_CLOSE)
 NEW_LONG = ("SIMPLEREV", "EXRIGHTS", "LOWVOL", "MREV", "PRICE52", "HIGHVOL")
-SHORTS = ("S_STOPHIGH", "S_TOPGAIN", "S_YORIZOKO", "S_OVERBOUGHT", "S_BREAKDOWN")
+SHORTS = ("S_STOPHIGH", "S_HICLOSE10", "S_TOPGAIN", "S_YORIZOKO", "S_OVERBOUGHT", "S_BREAKDOWN")
 SHORT_UNIVERSES = ("U300", "U1000")
 BORROW = 0.0115  # 制度信用の貸株料（年率）。逆日歩は入れない
 STRATEGIES = (*STRATEGIES, *NEW_LONG, *SHORTS)
@@ -112,7 +112,59 @@ class Mats:
 
         self.o, self.h, self.l, self.c, self.v = (mat(f) for f in ("open", "high", "low", "close", "volume"))
         self.tv = mat("turnover_20")
+        self.rf = np.ones(self.c.shape, dtype=np.float32)  # 生の株価＝調整後×rf（分割履歴を読むまで1）
+        self.has_raw = False
+        self._jump_bad = np.zeros(self.c.shape, dtype=bool)
         self.adjusted_jumps = self._fix_jumps()
+
+    def apply_corporate_actions(self, actions: dict[str, Any]) -> int:
+        """分割・併合と配当の履歴（scripts/fetch_corporate_actions.py の tickers）から、当時の株価に戻す係数 rf を作る（2026-12-05 追加）。
+        研究用の日足（Yahoo の調整後終値）は、分割に加えて配当でも過去の株価が割り引かれている（例：8306 の2017年3月は
+        実際 708円、データ上 492円）。配当は新しい順に、権利落ち前日の当時の株価 S＝調整後/F＋D から係数 1−D/S を戻し、
+        分割は分割日より前の株価に分割比率を掛けて戻す。データの最終日より後の分割・配当は、そもそも調整に入っていないので使わない。
+        _fix_jumps でつないだ段差と同じ日（±3営業日）の分割は、すでに rf に入っているので重ねない。使った分割の件数を返す。"""
+        pos = {t: j for j, t in enumerate(self.tickers)}
+        used = 0
+        c = self.c
+        for t, rec in actions.items():
+            j = pos.get(t)
+            if j is None:
+                continue
+            fin = np.where(np.isfinite(c[:, j]))[0]
+            if not len(fin):
+                continue
+            last = int(fin[-1])
+            # 配当（新しい順）
+            divs = sorted(((int(self.cal.searchsorted(pd.Timestamp(d))), float(x)) for d, x in rec.get("dividends", [])),
+                          reverse=True)
+            for k, dv in divs:
+                if k <= 0 or k > last or dv <= 0:
+                    continue
+                prev = fin[fin < k]
+                if not len(prev):
+                    continue
+                s_prev = float(c[prev[-1], j]) * float(self.rf[prev[-1], j]) + dv  # rf には後の配当の分がもう入っている
+                mk = 1.0 - dv / s_prev if s_prev > 0 else 1.0
+                if not (0.5 < mk < 1.0):
+                    continue
+                self.rf[:k, j] /= np.float32(mk)
+            # 分割・併合
+            for d, ratio in rec.get("splits", []):
+                if not ratio or ratio <= 0 or ratio == 1:
+                    continue
+                k = int(self.cal.searchsorted(pd.Timestamp(d)))
+                if k <= 0 or k > last:
+                    continue
+                if self._jump_bad[max(0, k - 3):k + 4, j].any():
+                    continue
+                self.rf[:k, j] *= np.float32(ratio)
+                used += 1
+        self.has_raw = True
+        return used
+
+    def raw(self, x: np.ndarray) -> np.ndarray:
+        """調整後の価格行列を、当時実際に取引されていた価格に戻す。"""
+        return x * self.rf
 
     def _fix_jumps(self, thr: float = 0.45) -> int:
         """1日で±45%を超える終値の段差（東証の値幅制限では起こりえない＝未調整の分割・併合）を、
@@ -131,6 +183,9 @@ class Mats:
         # その日より前の価格に、その日の段差の比率を掛ける（後ろから累積）
         cum = np.cumprod(factor[::-1], axis=0)[::-1]
         adj = np.vstack([cum[1:], np.ones((1, c.shape[1]))])
+        self._jump_bad = bad
+        with np.errstate(invalid="ignore", divide="ignore"):
+            self.rf = (self.rf / adj).astype(np.float32)  # つなぐ前（＝当時）の株価に戻す係数
         for name in ("o", "h", "l", "c"):
             setattr(self, name, (getattr(self, name) * adj).astype(np.float32))
         with np.errstate(invalid="ignore", divide="ignore"):
@@ -277,7 +332,8 @@ def entries_for(strategy: str, m: Mats, mask: np.ndarray, bv: np.ndarray, sma25:
             is_me[:-1] = per[:-1] != per[1:]
             e = np.zeros(c.shape, dtype=bool)
             for i in np.where(is_me)[0]:
-                row = np.where(mask[i] & (c[i] >= 100), c[i], np.inf)
+                rc = c[i] * m.rf[i]  # 当時の株価で選ぶ（分割履歴がなければ調整後のまま）
+                row = np.where(mask[i] & (rc >= 100), rc, np.inf)
                 k = np.argsort(row)[:5]
                 k = k[np.isfinite(row[k])]
                 e[i, k] = True
@@ -540,9 +596,35 @@ def duke_param(m: Mats, mask: np.ndarray, params: tuple) -> tuple[np.ndarray, np
     return e, x, 250, stop
 
 
+# 東証の制限値幅（基準値段 → 値幅）。https://www.jpx.co.jp/equities/trading/domestic/06.html
+LIMIT_TABLE = ((100, 30), (200, 50), (500, 80), (700, 100), (1000, 150), (1500, 300), (2000, 400), (3000, 500),
+               (5000, 700), (7000, 1000), (10000, 1500), (15000, 3000), (20000, 4000), (30000, 5000), (50000, 7000),
+               (70000, 10000), (100000, 15000), (150000, 30000), (200000, 40000), (300000, 50000), (500000, 70000),
+               (700000, 100000), (1000000, 150000))
+
+
+def limit_width(base: np.ndarray) -> np.ndarray:
+    """基準値段（当時の株価）に対する制限値幅（円）。"""
+    edges = np.array([b for b, _ in LIMIT_TABLE], dtype=np.float64)
+    widths = np.array([w for _, w in LIMIT_TABLE] + [300000], dtype=np.float64)
+    return widths[np.searchsorted(edges, np.nan_to_num(base, nan=0.0), side="right")]
+
+
 def limit_up_close(m: Mats) -> np.ndarray:
-    """ストップ高で引けたとみなす日（引けで買えない）。高値引けかつ当日+10%以上（2026-12-05 追加）。
-    調整後株価なので値幅制限の表は使えず、制限値幅（おおむね株価の14〜30%）より控えめな+10%で判定する。"""
+    """ストップ高で引けた日（引けでは買えない）。
+    分割履歴があれば、前日終値（当日の株数単位）に東証の制限値幅を足した値段以上で引けた日。
+    なければ代わりに「高値引けかつ+10%以上」（制限値幅はおおむね株価の14〜30%なので控えめ）。"""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if not m.has_raw:
+            return _b((m.c >= m.h) & (m.c / shift(m.c, 1) - 1 >= 0.10))
+        base = shift(m.c, 1) * m.rf  # 前日終値を当日の株数単位の当時の株価で
+        up = base + limit_width(base)
+        rc = m.c * m.rf
+        return _b(np.isfinite(base) & (rc >= up - 0.001 * up))
+
+
+def high_close_10(m: Mats) -> np.ndarray:
+    """高値引けかつ+10%以上（分割履歴がないときの代用の定義。比較用に残す）。"""
     with np.errstate(invalid="ignore", divide="ignore"):
         return _b((m.c >= m.h) & (m.c / shift(m.c, 1) - 1 >= 0.10))
 
@@ -630,9 +712,11 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                 if not (math.isfinite(op) and op > 0) or (h[i, j] > 0 and h[i, j] == l[i, j]):
                     continue
                 fill = float(op) * (1 + slippage)
-                sh = int(min(cash / (1 + sw), eq_open * pos_pct) // (fill * lot)) * lot
-                if sh < lot:
+                f = float(m.rf[i, j]) if lot > 1 else 1.0  # 単元の判定は当時の株価で（分割履歴がなければ1）
+                units = int(min(cash / (1 + sw), eq_open * pos_pct) // (fill * f * lot)) * lot
+                if units < lot:
                     continue
+                sh = units * f  # 調整後の株数に直す
                 cash -= sh * fill * (1 + sw)
                 pos[j] = {"sh": sh, "entry": fill, "cost": sh * fill, "i": i}
             pending = []
@@ -754,7 +838,8 @@ def attach_bench(trades: list[dict[str, Any]], io: np.ndarray, ic: np.ndarray, k
 # - PRICE52  : 月末に「終値÷250日高値」が最も高い10銘柄を買い、21営業日
 # - HIGHVOL  : 出来高が直前50日の最大を超えた日の翌寄りで買い、20営業日
 # 売り（対象は上位300・上位1000のみ。貸株料 年1.15%を保有日数分差し引く。逆日歩は入れない）
-# - S_STOPHIGH  : ストップ高引け（高値引け・+10%以上）の翌日、寄りで売り引けで買い戻し
+# - S_STOPHIGH  : ストップ高引け（東証の制限値幅。分割履歴がなければ高値引け・+10%以上で代用）の翌日、寄りで売り引けで買い戻し
+# - S_HICLOSE10 : 高値引けかつ+10%以上の翌日、寄りで売り引けで買い戻し（旧 S_STOPHIGH の定義。比較用）
 # - S_TOPGAIN   : 当日の上昇率上位5銘柄を、翌日の寄りで売り引けで買い戻し
 # - S_YORIZOKO  : 寄り底（始値=安値）で+10%以上の大陽線の翌日、寄りで売り引けで買い戻し
 # - S_OVERBOUGHT: 25日線乖離+20%以上で翌寄りに売り、終値が25日線以下で翌寄りに買い戻し、最大10日（BNF型の逆）
@@ -867,14 +952,16 @@ def run_next_day_intraday(m: Mats, sig: np.ndarray, *, start_i: int, slippage: f
     return trades, sret, cnt
 
 
-INTRADAY_SHORTS = ("S_STOPHIGH", "S_TOPGAIN", "S_YORIZOKO")
+INTRADAY_SHORTS = ("S_STOPHIGH", "S_HICLOSE10", "S_TOPGAIN", "S_YORIZOKO")
 
 
 def short_intraday_sig(strategy: str, m: Mats, mask: np.ndarray) -> np.ndarray:
     """当日決済の空売り（翌日寄りで売り・引けで買い戻し）のシグナル日。"""
     o, l, c = m.o, m.l, m.c
     if strategy == "S_STOPHIGH":
-        return limit_up_close(m) & mask
+        return limit_up_close(m) & mask & ~glitch(m)
+    if strategy == "S_HICLOSE10":
+        return high_close_10(m) & mask & ~glitch(m)
     if strategy == "S_TOPGAIN":
         r1 = c / shift(c, 1) - 1
         row = np.where(mask, r1, -np.inf)

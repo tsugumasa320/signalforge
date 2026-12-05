@@ -37,3 +37,16 @@ def test_evaluate_three_checks():
 
 def test_grids_contain_base():
     assert st.BNF_BASE in st.BNF_GRID and st.DUKE_BASE in st.DUKE_GRID and st.CO_BASE in st.CO_GRID
+
+
+def test_capm_alpha_detects_constant_excess_and_beta():
+    import numpy as np
+
+    from signalforge.research import robustness as rb
+    rng = np.random.default_rng(1)
+    b = rng.normal(0, 0.01, 2000)
+    r = 0.001 + 0.5 * b + rng.normal(0, 0.005, 2000)
+    a = rb.capm_alpha(r, b)
+    assert abs(a["beta"] - 0.5) < 0.05 and a["t"] > 5 and abs(a["alpha_annual"] - 0.245) < 0.06
+    z = rb.capm_alpha(0.5 * b + rng.normal(0, 0.005, 2000), b)
+    assert abs(z["t"]) < 3

@@ -127,3 +127,51 @@ def ex_top_expectancy(rets: list[float], share: float = 0.01) -> float | None:
     k = math.ceil(len(r) * share)
     rest = r[:-k] if k < len(r) else r[:0]
     return round(float(rest.mean()), 5) if len(rest) else None
+
+
+def capm_alpha(r: np.ndarray, b: np.ndarray, lags: int = 5, periods: int = 245) -> dict[str, Any]:
+    """日次リターン r を指数の日次リターン b に回帰し、α（年率）とそのt値（Newey-West、lags日）を出す（2026-12-05 追加）。
+    r が NaN の日（ポジションなし）は除く。t≥3.0 を基準にする（Harvey, Liu & Zhu 2016, RFS）。"""
+    r = np.asarray(r, dtype=float)
+    b = np.asarray(b, dtype=float)
+    ok = np.isfinite(r) & np.isfinite(b)
+    r, b = r[ok], b[ok]
+    n = len(r)
+    if n < 60 or b.std() == 0:
+        return {"alpha_annual": None, "t": None, "beta": None, "days": n}
+    x = np.column_stack([np.ones(n), b])
+    xtx_inv = np.linalg.inv(x.T @ x)
+    coef = xtx_inv @ x.T @ r
+    e = r - x @ coef
+    xe = x * e[:, None]
+    s = xe.T @ xe
+    for k in range(1, lags + 1):
+        w = 1 - k / (lags + 1)
+        g = xe[k:].T @ xe[:-k]
+        s += w * (g + g.T)
+    cov = xtx_inv @ s @ xtx_inv
+    se = math.sqrt(max(cov[0, 0], 1e-30))
+    return {"alpha_annual": round(float(coef[0] * periods), 4), "t": round(float(coef[0] / se), 2),
+            "beta": round(float(coef[1]), 3), "days": n}
+
+
+def sharpe_stats(r: np.ndarray) -> dict[str, Any] | None:
+    """DSR を後でまとめて計算するための日次 Sharpe と歪度・尖度。"""
+    x = np.asarray(r, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) < 30 or x.std() == 0:
+        return None
+    z = (x - x.mean()) / x.std()
+    return {"sr": float(x.mean() / x.std()), "g3": float((z**3).mean()), "g4": float((z**4).mean()), "n": len(x)}
+
+
+def dsr_from_stats(st: dict[str, Any], n_trials: int, trial_srs: list[float]) -> float | None:
+    """sharpe_stats の結果から Deflated Sharpe Ratio（Bailey & López de Prado 2014）を出す。"""
+    if not st:
+        return None
+    sr, g3, g4, n = st["sr"], st["g3"], st["g4"], st["n"]
+    v = float(np.var(trial_srs)) if len(trial_srs) > 1 else 0.0
+    nt = max(2, n_trials)
+    sr0 = math.sqrt(v) * ((1 - EULER) * _N.inv_cdf(1 - 1 / nt) + EULER * _N.inv_cdf(1 - 1 / (nt * math.e)))
+    denom = math.sqrt(max(1e-12, 1 - g3 * sr + (g4 - 1) / 4 * sr**2))
+    return round(float(_N.cdf((sr - sr0) * math.sqrt(n - 1) / denom)), 4)
