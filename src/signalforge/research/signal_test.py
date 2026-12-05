@@ -821,6 +821,45 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
     return pd.Series(eq[start_i:], index=m.cal[start_i:]).dropna(), trades
 
 
+def kairi_thresholds(m: Mats, qs: tuple[float, ...], window: int = 500, minp: int = 250,
+                     sectors: dict[str, str] | None = None) -> dict[float, np.ndarray]:
+    """25日線乖離率の「その銘柄（または業種）の過去の分布」でのパーセンタイル（2026-12-06、BNF の銘柄・業種ごとの基準）。
+    毎月末に、直近 window 日（その日まで）の乖離率から各パーセンタイルを計算し、翌月の判定に使う（先読みなし）。
+    sectors（銘柄→業種）を渡すと、業種の全銘柄の乖離率をまとめた分布で計算する。返り値: {q: 日付×銘柄の閾値}。"""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        kairi = (m.c / roll(m.c, 25) - 1).astype(np.float32)
+    n, k = kairi.shape
+    per = m.cal.to_period("M")
+    month_end = [i for i in range(n - 1) if per[i] != per[i + 1]]
+    out = {q: np.full((n, k), np.nan, dtype=np.float32) for q in qs}
+    groups = None
+    if sectors is not None:
+        names = sorted({sectors.get(t, "") for t in m.tickers})
+        groups = {g: np.array([j for j, t in enumerate(m.tickers) if sectors.get(t, "") == g]) for g in names}
+    for a, me in enumerate(month_end):
+        lo = max(0, me + 1 - window)
+        blk = kairi[lo:me + 1]
+        nxt = month_end[a + 1] + 1 if a + 1 < len(month_end) else n
+        if groups is None:
+            ok = np.isfinite(blk).sum(axis=0) >= minp
+            with np.errstate(all="ignore"):
+                vals = np.nanpercentile(blk, [q * 100 for q in qs], axis=0)
+            for qi, q in enumerate(qs):
+                out[q][me + 1:nxt] = np.where(ok, vals[qi], np.nan)
+        else:
+            for _g, idx in groups.items():
+                if not len(idx):
+                    continue
+                pool = blk[:, idx].ravel()
+                pool = pool[np.isfinite(pool)]
+                if len(pool) < minp:
+                    continue
+                vals = np.percentile(pool, [q * 100 for q in qs])
+                for qi, q in enumerate(qs):
+                    out[q][me + 1:nxt, idx] = vals[qi]
+    return out
+
+
 def run_capital_multi(m: Mats, specs: list[dict[str, Any]], *, start_i: int, slippage: float, max_pos: int = 10,
                       pos_pct: float = 0.10, lot: int = 1, adv_cap: float | None = 0.01) -> tuple[pd.Series, list[dict[str, Any]]]:
     """複数の戦略を1つの口座で回す（2026-12-06）。資産の pos_pct ずつ・最大 max_pos 銘柄を戦略同士で取り合う。
