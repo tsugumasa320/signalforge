@@ -1,7 +1,8 @@
 """個別株の短期・月次アイデアを共通土台で一括検証（事前登録）。
 
 共通土台（bnf_kairi_flat / lowvol_pit と同じ「正しい方法」）
-- ユニバース: 月末ごとに過去20営業日の売買代金平均で上位300（as-of）
+- ユニバース: 国内普通株（config/forward/universe.json。ETF・ETN・REITを除く）のうち、
+  月末ごとに過去20営業日の売買代金平均で上位300（as-of）
 - シグナルは当日終値まで、約定は翌営業日始値。100株単位・最大5銘柄・1銘柄20%・資金300万円
 - 手数料0円＋片道スリッページ 0.05%（基準）/0.10%（2倍）
 - 期間 2015-07-09〜（1321の比較可能期間）。前半〜2020-12-31／後半2021-01-01〜
@@ -206,7 +207,25 @@ def _metrics(eq: pd.Series, split: pd.Timestamp) -> dict[str, float]:
     return ia.metrics(eq, split)
 
 
-def run(frames: dict[str, pd.DataFrame], bench: pd.DataFrame, *, start: str = START, split: str = SPLIT) -> dict[str, Any]:
+def common_stock_tickers(path: Path = Path("config/forward/universe.json")) -> set[str] | None:
+    """Domestic common stocks (excludes ETFs/ETNs/REITs). None if the list is unavailable."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return {str(s["ticker"]) for s in doc.get("stocks", []) if s.get("ticker")}
+
+
+def run(
+    frames: dict[str, pd.DataFrame],
+    bench: pd.DataFrame,
+    *,
+    start: str = START,
+    split: str = SPLIT,
+    stocks_only: set[str] | None = None,
+) -> dict[str, Any]:
+    if stocks_only is not None:
+        frames = {t: f for t, f in frames.items() if t in stocks_only or t == "7203.T"}
     cal = frames["7203.T"].index
     cal = cal[cal >= pd.Timestamp(start) - pd.Timedelta(days=500)]
     members = base.build_pit_members(frames, cal, n=base.UNIVERSE_N)
@@ -268,7 +287,10 @@ def main() -> None:
     for t in list(raw):
         frames[t] = base.add_features(raw.pop(t))[["open", "high", "low", "close", "volume", "turnover_20"]]
     print(f"  {len(frames)} tickers")
-    doc = run(frames, ia.load_1321(START))
+    stocks = common_stock_tickers()
+    print(f"  common-stock filter: {'on' if stocks else 'off'}")
+    doc = run(frames, ia.load_1321(START), stocks_only=stocks)
+    doc["method"]["stocks_only"] = bool(stocks)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(doc, ensure_ascii=False, indent=2, default=ia._json_default) + "\n", encoding="utf-8")
     for r in doc["results"]:
