@@ -59,3 +59,14 @@ def test_export_research_review_renders_explicit_sharpe_pf_and_equity_curves(tmp
     assert "1.85" in html  # OOS Sharpe
     assert "テスト戦略" in html
     assert "15.5%" in html or "+15.5%" in html  # CAGR
+
+
+def test_lowvol_pit_section_shows_verdicts():
+    from pathlib import Path
+
+    from signalforge.report.research_review import _lowvol_pit_section
+
+    html = _lowvol_pit_section(Path("data/published/lowvol_pit_verification.json"))
+    assert "低ボラ＋モメンタムの事前登録検証" in html
+    assert "不採用" in html and "✗" in html
+    assert _lowvol_pit_section(Path("does/not/exist.json")) == ""

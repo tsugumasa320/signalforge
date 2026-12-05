@@ -595,6 +595,7 @@ def main() -> None:
     if args.benchmark.startswith("cache:"):
         bt = args.benchmark.split(":", 1)[1]
         doc["benchmark"]["strategy"] = f"{bt}_hold_cache_adj"
+        doc["benchmark"]["notes"] = ["local_cache_adjusted_close (dividend-adjusted)", f"slippage_entry={base.SLIPPAGE}"]
         doc["method"]["benchmark_note"] = (
             f"{bt} のローカル調整後終値（分配金調整込み）を保有。個別株も調整後なので配当の扱いは揃う。"
             f"FLAT報告の1321配当込み年率{FLAT_1321_DIV_CAGR}%も参照。"
