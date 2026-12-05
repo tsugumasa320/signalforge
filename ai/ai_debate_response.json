@@ -43,7 +43,7 @@
     {
       "ticker": "8725.T",
       "name": "ＭＳ＆ＡＤインシュアランスグループホールディングス",
-      "bull": "スクリーニング通過・1年+62.6%・20日+4.0%。 内容: ニュース: Reasons to Be Bullish on Japan—and Where to Invest Now",
+      "bull": "スクリーニング通過・1年+62.6%・20日+4.0%。 内容: ニュース: Japan Has a Lot of Value, This Fund Manager Says. Where He’s Investing.",
       "bear": "vol_1y=0.27 · mdd_1y=-0.11106030203395145 · earnings_next_days=None。",
       "risk_officer": "参考意見のみ。発注・サイズ指定はしない。人間が ai approve するまで paper intent にしない。",
       "roles": {
@@ -59,10 +59,10 @@
       "surprise": null,
       "news": [
         {
-          "title": "Reasons to Be Bullish on Japan—and Where to Invest Now",
+          "title": "Japan Has a Lot of Value, This Fund Manager Says. Where He’s Investing.",
           "publisher": "Barrons.com",
-          "link": "https://www.barrons.com/articles/japanand-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
-          "published_at": "2026-12-03T10:00:00Z"
+          "link": "https://www.barrons.com/articles/japan-stocks-53625eee?siteid=yhoof2&yptr=yahoo",
+          "published_at": "2026-12-04T16:09:00Z"
         },
         {
           "title": "MS&AD Insurance Group Holdings (TSE:8725) Stock Still Looks Undervalued After A 458% Five Year Run",
