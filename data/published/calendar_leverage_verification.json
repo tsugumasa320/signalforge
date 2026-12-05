@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T05:55:32.887097+00:00",
+  "method": {
+    "period": "2015-07-09〜2026-11-20",
+    "split": "2021-01-01",
+    "doc": "1321のカレンダー・レバレッジ系アイデア（事前登録）。\n\n根拠\n- ハロウィン（10月末〜4月末だけ保有）: DZH調べ（マネックス経由）1996〜2024年で年率4.19%（通年保有2.31%）\n- レバレッジは低ボラのトレンド局面で複利が有利、横ばい局面で不利（nk225-lab の1570理論値と実績の比較）\n  1570の手元データは2021-04に異常値があり2026-10で止まっているため、1321の2倍保有（信用金利年3%）で代用する。\n\n事前登録（結果を見る前に固定）\n- 期間 2015-07-09〜（1321ローカル調整後）。前半〜2020-12-31／後半2021-01-01〜。判定・調整は引け\n- C1_halloween          : 10月最終営業日の引け〜4月最終営業日の引けだけ1倍、それ以外は現金\n- C2_trend_lowvol_2x    : 1321終値>200日平均 かつ 過去20日の年率ボラ<20% なら2倍、それ以外は1倍\n- C3_trend_lowvol_2x_cash: 同条件なら2倍、それ以外は現金\n- C4_constant_1_5x      : 常に1.5倍（C2のタイミングに価値があるかを見るための対照）\n- コストは index_anomalies と同じ（片道0.02%/0.04%/0.08%、1倍超に年3%）。合格基準も同じ4つ\n本検証は研究目的で、投資助言ではありません。\n"
+  },
+  "results": [
+    {
+      "strategy": "V1_buy_hold",
+      "slippage_one_way_pct": 0.02,
+      "cagr_pct": 11.58,
+      "total_return_pct": 247.64,
+      "sharpe": 0.628,
+      "max_dd_pct": -31.16,
+      "first_half_cagr_pct": 7.99,
+      "second_half_cagr_pct": 15.21,
+      "first_half_sharpe": 0.482,
+      "second_half_sharpe": 0.763,
+      "profit_factor_daily": 1.112
+    },
+    {
+      "strategy": "C1_halloween",
+      "slippage_one_way_pct": 0.02,
+      "cagr_pct": 2.8,
+      "total_return_pct": 36.89,
+      "sharpe": 0.259,
+      "max_dd_pct": -31.16,
+      "first_half_cagr_pct": 1.75,
+      "second_half_cagr_pct": 3.92,
+      "first_half_sharpe": 0.19,
+      "second_half_sharpe": 0.337,
+      "profit_factor_daily": 1.051,
+      "avg_exposure": 0.483
+    },
+    {
+      "strategy": "C1_halloween",
+      "slippage_one_way_pct": 0.04,
+      "cagr_pct": 2.76,
+      "total_return_pct": 36.26,
+      "sharpe": 0.256,
+      "max_dd_pct": -31.16,
+      "first_half_cagr_pct": 1.71,
+      "second_half_cagr_pct": 3.88,
+      "first_half_sharpe": 0.188,
+      "second_half_sharpe": 0.334,
+      "profit_factor_daily": 1.05,
+      "avg_exposure": 0.483
+    },
+    {
+      "strategy": "C1_halloween",
+      "slippage_one_way_pct": 0.08,
+      "cagr_pct": 2.68,
+      "total_return_pct": 35.02,
+      "sharpe": 0.251,
+      "max_dd_pct": -31.16,
+      "first_half_cagr_pct": 1.63,
+      "second_half_cagr_pct": 3.79,
+      "first_half_sharpe": 0.183,
+      "second_half_sharpe": 0.328,
+      "profit_factor_daily": 1.049,
+      "avg_exposure": 0.483
+    },
+    {
+      "strategy": "C2_trend_lowvol_2x",
+      "slippage_one_way_pct": 0.02,
+      "cagr_pct": 12.6,
+      "total_return_pct": 285.29,
+      "sharpe": 0.562,
+      "max_dd_pct": -47.29,
+      "first_half_cagr_pct": 6.42,
+      "second_half_cagr_pct": 19.0,
+      "first_half_sharpe": 0.369,
+      "second_half_sharpe": 0.733,
+      "profit_factor_daily": 1.103,
+      "avg_exposure": 1.518
+    },
+    {
+      "strategy": "C2_trend_lowvol_2x",
+      "slippage_one_way_pct": 0.04,
+      "cagr_pct": 12.33,
+      "total_return_pct": 275.09,
+      "sharpe": 0.553,
+      "max_dd_pct": -47.63,
+      "first_half_cagr_pct": 6.23,
+      "second_half_cagr_pct": 18.66,
+      "first_half_sharpe": 0.362,
+      "second_half_sharpe": 0.723,
+      "profit_factor_daily": 1.101,
+      "avg_exposure": 1.518
+    },
+    {
+      "strategy": "C2_trend_lowvol_2x",
+      "slippage_one_way_pct": 0.08,
+      "cagr_pct": 11.8,
+      "total_return_pct": 255.51,
+      "sharpe": 0.537,
+      "max_dd_pct": -48.32,
+      "first_half_cagr_pct": 5.85,
+      "second_half_cagr_pct": 17.97,
+      "first_half_sharpe": 0.349,
+      "second_half_sharpe": 0.704,
+      "profit_factor_daily": 1.097,
+      "avg_exposure": 1.518
+    },
+    {
+      "strategy": "C3_trend_lowvol_2x_cash",
+      "slippage_one_way_pct": 0.02,
+      "cagr_pct": 4.68,
+      "total_return_pct": 68.11,
+      "sharpe": 0.319,
+      "max_dd_pct": -60.04,
+      "first_half_cagr_pct": -0.27,
+      "second_half_cagr_pct": 9.79,
+      "first_half_sharpe": 0.092,
+      "second_half_sharpe": 0.512,
+      "profit_factor_daily": 1.073,
+      "avg_exposure": 1.037
+    },
+    {
+      "strategy": "C3_trend_lowvol_2x_cash",
+      "slippage_one_way_pct": 0.04,
+      "cagr_pct": 4.18,
+      "total_return_pct": 59.33,
+      "sharpe": 0.298,
+      "max_dd_pct": -61.33,
+      "first_half_cagr_pct": -0.63,
+      "second_half_cagr_pct": 9.15,
+      "first_half_sharpe": 0.075,
+      "second_half_sharpe": 0.488,
+      "profit_factor_daily": 1.065,
+      "avg_exposure": 1.037
+    },
+    {
+      "strategy": "C3_trend_lowvol_2x_cash",
+      "slippage_one_way_pct": 0.08,
+      "cagr_pct": 3.2,
+      "total_return_pct": 43.12,
+      "sharpe": 0.256,
+      "max_dd_pct": -63.79,
+      "first_half_cagr_pct": -1.33,
+      "second_half_cagr_pct": 7.9,
+      "first_half_sharpe": 0.041,
+      "second_half_sharpe": 0.439,
+      "profit_factor_daily": 1.049,
+      "avg_exposure": 1.037
+    },
+    {
+      "strategy": "C4_constant_1_5x",
+      "slippage_one_way_pct": 0.02,
+      "cagr_pct": 14.17,
+      "total_return_pct": 351.12,
+      "sharpe": 0.582,
+      "max_dd_pct": -44.2,
+      "first_half_cagr_pct": 8.85,
+      "second_half_cagr_pct": 19.62,
+      "first_half_sharpe": 0.433,
+      "second_half_sharpe": 0.718,
+      "profit_factor_daily": 1.092,
+      "avg_exposure": 1.499
+    },
+    {
+      "strategy": "C4_constant_1_5x",
+      "slippage_one_way_pct": 0.04,
+      "cagr_pct": 14.17,
+      "total_return_pct": 351.12,
+      "sharpe": 0.582,
+      "max_dd_pct": -44.2,
+      "first_half_cagr_pct": 8.85,
+      "second_half_cagr_pct": 19.62,
+      "first_half_sharpe": 0.433,
+      "second_half_sharpe": 0.718,
+      "profit_factor_daily": 1.092,
+      "avg_exposure": 1.499
+    },
+    {
+      "strategy": "C4_constant_1_5x",
+      "slippage_one_way_pct": 0.08,
+      "cagr_pct": 14.17,
+      "total_return_pct": 351.12,
+      "sharpe": 0.582,
+      "max_dd_pct": -44.2,
+      "first_half_cagr_pct": 8.85,
+      "second_half_cagr_pct": 19.62,
+      "first_half_sharpe": 0.433,
+      "second_half_sharpe": 0.718,
+      "profit_factor_daily": 1.092,
+      "avg_exposure": 1.499
+    }
+  ],
+  "gates": {
+    "C1_halloween": {
+      "gates": {
+        "1_cagr_beats_buy_hold": false,
+        "2_both_halves_beat_buy_hold": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": true
+      },
+      "passed": false
+    },
+    "C2_trend_lowvol_2x": {
+      "gates": {
+        "1_cagr_beats_buy_hold": true,
+        "2_both_halves_beat_buy_hold": false,
+        "3_beats_at_2x_slippage": true,
+        "4_max_dd_within_5pt": false
+      },
+      "passed": false
+    },
+    "C3_trend_lowvol_2x_cash": {
+      "gates": {
+        "1_cagr_beats_buy_hold": false,
+        "2_both_halves_beat_buy_hold": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": false
+      },
+      "passed": false
+    },
+    "C4_constant_1_5x": {
+      "gates": {
+        "1_cagr_beats_buy_hold": true,
+        "2_both_halves_beat_buy_hold": true,
+        "3_beats_at_2x_slippage": true,
+        "4_max_dd_within_5pt": false
+      },
+      "passed": false
+    }
+  },
+  "disclaimer": "本検証は研究目的で、投資助言ではありません。"
+}

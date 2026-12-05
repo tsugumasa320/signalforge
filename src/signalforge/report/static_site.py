@@ -444,6 +444,8 @@ def export_full_site(output_dir: Path, *, refresh: bool = False, guides_only: bo
     export_ai_page(output_dir)
     from signalforge.report.research_review import export_research_review
     export_research_review(output_dir)
+    from signalforge.report.strategy_explorer import export_strategy_explorer
+    export_strategy_explorer(output_dir)
 
     hub = export_hub(output_dir, paper_rows, backtest_rows, diversified_rows)
     (output_dir / ".nojekyll").touch()

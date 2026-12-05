@@ -343,7 +343,7 @@ def test_profit_factor_calculation_and_formatting():
 
 def test_sharpe_ratio_calculation_and_formatting():
     import math
-    from signalforge.report.forward_test_page import _equity_series, _format_sharpe
+    from signalforge.report.forward_test_page import SHARPE_MIN_DAYS, _equity_series, _format_sharpe
 
     # 1. Insufficient observations (< 2 daily returns)
     short_book = create_book("duke_stage2", now("2026-11-20"), "fixed-universe")
@@ -379,8 +379,20 @@ def test_sharpe_ratio_calculation_and_formatting():
     rets = pd.Series(vals).pct_change().dropna()
     expected = float(rets.mean() / rets.std() * math.sqrt(252.0))
     assert s["sharpe"] == pytest.approx(expected)
+    # Too few sessions: value is computed but hidden from the table (noise).
     disp, cls, tip, sub = _format_sharpe(s)
-    assert disp == f"{expected:.2f}" and cls == "positive" and "日次4日" in sub and "√252" in tip
+    assert disp == "—" and cls == "" and "観測4日" in sub and f"{expected:.2f}" in tip
+
+    # Enough sessions: displayed.
+    long_vals = [3_000_000.0 * (1 + 0.002 * ((-1) ** i) + 0.001 * i) for i in range(SHARPE_MIN_DAYS + 2)]
+    long_book = create_book("duke_bull_bb_bear", now("2026-11-20"), "fixed-universe")
+    long_book["equity"] = [
+        {"date": str(pd.Timestamp("2026-11-24") + pd.Timedelta(days=i))[:10], "equity": v, "positions": 1}
+        for i, v in enumerate(long_vals)
+    ]
+    s = _equity_series(long_book)
+    disp, cls, tip, sub = _format_sharpe(s)
+    assert disp == f"{s['sharpe']:.2f}" and cls == "positive" and "√252" in tip
 
     # 4. Negative Sharpe
     down_book = create_book("rsi_recovery_120", now("2026-11-20"), "fixed-universe")
@@ -392,7 +404,7 @@ def test_sharpe_ratio_calculation_and_formatting():
     s = _equity_series(down_book)
     assert s["sharpe"] is not None and s["sharpe"] < 0
     disp, cls, _, _ = _format_sharpe(s)
-    assert cls == "negative" and disp.startswith("-")
+    assert disp == "—"  # 3 sessions only
 
 
 def test_all_forward_strategies_have_equity_curves_on_hub_and_detail_pages(tmp_path: Path):
@@ -420,13 +432,121 @@ def test_all_forward_strategies_have_equity_curves_on_hub_and_detail_pages(tmp_p
         assert detail_path.exists()
         detail_html = detail_path.read_text(encoding="utf-8")
         assert 'id="equity-curve"' in detail_html
-        assert f'id="equity-curve-{sid}"' in detail_html
         assert "資産曲線 &amp; ドローダウン" in detail_html
+        if b.get("equity"):
+            assert f'id="equity-curve-{sid}"' in detail_html
+        else:  # newly registered account: placeholder until the first session
+            assert "観測データがまだありません" in detail_html
         assert "<label>PF</label>" in detail_html
         assert "<label>Sharpe</label>" in detail_html
         assert "<th>確定損益</th>" in detail_html
-    assert hub_html.count("<svg ") >= len(all_books)
+    assert hub_html.count("<svg ") >= sum(1 for b in all_books if b.get("equity"))
     sma250_html = (tmp_path / "forward" / "duke_bull_bb_bear_sma250.html").read_text(encoding="utf-8")
     assert "<label>PF</label><value>∞</value>" in sma250_html
-    assert "<label>Sharpe</label><value>11.32</value>" in sma250_html
+    # Sharpe stays hidden ("—") until SHARPE_MIN_DAYS sessions; never a 9-day annualised figure.
+    from signalforge.report.forward_test_page import SHARPE_MIN_DAYS, _equity_series
 
+    sma250 = next(b for b in all_books if b["strategy"] == "duke_bull_bb_bear_sma250")
+    if _equity_series(sma250)["sharpe_days"] < SHARPE_MIN_DAYS:
+        assert "<label>Sharpe</label><value>—</value>" in sma250_html
+
+
+
+def test_summary_explains_paused_accounts_and_excess(monkeypatch, tmp_path: Path):
+    import json as _json
+    from signalforge.report import forward_test_page as ftp
+
+    regime = tmp_path / "market_regime.json"
+    regime.write_text(_json.dumps({"indices": [{"ticker": "1321.T", "vs_ma200": -0.031, "ok": True}]}))
+    monkeypatch.setattr(ftp, "MARKET_REGIME_PATH", regime)
+
+    duke = create_book("duke_stage2", now("2026-11-20"), "fixed-universe")
+    duke["equity"] = [{"date": "2026-11-24", "equity": 3_000_000.0, "positions": 0}]
+    duke["decisions"] = [{"date": "2026-11-24", "candidates": [], "orders": []}]
+    nikkei = create_book("nikkei_hold", now("2026-11-20"), "fixed-universe")
+    nikkei["equity"] = [
+        {"date": "2026-11-21", "equity": 3_000_000.0, "positions": 1},
+        {"date": "2026-11-24", "equity": 3_090_000.0, "positions": 1},
+    ]
+    nikkei["positions"] = {"1321.T": {"shares": 10}}
+
+    html = ftp.summary_html(all_books=[nikkei, duke])
+    assert "200日線の" in html and "-3.1%" in html
+    assert "地合い停止中" in html
+    assert "-3.00pt" in html  # flat vs +3% index over the same window
+    # Strategy rows come before the benchmark row.
+    assert html.index("duke_stage2.html") < html.index("nikkei_hold.html")
+
+
+def _bnf_frames(n=80, crash_last=True):
+    import numpy as np
+    idx = pd.bdate_range("2026-08-03", periods=n)
+    frames = {"1321.T": pd.DataFrame({"open": 600.0, "high": 610.0, "low": 590.0, "close": 600.0, "volume": 1e7}, index=idx)}
+    universe = {}
+    for k in range(6):
+        t = f"{2000 + k}.T"
+        close = np.full(n, 1000.0)
+        if crash_last and k < 3:
+            close[-1] = 700.0 - 10 * k  # deeper for larger k
+        frames[t] = pd.DataFrame({"open": close, "high": close * 1.01, "low": close * 0.99, "close": close,
+                                  "volume": 1e6 * (k + 1)}, index=idx)
+        universe[t] = {"ticker": t, "sector_tse": "同業種"}
+    return frames, universe, str(idx[-1].date())
+
+
+def test_bnf_candidates_rank_by_depth_without_sector_cap():
+    from signalforge.paper.forward_test import BNF_DEEP, strategy_candidates
+
+    frames, universe, day = _bnf_frames()
+    cs = strategy_candidates(BNF_DEEP, frames, universe, day)
+    assert {c["ticker"] for c in cs} == {"2000.T", "2001.T", "2002.T"}
+    assert all(c["kairi"] <= -0.20 and c["kind"] == "bnf" for c in cs)
+    book = create_book(BNF_DEEP, now("2026-11-20"), "fixed-universe")
+    bars = {c["ticker"]: bar(c["close"]) for c in cs}
+    bars.update({"1321.T": bar(600), "1306.T": bar(400)})
+    a = advance_book(book, "2026-11-24", bars, cs, now("2026-11-24"))
+    tickers = [o["ticker"] for o in a["pending"] if o["side"] == "buy"]
+    # same sector for all three: no 2-per-sector cap; deepest kairi first
+    assert tickers == ["2002.T", "2001.T", "2000.T"]
+
+
+def test_bnf_exit_on_sma_recovery_and_no_stop():
+    from signalforge.paper.forward_test import BNF_DEEP, exit_signals
+
+    book = create_book(BNF_DEEP, now("2026-11-20"), "fixed-universe")
+    c = dict(ticker="7203.T", sector="A", score=0.25, kairi=-0.25, turnover=1e9, close=1000, kind="bnf")
+    a = advance_book(book, "2026-11-24", {"7203.T": bar(), "1321.T": bar()}, [c], now("2026-11-24"))
+    b = advance_book(a, "2026-11-25", {"7203.T": bar(500, low=400), "1321.T": bar()}, [], now("2026-11-25"))
+    assert "7203.T" in b["positions"] and b["positions"]["7203.T"]["stop"] == 0  # deep drop, no stop-out
+    c2 = advance_book(b, "2026-11-26", {"7203.T": bar(520), "1321.T": bar()}, [], now("2026-11-26"),
+                      exit_flags={"7203.T": "sma25_recovered"})
+    assert [o["reason"] for o in c2["pending"] if o["side"] == "sell"] == ["sma25_recovered"]
+    frames, _, day = _bnf_frames(crash_last=False)
+    assert exit_signals(BNF_DEEP, frames, {"2000.T": {}}, day) == {"2000.T": "sma25_recovered"}
+    assert exit_signals("bb_rsi_120", frames, {"2000.T": {}}, day) == {}
+
+
+def test_bnf_max_hold_ten_sessions():
+    from signalforge.paper.forward_test import BNF_DEEP
+
+    book = create_book(BNF_DEEP, now("2026-11-20"), "fixed-universe")
+    c = dict(ticker="7203.T", sector="A", score=0.25, kairi=-0.25, turnover=1e9, close=1000, kind="bnf")
+    b = advance_book(book, "2026-11-24", {"7203.T": bar(), "1321.T": bar()}, [c], now("2026-11-24"))
+    days = pd.bdate_range("2026-11-25", periods=12)
+    reasons = []
+    for d in days:
+        ds = str(d.date())
+        b = advance_book(b, ds, {"7203.T": bar(800), "1321.T": bar()}, [], now(ds))
+        reasons += [f.get("reason") for f in b["fills"] if f["side"] == "sell" and f["date"] == ds]
+    assert reasons == ["max_hold"]
+
+
+def test_bnf_skips_split_glitches():
+    from signalforge.paper.forward_test import BNF_DEEP, strategy_candidates
+
+    frames, universe, day = _bnf_frames()
+    f = frames["2000.T"]
+    f.loc[f.index[-1], ["open", "high", "low", "close"]] = 200.0  # -80% in one day: unadjusted split
+    cs = strategy_candidates(BNF_DEEP, frames, universe, day)
+    assert "2000.T" not in {c["ticker"] for c in cs}
+    assert {"2001.T", "2002.T"} <= {c["ticker"] for c in cs}

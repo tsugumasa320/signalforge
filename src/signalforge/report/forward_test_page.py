@@ -32,11 +32,21 @@ ETF_NAMES = {
 }
 
 BENCHMARK_STRATEGIES = ("nikkei_hold", "topix_hold")
+_KIND_LABELS = {"duke": "DUKE", "bb": "BB＋RSI", "bnf": "BNF深い乖離"}
+
+# Annualised Sharpe from a handful of sessions is noise (e.g. 11.3 after 9 days).
+# Keep computing it, but only display it once there are this many daily returns.
+SHARPE_MIN_DAYS = 20
+
+# Individual-stock strategies whose new entries require 1321 > SMA200.
+BULL_GATED_STRATEGIES = ("duke_stage2", "bb_rsi_120", "rsi_recovery_120")
+MARKET_REGIME_PATH = Path("data/published/market_regime.json")
 
 STRATEGY_COLORS: dict[str, str] = {
     "duke_stage2": "#38bdf8",
     "bb_rsi_120": "#a855f7",
     "rsi_recovery_120": "#f472b6",
+    "bnf_deep_kairi_20": "#ef4444",
     "duke_bull_bb_bear": "#22c55e",
     "duke_bull_bb_bear_sma150": "#14b8a6",
     "duke_bull_bb_bear_sma250": "#f59e0b",
@@ -241,6 +251,16 @@ def _format_sharpe(series: dict[str, Any]) -> tuple[str, str, str, str]:
             "観測日数不足（シャープレシオ算出には日次リターン2日以上が必要）",
             "観測不足",
         )
+    if days < SHARPE_MIN_DAYS:
+        return (
+            "—",
+            "",
+            (
+                f"日次リターン{days}日のみ。年率換算すると極端な値（参考 {sharpe:.2f}）になるため、"
+                f"{SHARPE_MIN_DAYS}日以上たまってから表示します"
+            ),
+            f"観測{days}日・{SHARPE_MIN_DAYS}日で表示",
+        )
     cls = "positive" if sharpe > 0 else "negative" if sharpe < 0 else ""
     return (
         f"{sharpe:.2f}",
@@ -248,6 +268,93 @@ def _format_sharpe(series: dict[str, Any]) -> tuple[str, str, str, str]:
         f"日次リターン{days}日・年率換算(√252、無リスク金利0%) ※短期はブレが大きい",
         f"日次{days}日・年率",
     )
+
+
+def _market_vs_sma200() -> float | None:
+    """1321's distance from its 200-day SMA from the daily published regime snapshot."""
+    try:
+        doc = json.loads(MARKET_REGIME_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    for row in doc.get("indices") or []:
+        if row.get("ticker") == "1321.T" and row.get("ok", True):
+            val = row.get("vs_ma200")
+            if isinstance(val, (int, float)) and math.isfinite(val):
+                return float(val)
+    return None
+
+
+def market_note_html(vs_ma200: float | None) -> str:
+    """One-line explanation of why bull-gated accounts are (not) trading today."""
+    if vs_ma200 is None:
+        return ""
+    pct = vs_ma200 * 100.0
+    if pct > 0:
+        state = f'<strong class="positive">上（+{pct:.1f}%）</strong>'
+        effect = "DUKE・BB下限＋RSI・RSI回復は新規エントリー可能、切替口座(SMA200)はDUKEモードです。"
+    elif pct < 0:
+        state = f'<strong class="negative">下（{pct:.1f}%）</strong>'
+        effect = (
+            "このためDUKE・BB下限＋RSI・RSI回復の単体口座は<strong>新規エントリーを停止</strong>中"
+            "（約定0件は不具合ではありません）。切替口座(SMA200)はBB＋RSIモードで売買します。"
+        )
+    else:
+        state = "<strong>同値</strong>"
+        effect = "切替口座は現金待機です。"
+    return (
+        '<div class="info-box market-note">'
+        f"<strong>いまの地合い：</strong>日経225 ETF（1321）は200日線の{state}。{effect}"
+        "</div>"
+    )
+
+
+def _activity_note(book: dict[str, Any], vs_ma200: float | None) -> str:
+    """Short 'what is this account doing now' text for the summary table."""
+    strategy = str(book.get("strategy") or "")
+    positions = book.get("positions") or {}
+    decisions = book.get("decisions") or []
+    last = decisions[-1] if decisions else {}
+    cands = last.get("candidates") or []
+    n_pos, n_cand = len(positions), len(cands)
+    if strategy in BENCHMARK_STRATEGIES:
+        return "指数を保有" if n_pos else "購入待ち"
+    if strategy in REGIME_SWITCHES:
+        kinds = {str(p.get("kind")) for p in positions.values()} | {str(c.get("kind")) for c in cands}
+        mode = "DUKE" if "duke" in kinds else "BB＋RSI" if "bb" in kinds else None
+        if mode is None:
+            return f"現金待機（保有{n_pos}）" if n_pos else "現金待機・候補なし"
+        return f"{mode}モード・保有{n_pos}・候補{n_cand}"
+    if strategy in BULL_GATED_STRATEGIES and vs_ma200 is not None and vs_ma200 <= 0 and n_pos == 0:
+        return "地合い停止中（1321が200日線の下）"
+    return f"保有{n_pos}・候補{n_cand}"
+
+
+def _benchmark_points(all_books: list[dict[str, Any]], strategy: str = "nikkei_hold") -> list[tuple[str, float]]:
+    for b in all_books:
+        if b.get("strategy") == strategy:
+            return [
+                (str(r["date"]), float(r["equity"]))
+                for r in b.get("equity") or []
+                if r.get("date") and r.get("equity") is not None
+            ]
+    return []
+
+
+def _excess_vs_benchmark(book: dict[str, Any], bench: list[tuple[str, float]]) -> float | None:
+    """Strategy return minus 1321-account return over the strategy's own observed window."""
+    rows = [r for r in book.get("equity") or [] if r.get("date") and r.get("equity") is not None]
+    if not rows or not bench or book.get("strategy") in BENCHMARK_STRATEGIES:
+        return None
+    init = _initial_cash(book)
+    first, last = str(rows[0]["date"]), str(rows[-1]["date"])
+    before = [v for d, v in bench if d < first]
+    upto = [v for d, v in bench if d <= last]
+    if not upto:
+        return None
+    base_val = before[-1] if before else _initial_cash(book)
+    bench_ret = upto[-1] / base_val - 1.0
+    strat_ret = float(rows[-1]["equity"]) / init - 1.0
+    return (strat_ret - bench_ret) * 100.0
 
 
 def _padded_y_range(values: list[float], initial_cash: float) -> list[float]:
@@ -688,45 +795,68 @@ def forward_equity_overview_html(
     )
 
 
-def summary_html(depth: int = 0) -> str:
+def summary_html(depth: int = 0, *, all_books: list[dict[str, Any]] | None = None) -> str:
     rows = []
     prefix = "../" * depth
-    for b in books():
+    book_list = all_books if all_books is not None else books()
+    vs_ma200 = _market_vs_sma200()
+    bench = _benchmark_points(book_list)
+    # Strategies first (best return on top), index ETF accounts last as the yardstick.
+    def _sort_key(b: dict[str, Any]) -> tuple[int, float]:
+        eq = b["equity"][-1]["equity"] if b.get("equity") else _initial_cash(b)
+        return (1 if b.get("strategy") in BENCHMARK_STRATEGIES else 0, -float(eq))
+
+    for b in sorted(book_list, key=_sort_key):
         series = _equity_series(b)
         eq = b["equity"][-1] if b.get("equity") else None
-        ret = f"{(eq['equity'] / b['rules']['initial_cash'] - 1) * 100:+.2f}%" if eq else "—（観測前）"
+        ret_val = (eq["equity"] / _initial_cash(b) - 1) * 100 if eq else None
+        if ret_val is None:
+            ret_cell = "<td>—（観測前）</td>"
+        else:
+            cls = "positive" if ret_val > 0 else "negative" if ret_val < 0 else ""
+            ret_cell = f'<td class="num {cls}">{ret_val:+.2f}%</td>'
+        excess = _excess_vs_benchmark(b, bench)
+        if excess is None:
+            ex_cell = '<td class="num muted">—</td>'
+        else:
+            cls = "positive" if excess > 0 else "negative" if excess < 0 else ""
+            ex_cell = f'<td class="num {cls}">{excess:+.2f}pt</td>'
         money = f"¥{(eq['equity'] if eq else b['cash']):,.0f}"
         dd = f"{series['max_dd_pct']:.2f}%" if series["max_dd_pct"] is not None else "—"
         pf_str, pf_cls, pf_tip, _ = _format_profit_factor(_trade_stats(b))
-        pf_cell = (
-            f'<td class="{pf_cls}" title="{escape(pf_tip)}">{pf_str}</td>'
-            if pf_cls
-            else f'<td title="{escape(pf_tip)}">{pf_str}</td>'
-        )
+        pf_cell = f'<td class="num {pf_cls}" title="{escape(pf_tip)}">{pf_str}</td>'
         sr_str, sr_cls, sr_tip, _ = _format_sharpe(series)
-        sr_cell = (
-            f'<td class="{sr_cls}" title="{escape(sr_tip)}">{sr_str}</td>'
-            if sr_cls
-            else f'<td title="{escape(sr_tip)}">{sr_str}</td>'
-        )
+        sr_cell = f'<td class="num {sr_cls}" title="{escape(sr_tip)}">{sr_str}</td>'
+        is_bench = b.get("strategy") in BENCHMARK_STRATEGIES
+        row_cls = ' class="bench-row"' if is_bench else ""
+        badge = ' <span class="badge">基準</span>' if is_bench else ""
         rows.append(
-            f"<tr><td><a href='{prefix}forward/{b['strategy']}.html'>{escape(b['label'])}</a></td>"
+            f"<tr{row_cls}><td class=\"sticky-col\"><a href='{prefix}forward/{b['strategy']}.html'>{escape(b['label'])}</a>"
+            f"{badge}</td>"
+            f"{ret_cell}{ex_cell}<td class=\"num\">{money}</td>"
+            f"<td>{escape(_activity_note(b, vs_ma200))}</td>"
+            f"<td class=\"num\">{dd}</td>{pf_cell}{sr_cell}"
+            f"<td class=\"num\">{len(b['fills'])}</td>"
             f"<td>{escape(STATUS.get(b['status'], b['status']))}</td>"
             f"<td>{escape(b['start_date'])}</td>"
-            f"<td>{escape(b['last_session'] or '—')}</td>"
-            f"<td>{money}</td><td>{ret}</td><td>{dd}</td>{pf_cell}{sr_cell}<td>{len(b['fills'])}</td></tr>"
+            f"<td>{escape(b['last_session'] or '—')}</td></tr>"
         )
     return (
-        '<div style="overflow-x:auto"><table><thead><tr>'
-        "<th>戦略</th><th>状態</th><th>登録日</th><th>最終観測日</th>"
-        "<th>評価額</th><th>リターン</th><th>最大DD</th>"
+        market_note_html(vs_ma200)
+        + '<div class="table-scroll"><table class="data-table"><thead><tr>'
+        '<th class="sticky-col">戦略</th><th class="num">リターン</th>'
+        '<th class="num" title="同じ期間の日経225 ETF保有口座とのリターン差（ポイント）">日経ETF比</th>'
+        '<th class="num">評価額</th><th>いまの状態</th>'
+        '<th class="num">最大DD</th>'
         '<th title="プロフィットファクター（確定決済の総利益 ÷ 総損失。決済なしは —、損失0は ∞）">PF</th>'
-        '<th title="シャープレシオ（日次評価額リターン・年率換算√252・無リスク金利0%。変動なし/観測不足は —）">Sharpe</th>'
-        "<th>約定件数</th>"
+        f'<th title="シャープレシオ（日次評価額リターン・年率換算√252・無リスク金利0%。{SHARPE_MIN_DAYS}日未満は —）">Sharpe</th>'
+        "<th>約定</th><th>状態</th><th>登録日</th><th>最終観測日</th>"
         "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>"
-        '<p class="muted" style="font-size:0.8rem;margin-top:0.4rem;">'
-        "※ PF（プロフィットファクター）は確定決済の総利益 ÷ 総損失（手数料・滑り込み。決済なしは —、損失0で利益のみは ∞）。"
-        "Sharpe（シャープレシオ）は日次評価額リターンの年率換算（√252、無リスク金利0%、変動なし・観測不足は —。観測日数が少ない期間はブレが大きくなります）。</p>"
+        '<p class="muted small-note">'
+        "並びは評価額の高い順（指数ETF口座は比較用に最下段）。スマホでは表を横にスクロールできます。"
+        "日経ETF比＝同じ観測期間の日経225 ETF保有口座とのリターン差。"
+        "PF＝確定決済の総利益÷総損失（決済なしは —、損失0で利益のみは ∞）。"
+        f"Sharpe＝日次評価額リターンの年率換算（√252、無リスク金利0%）。観測{SHARPE_MIN_DAYS}日未満は数値が極端になるため —。</p>"
     )
 
 
@@ -817,7 +947,7 @@ def export_forward_pages(out: Path) -> None:
         fills = "".join(
             f"<tr><td>{escape(f['date'])}</td>"
             f"<td>{yahoo_jp_anchor(f['ticker'], label=_holding_label(f['ticker'], ticker_names))}</td>"
-            f"<td>{'DUKE' if f.get('strategy_kind') == 'duke' else 'BB＋RSI' if f.get('strategy_kind') == 'bb' else '—'}</td>"
+            f"<td>{_KIND_LABELS.get(str(f.get('strategy_kind')), '—')}</td>"
             f"<td>{'買い' if f['side'] == 'buy' else '売り'}</td>"
             f"<td>{f['shares']:,.0f}</td><td>{f['price']:,.2f}</td><td>{f['fee']:,.2f}</td>"
             f"{_fill_pnl_cell(f)}</tr>"
@@ -834,7 +964,7 @@ def export_forward_pages(out: Path) -> None:
         held = (
             "".join(
                 f"<li>{yahoo_jp_anchor(t, label=_holding_label(t, ticker_names))}："
-                f"{'DUKE' if p.get('kind') == 'duke' else 'BB＋RSI' if p.get('kind') == 'bb' else ''} "
+                f"{_KIND_LABELS.get(str(p.get('kind')), '')} "
                 f"{p['shares']:,.0f}株／口・評価単価 {p['mark']:,.2f}円</li>"
                 for t, p in b["positions"].items()
             )
@@ -844,7 +974,18 @@ def export_forward_pages(out: Path) -> None:
             f"<li>{escape(i['date'])} {escape(i['ticker'])}：{escape(i['reason'])}</li>"
             for i in b["issues"]
         )
-        if b["strategy"] in REGIME_SWITCHES:
+        if b["strategy"] == "bnf_deep_kairi_20":
+            duke_rule = (
+                "国内普通株のうち、直近の月末時点で過去20営業日の売買代金平均が上位300の銘柄を対象にします。"
+                "終値が25日移動平均（当日を含む）の80%以下、つまり乖離率−20%以下になった銘柄を、乖離が深い順に翌営業日の寄りで買います。"
+                "最大5銘柄・1銘柄20%・100株単位で、業種の上限と損切りはありません。"
+            )
+            reversion_rule = (
+                "終値が25日移動平均以上に戻ったら翌寄りで売却し、戻らなくても保有10取引日で翌寄りに売却します。"
+                "2026-12-05の事前登録一括検証（docs/strategy_batch_2026-12-05.md）で全基準を満たした唯一の案を、ルールを凍結して登録したものです。"
+                "研究の検証では10日目の引けで売っていたため、ここでは半日遅く売る点だけが異なります。"
+            )
+        elif b["strategy"] in REGIME_SWITCHES:
             market_sma = REGIME_SWITCHES[b["strategy"]]
             duke_rule = (
                 f"日経225 ETFが{market_sma}日線より上のときだけ、DUKE第2ステージで買います。"
@@ -874,7 +1015,7 @@ def export_forward_pages(out: Path) -> None:
         {equity_section}
         <section><h2>{escape(b['label'])}</h2><p>登録日：{escape(b['start_date'])}。状態：{escape(STATUS.get(b['status'], b['status']))}</p>
         <p>登録後の取引日から判断を記録し、保存した注文を次の取引日の始値で仮想約定します。初期資金は各300万円。過去の研究リターンを引き継ぎません。</p>
-        {summary_html(1)}</section>{rationale}<section><h2>売買条件</h2><p>DUKEは財務条件なし・第2ステージ・最大5銘柄・1銘柄20%を5分割・同業種2銘柄まで・100株単位。日経225とTOPIXは各ETFを10口単位で購入して保有します。全口座で配当・分配金を除いた価格ベースの成績です。</p>
+        {summary_html(1, all_books=all_books)}</section>{rationale}<section><h2>売買条件</h2><p>DUKEは財務条件なし・第2ステージ・最大5銘柄・1銘柄20%を5分割・同業種2銘柄まで・100株単位。日経225とTOPIXは各ETFを10口単位で購入して保有します。全口座で配当・分配金を除いた価格ベースの成績です。</p>
         <p>片道費用0.105%・滑り0.03%。日足による約定推定で、実際の約定記録ではありません。分割は保存データで調整し、欠損や不明な大幅変動が出た口座は要確認として停止します。</p>
         <p>{escape(duke_rule)}</p>
         <p>{escape(reversion_rule)}</p>

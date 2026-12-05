@@ -1557,7 +1557,16 @@ def export_research_review(output_dir: Path) -> Path:
         "duke_universe_quality_comparison.json",
     )
 
-    body = f"""<section><h1>正しい方法による検証結果</h1>
+    lowvol_section = _lowvol_pit_section(Path("data/published/lowvol_pit_verification.json"))
+    batch_section = _strategy_batch_section(Path("data/published/strategy_batch_20261205.json"))
+
+    body = f"""<section class="ex-banner" style="background:#1e3a5f;border:1px solid #3b82f6;border-radius:8px;padding:.8rem 1rem;margin-bottom:1rem">
+<strong>🧭 <a href="explorer.html">戦略エクスプローラー</a></strong> — 全戦略の検証結果を、順張り・逆張り・寄り引けや対象銘柄で絞り込み、1段目（優位性）と2段目（資金ありの実際の成績）で比較できます。月ごとの傾向もここにあります。</section>
+<section style="background:#3f1d1d;border:1px solid #ef4444;border-radius:8px;padding:.8rem 1rem;margin-bottom:1rem">
+<strong>⚠ 訂正（2026-12-05）</strong> このページの下にある「売買代金上位300」を土台にした資金ありの検証（BNF型・低位株・機械学習・低ボラ・一括検証の個別株・組み合わせなど）は、
+ユニバースの選び方に不具合（どの月も最新月の上位300を使う先読み）があり、実際より良く出ていました。修正して直近10年で取り直した結果は
+<a href="explorer.html">戦略エクスプローラー</a>にあります。取り直した結果では、300万円・最大5銘柄で1321（日経平均）やTOPIXの買い持ちを上回った戦略はありません。</section>
+<section><h1>正しい方法による検証結果</h1>
     <p>検証日：{escape(d.get('review_date', ''))}</p>
     <div class="info-box"><strong>{escape(d.get("headline", ""))}</strong></div>
     </section>
@@ -1566,6 +1575,8 @@ def export_research_review(output_dir: Path) -> Path:
     {bnf_section}
     {quality_section}
     {duke_quality_section}
+    {lowvol_section}
+    {batch_section}
     {conclusion_section}
     {limitations_section}
     {removed_section}
@@ -1577,14 +1588,29 @@ def export_research_review(output_dir: Path) -> Path:
     (directory / "snapshot.json").write_text(
         json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    bnf_src = Path("data/published/bnf_kairi_flat_verification.json")
+    if bnf_src.exists():
+        (directory / "bnf_kairi_flat_verification.json").write_text(
+            bnf_src.read_text(encoding="utf-8"), encoding="utf-8"
+        )
     for name in (
-        "bnf_kairi_flat_verification.json",
+        "strategy_batch_20261205.json",
+        "index_anomalies_verification.json",
+        "us_contrarian_verification.json",
+        "xsec_batch_verification.json",
+        "calendar_leverage_verification.json",
+        "ml_rank_verification.json",
         "bnf_universe_quality_comparison.json",
         "duke_universe_quality_comparison.json",
     ):
         src = Path("data/published") / name
         if src.exists():
             (directory / name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    lowvol_src = Path("data/published/lowvol_pit_verification.json")
+    if lowvol_src.exists():
+        (directory / "lowvol_pit_verification.json").write_text(
+            lowvol_src.read_text(encoding="utf-8"), encoding="utf-8"
+        )
     path = directory / "index.html"
     path.write_text(
         wrap_page(
@@ -1598,3 +1624,131 @@ def export_research_review(output_dir: Path) -> Path:
         encoding="utf-8",
     )
     return path
+
+
+_LOWVOL_LABELS = {
+    "A_lowvol_mom": "A 低ボラ＋モメンタム",
+    "B_lowvol_mom_buf": "B Aに保有継続バッファ",
+    "C_core50_B": "C 1321 50%＋B 50%",
+}
+_GATE_LABELS = {
+    "1_cagr_beats_nikkei": "年率で指数超え",
+    "2_oos_sharpe_ge_nikkei": "OOS Sharpe≥指数",
+    "3_shallower_max_dd": "最大DDが浅い",
+    "4_cagr_beats_nikkei_at_2x_slip": "コスト2倍でも指数超え",
+    "5_ex_top3_beats_nikkei": "上位3銘柄除外でも指数超え",
+}
+
+
+def _lowvol_pit_section(path: Path) -> str:
+    """Pre-registered low-vol PIT re-test: variants vs benchmark and pass/fail per gate."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    method = doc.get("method") or {}
+    bench = doc.get("benchmark") or {}
+    gates = doc.get("gates") or {}
+    base_rows = [r for r in doc.get("results") or [] if abs(float(r.get("slippage_one_way_pct") or 0) - 0.05) < 1e-9]
+
+    def _pct(v: Any, d: int = 1) -> str:
+        return "—" if v is None else f"{float(v):+.{d}f}%"
+
+    rows = [
+        "<tr class=\"bench-row\"><td class=\"sticky-col\">1321保有（調整後・基準）</td>"
+        f"<td class=\"num\">{_pct(bench.get('cagr_pct'))}</td><td class=\"num\">{float(bench.get('sharpe') or 0):.2f}</td>"
+        f"<td class=\"num negative\">{float(bench.get('max_dd_pct') or 0):.1f}%</td>"
+        f"<td class=\"num\">{float(bench.get('oos_sharpe') or 0):.2f}</td><td class=\"num\">—</td><td class=\"num\">100%</td><td>—</td></tr>"
+    ]
+    for r in base_rows:
+        key = str(r.get("strategy"))
+        g = gates.get(key) or {}
+        verdict = '<span class="badge positive">合格</span>' if g.get("passed") else '<span class="badge negative">不採用</span>'
+        rows.append(
+            f"<tr><td class=\"sticky-col\">{escape(_LOWVOL_LABELS.get(key, key))}</td>"
+            f"<td class=\"num {_ratio_cls(r.get('cagr_pct'))}\">{_pct(r.get('cagr_pct'))}</td>"
+            f"<td class=\"num\">{float(r.get('sharpe') or 0):.2f}</td>"
+            f"<td class=\"num negative\">{float(r.get('max_dd_pct') or 0):.1f}%</td>"
+            f"<td class=\"num\">{float(r.get('oos_sharpe') or 0):.2f}</td>"
+            f"<td class=\"num\">{'—' if r.get('profit_factor') is None else format(float(r['profit_factor']), '.2f')}</td>"
+            f"<td class=\"num\">{float(r.get('avg_invested_pct') or 0):.0f}%</td>"
+            f"<td>{verdict}</td></tr>"
+        )
+    gate_head = "".join(f"<th>{escape(v)}</th>" for v in _GATE_LABELS.values())
+    gate_rows = "".join(
+        f"<tr><td class=\"sticky-col\">{escape(_LOWVOL_LABELS.get(k, k))}</td>"
+        + "".join(
+            f"<td>{'✓' if (gates[k].get('gates') or {}).get(gk) else '✗'}</td>" for gk in _GATE_LABELS
+        )
+        + "</tr>"
+        for k in gates
+    )
+    return (
+        "<section><h2>低ボラ＋モメンタムの事前登録検証</h2>"
+        f"<p>{escape(str(method.get('period', '')))}・{escape(str(method.get('universe', '')))}・"
+        f"{escape(str(method.get('execution', '')))}・{escape(str(method.get('costs', '')))}。"
+        "合格基準は結果を見る前に固定し、5つすべてを満たした場合だけフォワード候補とします。</p>"
+        '<div class="table-scroll"><table class="data-table"><thead><tr>'
+        '<th class="sticky-col">案（片道0.05%）</th><th class="num">年率</th><th class="num">Sharpe</th>'
+        '<th class="num">最大DD</th><th class="num">OOS Sharpe</th><th class="num">PF</th><th class="num">平均投資比率</th><th>判定</th>'
+        f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        '<h3>合格基準ごとの判定</h3><div class="table-scroll"><table class="data-table"><thead><tr>'
+        f'<th class="sticky-col">案</th>{gate_head}</tr></thead><tbody>{gate_rows}</tbody></table></div>'
+        f"<p class=\"muted small-note\">{escape(str(method.get('period_note', '')))} "
+        f"{escape(str(method.get('benchmark_note', '')))}</p>"
+        '<p><a href="lowvol_pit_verification.json">検証JSONを見る</a></p></section>'
+    )
+
+
+def _strategy_batch_section(path: Path) -> str:
+    """Pre-registered idea batch: one row per idea with verdict, benchmark first."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    b = doc.get("benchmark") or {}
+
+    def _pct(v: Any) -> str:
+        return "—" if v is None else f"{float(v):+.1f}%"
+
+    def _num(v: Any, d: int) -> str:
+        return "—" if v is None else f"{float(v):.{d}f}"
+
+    def _row(label: str, group: str, r: dict[str, Any], verdict: str, note: str, cls: str = "") -> str:
+        return (
+            f"<tr{cls}><td class=\"sticky-col\">{escape(label)}</td><td>{escape(group)}</td>"
+            f"<td class=\"num {_ratio_cls(r.get('cagr_pct'))}\">{_pct(r.get('cagr_pct'))}</td>"
+            f"<td class=\"num\">{_pct(r.get('first_half_cagr_pct'))}</td>"
+            f"<td class=\"num\">{_pct(r.get('second_half_cagr_pct'))}</td>"
+            f"<td class=\"num negative\">{float(r.get('max_dd_pct') or 0):.1f}%</td>"
+            f"<td class=\"num\">{_num(r.get('sharpe'), 2)}</td>"
+            f"<td class=\"num\">{_num(r.get('profit_factor'), 2)}</td>"
+            f"<td>{verdict}</td><td class=\"muted wrap\">{escape(note)}</td></tr>"
+        )
+
+    rows = [_row(str(b.get("label", "基準")), "基準", b, "—", "", ' class="bench-row"')]
+    order = {"有望候補（要フォワード）": 0, "条件付き候補": 1, "不採用": 2}
+    for r in sorted(doc.get("rows") or [], key=lambda x: (order.get(x.get("verdict"), 3), -float(x.get("cagr_pct") or 0))):
+        v = str(r.get("verdict", ""))
+        badge = "positive" if v.startswith("有望") else "" if v.startswith("条件付き") else "negative"
+        rows.append(_row(str(r.get("label")), str(r.get("group")), r, f'<span class="badge {badge}">{escape(v)}</span>', str(r.get("note", ""))))
+    rob = doc.get("robustness_bnf") or {}
+    rob_items = "".join(f"<li>{escape(str(v))}</li>" for v in rob.values())
+    return (
+        "<section><h2>アイデア一括検証（2026-12-05・事前登録）</h2>"
+        f"<p>{escape(str(doc.get('period', '')))}。合格基準：{escape(str(doc.get('gates', '')))}。"
+        "論文・証券会社レポート・botter・5ch株板（cis・BNF）から集めた案を、結果を見る前に条件を固定して一度だけ検証しました。"
+        "PFは個別株・機械学習が確定取引ベース、1321系は日次損益ベースです。</p>"
+        '<div class="table-scroll"><table class="data-table"><thead><tr>'
+        '<th class="sticky-col">案</th><th>対象</th><th class="num">年率</th><th class="num">前半</th><th class="num">後半</th>'
+        '<th class="num">最大DD</th><th class="num">Sharpe</th>'
+        '<th class="num" title="個別株・機械学習は確定取引の総利益÷総損失、1321系は日次損益ベース">PF</th><th>判定</th><th>メモ</th>'
+        f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        f"<h3>BNF型（深い乖離）の頑健性チェック</h3><ul>{rob_items}</ul>"
+        '<p class="muted small-note">有望候補も生存者バイアス（上場廃止銘柄の欠落）が残る過去データの結果です。'
+        "フォワードテストで確認するまで採用しません。</p>"
+        '<p><a href="strategy_batch_20261205.json">一括検証の要約JSON</a> · '
+        '<a href="xsec_batch_verification.json">個別株</a> · <a href="us_contrarian_verification.json">米国逆張り</a> · '
+        '<a href="index_anomalies_verification.json">1321アノマリー</a> · '
+        '<a href="calendar_leverage_verification.json">カレンダー・レバレッジ</a> · <a href="ml_rank_verification.json">機械学習</a></p></section>'
+    )

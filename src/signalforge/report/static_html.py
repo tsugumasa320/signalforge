@@ -187,6 +187,45 @@ th .tip-bubble, .metric .tip-bubble { left: 0; }
 @media (max-width: 640px) {
   .tip-bubble { width: min(16rem, 85vw); }
 }
+/* Wide data tables: scroll sideways instead of squeezing every cell into a word column. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 6px;
+}
+.data-table th, .data-table td { white-space: nowrap; }
+.data-table td.wrap { white-space: normal; min-width: 16rem; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  white-space: normal;
+  min-width: 11rem;
+  max-width: 16rem;
+}
+.data-table thead .sticky-col { z-index: 2; }
+.data-table tr.bench-row td { background: rgba(148, 163, 184, 0.06); }
+.data-table tr.bench-row td.sticky-col { background: #222f43; }
+.small-note { font-size: 0.8rem; margin-top: 0.4rem; }
+.market-note { font-size: 0.9rem; }
+@media (max-width: 640px) {
+  nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 0.6rem 1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  header { padding: 1rem; }
+  header h1 { font-size: 1.2rem; }
+  main { padding: 0.75rem; }
+  section, .card { padding: 0.8rem; }
+  th, td { padding: 0.4rem 0.45rem; }
+  .data-table .sticky-col { min-width: 8.5rem; max-width: 10rem; font-size: 0.8rem; }
+  .metric value { font-size: 1.1rem; }
+}
 """
 
 
