@@ -212,3 +212,21 @@ def test_entry_at_close_buys_signal_close_and_counts_hold_from_there():
     trades, _, _ = st.run_signals(m, ent, None, 2, start_i=0, slippage=0.0, entry_at_close=True)
     t = trades[0]
     assert t["entry_i"] == 1 and t["exit_i"] == 3 and t["ret"] == pytest.approx(0.08)
+
+
+def test_run_capital_multi_single_spec_matches_run_capital():
+    rng = np.random.default_rng(3)
+    cal = pd.bdate_range("2020-01-01", periods=120)
+    frames = {}
+    for k in range(6):
+        c = 100 * np.cumprod(1 + rng.normal(0, 0.02, len(cal)))
+        frames[f"{k}.T"] = pd.DataFrame({"open": c * (1 + rng.normal(0, 0.003, len(cal))), "high": c * 1.02, "low": c * 0.98,
+                                         "close": c, "volume": 1e6, "turnover_20": 1e9}, index=cal)
+    m = st.Mats(frames, cal)
+    ent = rng.random(m.c.shape) < 0.05
+    score = np.ones(m.c.shape)
+    eq1, tr1 = st.run_capital(m, ent, score, None, 5, start_i=0, slippage=0.0, max_pos=3, pos_pct=0.3, lot=1)
+    eq2, tr2 = st.run_capital_multi(m, [{"entries": ent, "exit_flag": None, "hold": 5, "stop": None, "score": score}],
+                                    start_i=0, slippage=0.0, max_pos=3, pos_pct=0.3, lot=1, adv_cap=None)
+    assert len(tr1) == len(tr2)
+    assert eq1.iloc[-1] == pytest.approx(eq2.iloc[-1], rel=1e-6)

@@ -821,6 +821,127 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
     return pd.Series(eq[start_i:], index=m.cal[start_i:]).dropna(), trades
 
 
+def run_capital_multi(m: Mats, specs: list[dict[str, Any]], *, start_i: int, slippage: float, max_pos: int = 10,
+                      pos_pct: float = 0.10, lot: int = 1, adv_cap: float | None = 0.01) -> tuple[pd.Series, list[dict[str, Any]]]:
+    """複数の戦略を1つの口座で回す（2026-12-06）。資産の pos_pct ずつ・最大 max_pos 銘柄を戦略同士で取り合う。
+    specs の各要素: entries, exit_flag, hold, stop, limit（任意）, close（引け買いか）, score（候補の順位）, priority（小さいほど優先）。
+    同じ銘柄は1つしか持たない。売りは、その銘柄を買った戦略のルールで行う。"""
+    o, h, l, c = m.o, m.h, m.l, m.c
+    n = len(m.cal)
+    lu_mat = limit_up_close(m)
+    cash = float(CAPITAL)
+    pos: dict[int, dict[str, Any]] = {}
+    last = np.full(c.shape[1], np.nan)
+    pending: list[tuple[int, int]] = []  # (spec番号, 銘柄)
+    exit_next: set[int] = set()
+    eq = np.full(n, np.nan)
+    trades: list[dict[str, Any]] = []
+
+    def mark(i: int) -> float:
+        tot = cash
+        for j, p in pos.items():
+            px = c[i, j]
+            if math.isfinite(px):
+                last[j] = px
+            tot += p["sh"] * (last[j] if math.isfinite(last[j]) else p["entry"])
+        return tot
+
+    def close_pos(j: int, px: float, i: int) -> None:
+        nonlocal cash
+        p = pos.pop(j)
+        proceeds = p["sh"] * px * (1 - slippage)
+        cash += proceeds
+        trades.append({"ticker_i": j, "entry_i": p["i"], "exit_i": i, "pnl": proceeds - p["cost"], "cost": p["cost"],
+                       "ret": proceeds / p["cost"] - 1, "spec": p["k"]})
+
+    def buy(k: int, j: int, i: int, px0: float, eq_ref: float) -> bool:
+        nonlocal cash
+        fill = px0 * (1 + slippage)
+        budget = min(cash, eq_ref * pos_pct)
+        if adv_cap is not None:
+            tv = m.tv[i - 1 if not specs[k].get("close") else i, j]
+            budget = min(budget, float(tv) * adv_cap if math.isfinite(tv) else 0.0)
+        f = float(m.rf[i, j]) if lot > 1 else 1.0
+        units = int(budget // (fill * f * lot)) * lot
+        if units < lot:
+            return False
+        sh = units * f
+        cash -= sh * fill
+        pos[j] = {"sh": sh, "entry": fill, "cost": sh * fill, "i": i, "k": k}
+        return True
+
+    order = sorted(range(len(specs)), key=lambda k: specs[k].get("priority", 0))
+    for i in range(start_i, n):
+        for j in list(exit_next):
+            if j in pos:
+                px = o[i, j] if math.isfinite(o[i, j]) and o[i, j] > 0 else last[j]
+                close_pos(j, float(px), i)
+        exit_next.clear()
+        if pending:  # 翌日の寄り（または指値）で買う分
+            eq_open = mark(i - 1)
+            for k, j in pending:
+                if len(pos) >= max_pos or j in pos:
+                    continue
+                op = o[i, j]
+                if not (math.isfinite(op) and op > 0) or (h[i, j] > 0 and h[i, j] == l[i, j]):
+                    continue
+                lim_m = specs[k].get("limit")
+                px0 = float(op)
+                if lim_m is not None:
+                    lim = float(lim_m[i - 1, j])
+                    if not math.isfinite(lim):
+                        continue
+                    if op <= lim:
+                        px0 = float(op)
+                    elif l[i, j] < lim:
+                        px0 = lim
+                    else:
+                        continue
+                buy(k, j, i, px0, eq_open)
+            pending = []
+        for j in list(pos):
+            p = pos[j]
+            sp = specs[p["k"]]
+            px = c[i, j]
+            age = i - p["i"]
+            if not math.isfinite(px):
+                if age >= sp["hold"] + 5:
+                    close_pos(j, float(last[j]) if math.isfinite(last[j]) else p["entry"], i)
+                continue
+            if age >= sp["hold"]:
+                close_pos(j, float(px), i)
+            elif (sp.get("stop") is not None and px <= p["entry"] * (1 - sp["stop"])) or (
+                    sp.get("exit_flag") is not None and sp["exit_flag"][i, j]):
+                exit_next.add(j)
+        eq[i] = mark(i)
+        if i + 1 >= n:
+            continue
+        free = max_pos - len(pos) + len(exit_next)
+        if free <= 0:
+            continue
+        eq_now = eq[i]
+        for k in order:  # 優先順位の高い戦略から
+            sp = specs[k]
+            cand = np.where(sp["entries"][i])[0]
+            if not len(cand):
+                continue
+            sc = sp["score"][i, cand]
+            cand = [j for j in cand[np.argsort(-np.nan_to_num(sc, nan=-np.inf))] if j not in pos]
+            if sp.get("close"):
+                for j in cand:
+                    if len(pos) >= max_pos:
+                        break
+                    cx = c[i, j]
+                    if not (math.isfinite(cx) and cx > 0) or lu_mat[i, j]:
+                        continue
+                    buy(k, j, i, float(cx), eq_now)
+            else:
+                taken = {jj for _, jj in pending}
+                pending += [(k, j) for j in cand if j not in taken][: max(0, free * 3)]
+        eq[i] = mark(i)
+    return pd.Series(eq[start_i:], index=m.cal[start_i:]).dropna(), trades
+
+
 def run_capital_overnight(m: Mats, sig: np.ndarray, score: np.ndarray, *, start_i: int, slippage: float,
                           max_pos: int = 5, pos_pct: float = 0.2, exclude: set[int] | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
     """引けで買って翌寄りで売る戦略を資金ありで売買。候補が多い日は score の高い順に最大5銘柄。"""

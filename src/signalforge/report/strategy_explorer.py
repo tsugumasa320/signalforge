@@ -123,7 +123,7 @@ COUNTERPARTY = (
      "who": "上がり始めた株を早く売ってしまう人（含み益はすぐ確定する）と、新しい情報への反応が遅い投資家。"
             "翌朝の寄りで買うと、同じシグナルを見て寄りに飛びつく人と一緒に高く買うことになる（引け買いの方が良い：E4）。",
      "universal": "モメンタムは世界中で報告されるが、日本は例外的に弱い（Asness 2011）。2016〜2026年の上昇相場に依存している恐れ。"
-                  "横ばい相場では「だまし」が続き自分が払う側になる。"},
+                  "横ばい相場では「だまし」が続き自分が払う側になる。TVOTE5 は多数決の閾値を1つずらすと前半が大きく崩れる（山の頂上の疑い）。"},
     {"prefixes": ("OCGAP", "COWEAK"), "edge": "E2・E3", "conf": "低",
      "who": "夜間の悪材料やパニックで、寄りに成行で投げる人の安売り。寄りの売りすぎが日中に戻る分を受け取る。",
      "universal": "仕組みは流動性提供と同じだが、寄り付きのギャップについての研究の裏付けは弱い。本当に悪い材料のときは日中も下げ続ける。"},
@@ -224,8 +224,8 @@ EDGE_CARDS = (
     {"id": "E5", "title": "上昇トレンドが揃った銘柄を引けで買う（順張り：多数決8つ中5つ以上）", "conf": "低〜中",
      "where": "トレンド条件の多くを満たした銘柄の、その後数週間",
      "who": "上がり始めた株を早く売ってしまう人（ディスポジション効果）、新しい情報への反応が遅い投資家",
-     "universal": "モメンタムは世界中で報告されるが、日本は例外的に弱い（Asness 2011）。このデータでは条件をずらしても13.6〜20.0%、"
-                  "対象を変えても18〜20%で台地に近い。ただし2016〜2026年の上昇相場に依存する恐れ"},
+     "universal": "モメンタムは世界中で報告されるが、日本は例外的に弱い（Asness 2011）。保有日数・損切りをずらしても13.6〜20.0%で台地に近いが、"
+                  "多数決の閾値を1つずらすと前半が大きく崩れる（4つ以上：前半−0.1%、5つ：+17.4%、6つ：+7.5%）。前半の強さは偶然の可能性"},
     {"id": "E6", "title": "値動きの小さい株はリスクの割に儲かる（低ボラ株）", "conf": "中〜高",
      "where": "過去60日の値動きが小さい10銘柄", "who": "値動きの大きい株を割高に買う人（宝くじ的な株を好む個人、レバレッジを使えない機関）",
      "universal": "世界中の市場で報告（低ボラティリティ・アノマリー）。このデータでも最大DD −21〜−24%と浅い。指数に勝つ部品ではなく、組み合わせのDDを下げる部品"},
@@ -251,7 +251,29 @@ def build_loop() -> dict[str, Any]:
                                            "cagr_pct", "h1_cagr_pct", "h2_cagr_pct", "cagr_2x_pct", "max_dd_pct", "sharpe", "pf_capital")}
                     | {"uni": r["key"].split("@")[1], "m": ks, "v": [round(mo[k] / v0 * 10000, 0) for k in ks],
                        "who": counterparty(r["variant"]["base"])})
-    return {"rows": rows, "iters": d.get("iters", {}), "edges": list(EDGE_CARDS)}
+    pf = _load("portfolio_verification.json") or {}
+    for r in pf.get("results", []):
+        mo = r.get("monthly") or {}
+        ks = sorted(mo)
+        v0 = mo[ks[0]] if ks else 1
+        name, uni = r["key"].rsplit("@", 1)
+        rows.append({"iter": 6 if name.startswith("Q") else 5, "key": r["key"], "name": "【組み合わせ】" + name, "gates": r["gates"],
+                     "passed": r["passed"], "trades": None, "expectancy_pct": None, "profit_factor": r.get("profit_factor"),
+                     "cagr_pct": r["cagr_pct"], "h1_cagr_pct": r["h1_cagr_pct"], "h2_cagr_pct": r["h2_cagr_pct"],
+                     "cagr_2x_pct": r["cagr_2x_pct"], "max_dd_pct": r["max_dd_pct"], "sharpe": r["sharpe"],
+                     "pf_capital": r.get("profit_factor"), "uni": uni, "m": ks, "v": [round(mo[k] / v0 * 10000, 0) for k in ks],
+                     "who": {"edge": "組み合わせ（" + "・".join(r["parts"]) + (f"＋{r['short']}の空売り" if r.get("short") else "") + "）",
+                             "conf": "中" if not r.get("short") else "中（空売りは未確認）",
+                             "who": "普段は上がり始めを早く売る人（順張り）、暴落の日は値段を問わず投げる人（逆張り）"
+                                    + ("、急騰翌朝に飛びつく人（空売り）" if r.get("short") else ""),
+                             "universal": "それぞれの仕組みは docs/edges.md。相手が違うので儲かる時期がずれ、組み合わせると資金の遊びと暴落の弱さを補い合う。"
+                                          "主役の順張り（TVOTE5）への依存が大きい点に注意"}})
+    iters = dict(d.get("iters", {}))
+    iters["5"] = {"lessons": "L14 順張りと投げ売りの日だけの逆張りを同じ口座で動かすと補い合う / L16 暴落の日は手仕舞いより逆張りへの乗り換え",
+                  "variants": ["P1〜P7（scripts/verify_portfolio.py）"]}
+    iters["6"] = {"lessons": "L15 指数に勝つ買いの組み合わせは、ほぼすべて TVOTE5 に支えられている（TVOTE5 抜きの合格は Q6・上位300だけ）",
+                  "variants": ["Q1〜Q6（TVOTE5 を使わない組み合わせ）"]}
+    return {"rows": rows, "iters": iters, "edges": list(EDGE_CARDS)}
 
 
 def build_data() -> dict[str, Any]:
