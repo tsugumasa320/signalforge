@@ -54,7 +54,7 @@ def build_data() -> dict[str, Any]:
     for key, label in names.items():
         mr = iz.get("strategies", {}).get(key, {}).get("monthly_returns", {})
         by = {m: [] for m in range(1, 13)}
-        for _y, months in mr.items():
+        for months in mr.values():
             for m, v in months.items():
                 if v is not None:
                     by[int(m)].append(v)
