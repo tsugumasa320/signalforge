@@ -162,7 +162,28 @@ def _turnover(exp: Exposure) -> float:
     return float(moves / max(n / 252, 1e-9))
 
 
+def profit_factor_daily(eq: pd.Series) -> float | None:
+    """Sum of positive daily P&L / sum of negative daily P&L (equity changes)."""
+    d = eq.diff().dropna()
+    loss = float(-d[d < 0].sum())
+    return round(float(d[d > 0].sum()) / loss, 3) if loss > 0 else None
+
+
+def trade_stats(pnls: list[float]) -> dict[str, float | int | None]:
+    """Closed-trade profit factor, win rate and average win / average loss."""
+    a = np.asarray(pnls, dtype=float)
+    wins, losses = a[a > 0], a[a < 0]
+    gl = float(-losses.sum())
+    return {
+        "profit_factor": round(float(wins.sum()) / gl, 3) if gl > 0 else None,
+        "trades": len(a),
+        "win_rate": round(float((a > 0).mean()), 3) if len(a) else None,
+        "avg_win_loss_ratio": round(float(wins.mean() / -losses.mean()), 3) if len(wins) and len(losses) else None,
+    }
+
+
 def metrics(eq: pd.Series, split: pd.Timestamp) -> dict[str, float]:
+    """Always includes Sharpe and the daily profit factor (project standard)."""
     first = eq[eq.index < split]
     second = eq[eq.index >= split]
     return {
@@ -174,6 +195,7 @@ def metrics(eq: pd.Series, split: pd.Timestamp) -> dict[str, float]:
         "second_half_cagr_pct": round(_cagr(second), 2),
         "first_half_sharpe": round(_sharpe(first), 3),
         "second_half_sharpe": round(_sharpe(second), 3),
+        "profit_factor_daily": profit_factor_daily(eq),
     }
 
 
@@ -278,7 +300,7 @@ def main() -> None:
         print(
             f"{r['strategy']:<17} slip {r['slippage_one_way_pct']:.2f}%  CAGR {r['cagr_pct']:+6.2f}%  "
             f"H1 {r['first_half_cagr_pct']:+6.2f}%  H2 {r['second_half_cagr_pct']:+6.2f}%  "
-            f"Sharpe {r['sharpe']:.2f}  DD {r['max_dd_pct']:.1f}%  exp {r['avg_exposure']:.2f}  "
+            f"Sharpe {r['sharpe']:.2f}  PF(日次) {r.get('profit_factor_daily')}  DD {r['max_dd_pct']:.1f}%  exp {r['avg_exposure']:.2f}  "
             f"turn {r['turnover_per_year_x']:.0f}x"
         )
     print(json.dumps(doc["gates"], ensure_ascii=False, indent=1))

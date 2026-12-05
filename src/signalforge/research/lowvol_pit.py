@@ -88,6 +88,7 @@ class LowvolResult:
     avg_invested_pct: float
     ex_top3_cagr_pct: float | None
     top3_share_pct: float | None
+    profit_factor: float | None = None
     yearly: dict[str, float] = field(default_factory=dict)
     equity: pd.Series | None = None
     notes: list[str] = field(default_factory=list)
@@ -363,9 +364,16 @@ def summarize(
         avg_invested_pct=float(stats.get("avg_invested_pct", 0.0)),
         ex_top3_cagr_pct=base.cagr(ex_top3) if ex_top3 is not None and len(ex_top3) > 1 else None,
         top3_share_pct=top3_share,
+        profit_factor=ia_trade_pf(trades),
         yearly=_yearly(eq),
         equity=eq,
     )
+
+
+def ia_trade_pf(trades: list[dict[str, Any]]) -> float | None:
+    from signalforge.research.index_anomalies import trade_stats
+
+    return trade_stats([float(t["pnl"]) for t in trades])["profit_factor"] if trades else None
 
 
 def top_contributors(trades: list[dict[str, Any]], n: int = 3) -> list[str]:
@@ -411,6 +419,7 @@ def result_to_dict(r: LowvolResult) -> dict[str, Any]:
         "avg_invested_pct": _r(r.avg_invested_pct, 1),
         "ex_top3_cagr_pct": _r(r.ex_top3_cagr_pct),
         "top3_profit_share_pct": _r(r.top3_share_pct, 1),
+        "profit_factor": _r(r.profit_factor, 3),
         "yearly_return_pct": r.yearly,
         "notes": r.notes,
     }
@@ -606,7 +615,7 @@ def main() -> None:
     for r in doc["results"]:
         print(
             f"{r['strategy']:<18} slip {r['slippage_one_way_pct']:.2f}%  CAGR {r['cagr_pct']:+.2f}%  "
-            f"Sharpe {r['sharpe']:.2f}  DD {r['max_dd_pct']:.1f}%  OOS Sharpe {r['oos_sharpe']:.2f}"
+            f"Sharpe {r['sharpe']:.2f}  PF {r.get('profit_factor')}  DD {r['max_dd_pct']:.1f}%  OOS Sharpe {r['oos_sharpe']:.2f}"
         )
     print(f"Wrote {args.output}")
 

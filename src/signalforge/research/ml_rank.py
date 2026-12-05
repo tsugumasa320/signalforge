@@ -136,7 +136,8 @@ def run(frames: dict[str, pd.DataFrame], bench: pd.DataFrame, *, start: str = xb
         per = {}
         for slip in xb.SLIPPAGES:
             eq, trades = xb.simulate(p, pred, rule, start_i=start_i, slippage=slip)
-            m = {"strategy": name, "slippage_one_way_pct": round(slip * 100, 3), **ia.metrics(eq, sp), "trades": len(trades)}
+            m = {"strategy": name, "slippage_one_way_pct": round(slip * 100, 3), **ia.metrics(eq, sp),
+                 **ia.trade_stats([t["pnl"] for t in trades])}
             if slip == xb.SLIPPAGES[0]:
                 by_t: dict[str, float] = {}
                 for t in trades:
@@ -179,7 +180,8 @@ def main() -> None:
     for r in doc["results"]:
         print(f"{r['strategy']:<14} slip {r.get('slippage_one_way_pct', 0):.2f}%  CAGR {r['cagr_pct']:+6.2f}%  "
               f"H1 {r['first_half_cagr_pct']:+6.2f}%  H2 {r['second_half_cagr_pct']:+6.2f}%  Sharpe {r['sharpe']:.2f}  "
-              f"DD {r['max_dd_pct']:.1f}%  trades {r.get('trades', '')}  ex-top3 {r.get('ex_top3_cagr_pct', '')}")
+              f"DD {r['max_dd_pct']:.1f}%  PF {r.get('profit_factor', r.get('profit_factor_daily'))}  "
+              f"trades {r.get('trades', '')}  ex-top3 {r.get('ex_top3_cagr_pct', '')}")
     print(json.dumps({k: v["passed"] for k, v in doc["gates"].items()}))
 
 

@@ -227,7 +227,8 @@ def run(
     if stocks_only is not None:
         frames = {t: f for t, f in frames.items() if t in stocks_only or t == "7203.T"}
     cal = frames["7203.T"].index
-    cal = cal[cal >= pd.Timestamp(start) - pd.Timedelta(days=500)]
+    # >= 2 years of warm-up: residual momentum needs 252 + 231 + 21 sessions
+    cal = cal[cal >= pd.Timestamp(start) - pd.Timedelta(days=1100)]
     members = base.build_pit_members(frames, cal, n=base.UNIVERSE_N)
     p = Panel(frames, cal, members)
     start_i = int(np.searchsorted(cal.values, np.datetime64(pd.Timestamp(start))))
@@ -242,10 +243,8 @@ def run(
         per: dict[float, dict[str, Any]] = {}
         for slip in SLIPPAGES:
             eq, trades = simulate(p, sc, rule, start_i=start_i, slippage=slip)
-            m = {"strategy": v, "slippage_one_way_pct": round(slip * 100, 3), **_metrics(eq, sp), "trades": len(trades)}
-            if trades:
-                pnl = np.array([t["pnl"] for t in trades])
-                m["win_rate"] = round(float((pnl > 0).mean()), 3)
+            m = {"strategy": v, "slippage_one_way_pct": round(slip * 100, 3), **_metrics(eq, sp),
+                 **ia.trade_stats([t["pnl"] for t in trades])}
             if slip == SLIPPAGES[0]:
                 by_t: dict[str, float] = {}
                 for t in trades:
@@ -294,7 +293,8 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(doc, ensure_ascii=False, indent=2, default=ia._json_default) + "\n", encoding="utf-8")
     for r in doc["results"]:
-        extra = f"  trades {r.get('trades', 0)}  ex-top3 {r.get('ex_top3_cagr_pct', '')}" if "trades" in r else ""
+        extra = (f"  PF {r.get('profit_factor')}  win {r.get('win_rate')}  trades {r.get('trades', 0)}  "
+                 f"ex-top3 {r.get('ex_top3_cagr_pct', '')}") if "trades" in r else ""
         print(
             f"{r['strategy']:<24} slip {r.get('slippage_one_way_pct', 0):.2f}%  CAGR {r['cagr_pct']:+6.2f}%  "
             f"H1 {r['first_half_cagr_pct']:+6.2f}%  H2 {r['second_half_cagr_pct']:+6.2f}%  Sharpe {r['sharpe']:.2f}  "

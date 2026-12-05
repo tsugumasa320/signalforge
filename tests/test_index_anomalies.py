@@ -68,3 +68,17 @@ def test_run_has_gates_for_each_candidate():
     doc = ia.run(_ohlc(), split="2017-01-01")
     assert set(doc["gates"]) == set(ia.VARIANTS[1:])
     assert len(doc["results"]) == len(ia.VARIANTS) * len(ia.SLIPPAGE_GRID)
+
+
+def test_metrics_always_include_sharpe_and_profit_factor():
+    df = _ohlc()
+    eq = ia.simulate(df, ia.exposures(df, "V1_buy_hold"), slippage=0.0)
+    m = ia.metrics(eq, df.index[400])
+    assert "sharpe" in m and "profit_factor_daily" in m and m["profit_factor_daily"] > 0
+
+
+def test_trade_stats_profit_factor():
+    s = ia.trade_stats([100.0, -50.0, 50.0, -25.0])
+    assert s["profit_factor"] == 2.0 and s["trades"] == 4 and s["win_rate"] == 0.5
+    assert s["avg_win_loss_ratio"] == 2.0
+    assert ia.trade_stats([10.0])["profit_factor"] is None

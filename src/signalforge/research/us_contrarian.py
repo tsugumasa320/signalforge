@@ -140,7 +140,7 @@ def main() -> None:
         print(
             f"{r['strategy']:<14} slip {r['slippage_one_way_pct']:.2f}%  CAGR {r['cagr_pct']:+6.2f}%  "
             f"H1 {r['first_half_cagr_pct']:+6.2f}%  H2 {r['second_half_cagr_pct']:+6.2f}%  "
-            f"Sharpe {r['sharpe']:.2f}  DD {r['max_dd_pct']:.1f}%"
+            f"Sharpe {r['sharpe']:.2f}  PF(日次) {r.get('profit_factor_daily')}  DD {r['max_dd_pct']:.1f}%"
         )
     print(json.dumps(doc["gates"], ensure_ascii=False))
 

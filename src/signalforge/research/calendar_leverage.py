@@ -102,7 +102,7 @@ def main() -> None:
     args.output.write_text(json.dumps(doc, ensure_ascii=False, indent=2, default=ia._json_default) + "\n", encoding="utf-8")
     for r in doc["results"]:
         print(f"{r['strategy']:<24} slip {r['slippage_one_way_pct']:.2f}%  CAGR {r['cagr_pct']:+6.2f}%  H1 {r['first_half_cagr_pct']:+6.2f}%  "
-              f"H2 {r['second_half_cagr_pct']:+6.2f}%  Sharpe {r['sharpe']:.2f}  DD {r['max_dd_pct']:.1f}%  exp {r.get('avg_exposure', 1)}")
+              f"H2 {r['second_half_cagr_pct']:+6.2f}%  Sharpe {r['sharpe']:.2f}  PF(日次) {r.get('profit_factor_daily')}  DD {r['max_dd_pct']:.1f}%  exp {r.get('avg_exposure', 1)}")
     print(json.dumps({k: v["passed"] for k, v in doc["gates"].items()}))
 
 

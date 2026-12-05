@@ -1662,6 +1662,9 @@ def _strategy_batch_section(path: Path) -> str:
     def _pct(v: Any) -> str:
         return "—" if v is None else f"{float(v):+.1f}%"
 
+    def _num(v: Any, d: int) -> str:
+        return "—" if v is None else f"{float(v):.{d}f}"
+
     def _row(label: str, group: str, r: dict[str, Any], verdict: str, note: str, cls: str = "") -> str:
         return (
             f"<tr{cls}><td class=\"sticky-col\">{escape(label)}</td><td>{escape(group)}</td>"
@@ -1669,6 +1672,8 @@ def _strategy_batch_section(path: Path) -> str:
             f"<td class=\"num\">{_pct(r.get('first_half_cagr_pct'))}</td>"
             f"<td class=\"num\">{_pct(r.get('second_half_cagr_pct'))}</td>"
             f"<td class=\"num negative\">{float(r.get('max_dd_pct') or 0):.1f}%</td>"
+            f"<td class=\"num\">{_num(r.get('sharpe'), 2)}</td>"
+            f"<td class=\"num\">{_num(r.get('profit_factor'), 2)}</td>"
             f"<td>{verdict}</td><td class=\"muted wrap\">{escape(note)}</td></tr>"
         )
 
@@ -1683,10 +1688,12 @@ def _strategy_batch_section(path: Path) -> str:
     return (
         "<section><h2>アイデア一括検証（2026-12-05・事前登録）</h2>"
         f"<p>{escape(str(doc.get('period', '')))}。合格基準：{escape(str(doc.get('gates', '')))}。"
-        "論文・証券会社レポート・botter・5ch株板（cis・BNF）から集めた案を、結果を見る前に条件を固定して一度だけ検証しました。</p>"
+        "論文・証券会社レポート・botter・5ch株板（cis・BNF）から集めた案を、結果を見る前に条件を固定して一度だけ検証しました。"
+        "PFは個別株・機械学習が確定取引ベース、1321系は日次損益ベースです。</p>"
         '<div class="table-scroll"><table class="data-table"><thead><tr>'
         '<th class="sticky-col">案</th><th>対象</th><th class="num">年率</th><th class="num">前半</th><th class="num">後半</th>'
-        '<th class="num">最大DD</th><th>判定</th><th>メモ</th>'
+        '<th class="num">最大DD</th><th class="num">Sharpe</th>'
+        '<th class="num" title="個別株・機械学習は確定取引の総利益÷総損失、1321系は日次損益ベース">PF</th><th>判定</th><th>メモ</th>'
         f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
         f"<h3>BNF型（深い乖離）の頑健性チェック</h3><ul>{rob_items}</ul>"
         '<p class="muted small-note">有望候補も生存者バイアス（上場廃止銘柄の欠落）が残る過去データの結果です。'
