@@ -220,16 +220,15 @@ def merge() -> dict:
                         "beta_topix": (r1.get("alpha") or {}).get("topix", {}).get("beta"),
                         "x2_alpha_topix_t": a2.get("topix", {}).get("t"), "x2_alpha_nikkei_t": a2.get("nikkei", {}).get("t")})
             stats[key] = r1.get("sharpe_stats")
-            # 2026-12-05 基準変更（調査に基づく。docs/research_standards.md）：
-            #  ① コスト2倍でも前半・後半とも期待値がプラス
-            #  ② コスト2倍でも、TOPIX・1321（日経平均）それぞれに対する α の t値が 3.0 以上（Harvey, Liu & Zhu 2016）
-            #  ③ 試行回数で割り引いた Sharpe（DSR）が 0.95 以上（Bailey & López de Prado 2014）← 下でまとめて計算
+            # 2026-12-05 基準（ユーザーの判断）：「指数を持つより儲かるか」で合否。コスト2倍でも前半・後半とも
+            #  ① 1取引の平均損益がプラス ② 同じ日に同額で 1321（日経平均）を持った場合より儲かる ③ TOPIX の場合より儲かる
+            # α の t値・DSR は合否に使わず、参考（偶然・リスクの取りすぎの注意）として載せる
             g = {
                 "1_expectancy_positive_both_halves_at_2x": bool(pos2("h1", "expectancy_pct") and pos2("h2", "expectancy_pct")),
-                "2_alpha_t3_vs_topix_and_nikkei_at_2x": bool((a2.get("topix", {}).get("t") or -9) >= 3.0
-                                                            and (a2.get("nikkei", {}).get("t") or -9) >= 3.0),
+                "2_beats_nikkei_both_halves_at_2x": bool(pos2("h1", "excess_nikkei_pct") and pos2("h2", "excess_nikkei_pct")),
+                "3_beats_topix_both_halves_at_2x": bool(pos2("h1", "excess_topix_pct") and pos2("h2", "excess_topix_pct")),
             }
-            gates[key] = {"gates": g, "passed": False}
+            gates[key] = {"gates": g, "passed": bool(all(g.values()))}
             curves[key] = r1["monthly_equity"]
             cums[key] = r1.get("cum")
     # ③ DSR：試行回数 N はこの表の通り数＋これまでのロバスト性・パラメータ調整の試行
@@ -240,11 +239,9 @@ def merge() -> dict:
     n_trials = len(rows) + prior
     srs = [v["sr"] for v in stats.values() if v]
     for row in rows:
-        d = rb.dsr_from_stats(stats.get(row["key"]), n_trials, srs)
-        row["dsr"] = d
-        g = gates[row["key"]]["gates"]
-        g["3_dsr_at_least_0_95"] = bool(d is not None and d >= 0.95)
-        gates[row["key"]]["passed"] = bool(all(g.values()))
+        row["dsr"] = rb.dsr_from_stats(stats.get(row["key"]), n_trials, srs)
+        # 参考の注意書き：指数の値動きを差し引くと超過が残らない（α の t値がマイナス）＝リスクの取りすぎで儲けている可能性
+        row["note_beta_driven"] = bool((row.get("alpha_topix_t") or 0) < 0 and (row.get("all_excess_topix") or 0) > 0)
     return {
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -257,7 +254,7 @@ def merge() -> dict:
         "names": NAMES,
         "universe_names": UNAMES,
         "method": {"doc": st.__doc__, "slippage": list(SLIPS), "n_trials": n_trials,
-                   "gates": "①コスト2倍でも前半・後半とも期待値>0 ②コスト2倍でも TOPIX・1321 に対する α の t値≥3.0（Newey-West 5日） ③DSR≥0.95"},
+                   "gates": "コスト2倍でも前半・後半とも ①期待値>0 ②同じ日に同額で1321を持つより儲かる ③TOPIXより儲かる。α t値・DSR は参考"},
         "disclaimer": "本検証は研究目的で、投資助言ではありません。",
     }
 

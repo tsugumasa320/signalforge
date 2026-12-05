@@ -126,7 +126,7 @@ def build_data() -> dict[str, Any]:
             "at": r.get("alpha_topix_t"), "an": r.get("alpha_nikkei_t"), "aa": r.get("alpha_topix_annual"),
             "aan": r.get("alpha_nikkei_annual"), "beta": r.get("beta_topix"), "at2": r.get("x2_alpha_topix_t"),
             "an2": r.get("x2_alpha_nikkei_t"), "dsr": r.get("dsr"), "e2x": _r(r.get("expectancy_2x_pct"), 5),
-            "dd": r.get("curve_max_dd_pct"), "gates": g.get("gates"),
+            "dd": r.get("curve_max_dd_pct"), "gates": g.get("gates"), "beta_note": r.get("note_beta_driven"),
         })
     cum = {k: v for k, v in (sig.get("cum_vs_index") or {}).items() if v}
     season = {}
@@ -293,6 +293,13 @@ function fwSeries(key, c) {
   return {bt, fw: {m: [idx ? c.m[idx-1] + '-28' : f.d[0], ...f.d], v: [base, ...f.v.map(v => base + v)], start: f.d[0], n: f.n}};
 }
 const tcls = t => t == null ? 'mut' : (t >= 3 ? 'p' : (t < 0 ? 'n' : ''));
+// 参考の注意書き（合否には使わない）
+function noteHtml(r) {
+  const out = [];
+  if (r.beta_note) out.push('<span class="badge ref" title="指数の値動きの大きさ（β）を差し引くと超過が残らない">⚠ リスクの取りすぎで儲けている可能性（αのt値がマイナス）</span>');
+  if (r.pass && (r.dsr ?? 0) < 0.95) out.push('<span class="badge ref" title="これまでに試した数を考えると、偶然でもこの程度の成績は出うる">⚠ 偶然の可能性あり（DSR ' + num(r.dsr) + '）</span>');
+  return out.length ? ' ' + out.join(' ') : '';
+}
 function renderSigTiles() {
   const key = document.getElementById('sig-sort').value;
   const rows = filtered().sort((a,b) => (b[key] ?? -1e9) - (a[key] ?? -1e9));
@@ -301,9 +308,9 @@ function renderSigTiles() {
   rows.forEach(r => {
     const c0 = D.cum[r.key]; if (!c0) return;
     const {bt: c, fw} = fwSeries(r.key, c0);
-    const t = el('div', {class:'tile' + (tileSel === r.key ? ' on' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4><div class="sub">${r.uni} ${r.pass ? '<span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}</div>
+    const t = el('div', {class:'tile' + (tileSel === r.key ? ' on' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4><div class="sub">${r.uni} ${r.pass ? '<span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}${r.beta_note ? ' <span class="badge ref">⚠ リスク大</span>' : ''}</div>
       ${spark({m:c.m, v:c.s, color:'#2563eb'}, [{m:c.m, v:c.n, color:'#94a3b8'}, {m:c.m, v:c.t, color:'#fcd34d'}], fw, {zero:true})}
-      <div class="st"><span>期待値 <b class="${r.e>0?'p':'n'}">${pct(r.e,2)}</b></span><span>PF <b>${num(r.pf)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span><span>α t値 TOPIX <b class="${tcls(r.at)}">${num(r.at,1)}</b>／日経 <b class="${tcls(r.an)}">${num(r.an,1)}</b></span><span>DSR <b class="${(r.dsr??0)>=0.95?'p':''}">${num(r.dsr)}</b></span><span>${r.n.toLocaleString()}回</span></div>`);
+      <div class="st"><span>期待値 <b class="${r.e>0?'p':'n'}">${pct(r.e,2)}</b></span><span>対TOPIX <b class="${r.ext>0?'p':'n'}">${pct(r.ext,2)}</b></span><span>対日経 <b class="${r.exn>0?'p':'n'}">${pct(r.exn,2)}</b></span><span>PF <b>${num(r.pf)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span><span>${r.n.toLocaleString()}回</span></div>`);
     t.onclick = () => { tileSel = r.key; showDetail(r.key); renderSigTiles(); };
     box.appendChild(t);
   });
@@ -311,8 +318,8 @@ function renderSigTiles() {
 function yearDiff(m, v) { const y = {}; m.forEach((mm,i) => { y[mm.slice(0,4)] = v[i]; }); let prev = 0; return Object.entries(y).map(([k,val]) => { const d = val - prev; prev = val; return [k, d]; }); }
 function showDetail(key) {
   const r = D.rows.find(x => x.key === key), box = document.getElementById('ex-detail'), c = D.cum[key], fw = fwSeries(key, c).fw;
-  const gl = {'1_expectancy_positive_both_halves_at_2x':'コスト2倍でも前半・後半とも期待値プラス','2_alpha_t3_vs_topix_and_nikkei_at_2x':'コスト2倍でも TOPIX・日経に対する α の t値≥3','3_dsr_at_least_0_95':'試行回数で割り引いた Sharpe（DSR）≥0.95'};
-  const gates = r.gates ? Object.entries(r.gates).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}">${v?'○':'×'} ${gl[k]||k}</span>`).join(' ') : '';
+  const gl = {'1_expectancy_positive_both_halves_at_2x':'コスト2倍でも前半・後半とも期待値プラス','2_beats_nikkei_both_halves_at_2x':'コスト2倍でも前半・後半とも日経（1321）より儲かる','3_beats_topix_both_halves_at_2x':'コスト2倍でも前半・後半とも TOPIX より儲かる'};
+  const gates = (r.gates ? Object.entries(r.gates).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}">${v?'○':'×'} ${gl[k]||k}</span>`).join(' ') : '') + noteHtml(r);
   const ex_n = c.s.map((v,i) => v - c.n[i]), ex_t = c.s.map((v,i) => v - c.t[i]);
   let peak = -Infinity; const dd = c.s.map(v => { peak = Math.max(peak, v); return v - peak; });
   const ys = yearDiff(c.m, c.s), yn = yearDiff(c.m, c.n), yt = yearDiff(c.m, c.t);
@@ -336,8 +343,8 @@ function showDetail(key) {
 
 // ---- tab 2: 表
 const COLS = [['style','分類','l'], ['name','戦略','l'], ['uni','対象銘柄','l'], ['pass','判定','l'], ['n','取引回数'], ['win','勝率'], ['e','期待値'],
-  ['e2x','期待値 コスト2倍'], ['pf','PF'], ['sh','Sharpe'], ['dsr','DSR'], ['at','α t値 TOPIX'], ['an','α t値 日経'], ['aa','α/日 TOPIX'], ['exn','対日経 超過'], ['ext','対TOPIX 超過'], ['e3','期待値 コスト0.3%'], ['hold','平均保有日数']];
-let sortKey = 'at', sortDir = -1, picked = new Set();
+  ['e2x','期待値 コスト2倍'], ['ext','対TOPIX 超過'], ['exn','対日経 超過'], ['pf','PF'], ['sh','Sharpe'], ['e3','期待値 コスト0.3%'], ['at','参考 α t値 TOPIX'], ['an','参考 α t値 日経'], ['dsr','参考 DSR'], ['hold','平均保有日数']];
+let sortKey = 'ext', sortDir = -1, picked = new Set();
 function renderTable() {
   const rows = filtered();
   rows.sort((a,b) => { const x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
@@ -345,8 +352,8 @@ function renderTable() {
   const body = rows.map(r => `<tr data-key="${r.key}" class="${picked.has(r.key)?'sel':''}"><td class="l"><input type="checkbox" ${picked.has(r.key)?'checked':''}></td>
     <td class="l ${styleCls(r.style)}">${r.style}</td><td class="l">${r.name}</td><td class="l">${r.uni}</td>
     <td class="l">${r.pass?'<span class="badge ok">合格</span>':'<span class="mut">—</span>'}</td>
-    <td>${r.n.toLocaleString()}</td><td>${pct(r.win)}</td><td class="${cls(r.e)}">${pct(r.e,2)}</td><td class="${cls(r.e2x)}">${pct(r.e2x,2)}</td><td>${num(r.pf)}</td><td>${num(r.sh)}</td><td>${num(r.dsr)}</td>
-    <td class="${tcls(r.at)}">${num(r.at,1)}</td><td class="${tcls(r.an)}">${num(r.an,1)}</td><td class="${cls(r.aa)}">${r.aa==null?'—':pct(r.aa/245,3)}</td><td class="${cls(r.exn)}">${pct(r.exn,2)}</td><td class="${cls(r.ext)}">${pct(r.ext,2)}</td><td class="${cls(r.e3)}">${pct(r.e3,2)}</td><td>${num(r.hold,1)}</td></tr>`).join('');
+    <td>${r.n.toLocaleString()}</td><td>${pct(r.win)}</td><td class="${cls(r.e)}">${pct(r.e,2)}</td><td class="${cls(r.e2x)}">${pct(r.e2x,2)}</td><td class="${cls(r.ext)}">${pct(r.ext,2)}</td><td class="${cls(r.exn)}">${pct(r.exn,2)}</td><td>${num(r.pf)}</td><td>${num(r.sh)}</td><td class="${cls(r.e3)}">${pct(r.e3,2)}</td>
+    <td class="${tcls(r.at)}">${num(r.at,1)}</td><td class="${tcls(r.an)}">${num(r.an,1)}</td><td>${num(r.dsr)}</td><td>${num(r.hold,1)}</td></tr>`).join('');
   const t = document.getElementById('ex-table'); t.innerHTML = head + body;
   t.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : -1; sortKey = k; renderTable(); });
   t.querySelectorAll('tr[data-key]').forEach(tr => {
@@ -412,10 +419,9 @@ def render_body(data: dict[str, Any]) -> str:
 <section id="p-tiles" class="ex-panel on">
  <h3>戦略ごとの成績と指数との比較（イザナミ方式・資金を考えない）</h3>
  <p class="ex-note">青＝戦略（条件を満たした銘柄を全部1取引100万円で買ったときの損益の累計）。灰色＝同じ日・同じタイミングに同じ金額で1321（日経平均）を持った場合、黄色＝TOPIXの場合。フォワードテスト中の戦略は、青い背景の部分に実際の成績が続きます。<br>
- <b>合格</b>＝次の3つをすべて満たす（根拠は docs/research_standards.md）：①売買コスト2倍でも、2016〜2020年と2021〜2026年の両方で1取引の平均損益がプラス
- ②コスト2倍でも、TOPIX・日経（1321）それぞれに対する α（指数の値動きで説明できない超過リターン）の t値が3.0以上（Harvey, Liu &amp; Zhu 2016）
- ③試した数（{data['n_trials']}通り）で割り引いた Sharpe（DSR）が0.95以上（Bailey &amp; López de Prado 2014）。</p>
- <div class="ex-card" style="background:#1e3a5f;border-color:#3b82f6"><b>試した数：</b>この表は {data['n_trials_signal']} 通り。ロバスト性の評価やパラメータ調整を含め、これまでに {data['n_trials']} 通り試しています。数が多いほど偶然の「合格」も混ざるので、③で割り引いています。</div>
+ <b>合格</b>＝売買コストを2倍にしても、2016〜2020年と2021〜2026年の両方で ①1取引の平均損益がプラス ②同じ日に同じ金額で日経（1321）を持った場合より儲かる ③TOPIXを持った場合より儲かる。<br>
+ 参考（合否には使わない）：<b>⚠ リスクの取りすぎ</b>＝指数の値動きの大きさ（β）を差し引くと超過が残らない（α の t値がマイナス）。<b>⚠ 偶然の可能性</b>＝試した数（{data['n_trials']}通り）を考えると、偶然でもこの程度の成績は出うる（DSR&lt;0.95、Bailey &amp; López de Prado 2014）。</p>
+ <div class="ex-card" style="background:#1e3a5f;border-color:#3b82f6"><b>試した数：</b>この表は {data['n_trials_signal']} 通り。ロバスト性の評価やパラメータ調整を含め、これまでに {data['n_trials']} 通り試しています。数が多いほど偶然の「合格」も混ざります（「⚠ 偶然の可能性」の表示）。</div>
  <div class="ex-filters">
   <span>分類：</span>
   <label><input type="checkbox" class="f-style" value="逆張り" checked> <span class="tag-rev">逆張り</span></label>
@@ -426,7 +432,7 @@ def render_body(data: dict[str, Any]) -> str:
   <select id="f-uni"></select>
   <label><input type="checkbox" id="f-pass"> 合格だけ</label>
   <input type="text" id="f-q" placeholder="戦略名で絞り込み">
-  並べ替え：<select id="sig-sort"><option value="at">α t値（TOPIX）</option><option value="an">α t値（日経）</option><option value="dsr">DSR</option><option value="e2x">期待値（コスト2倍）</option><option value="exn">対日経の超過</option><option value="ext">対TOPIXの超過</option><option value="exn2">後半の対日経の超過</option><option value="sh">Sharpe</option><option value="e">期待値</option><option value="e2">後半の期待値</option><option value="pf">PF</option><option value="win">勝率</option><option value="n">取引回数</option><option value="pnl">損益合計</option></select>
+  並べ替え：<select id="sig-sort"><option value="ext">対TOPIXの超過</option><option value="exn">対日経の超過</option><option value="e2x">期待値（コスト2倍）</option><option value="at">α t値（TOPIX）</option><option value="dsr">DSR</option><option value="exn2">後半の対日経の超過</option><option value="sh">Sharpe</option><option value="e">期待値</option><option value="e2">後半の期待値</option><option value="pf">PF</option><option value="win">勝率</option><option value="n">取引回数</option><option value="pnl">損益合計</option></select>
   <span id="ex-count" class="mut"></span>
  </div>
  <div id="ex-detail"></div>
