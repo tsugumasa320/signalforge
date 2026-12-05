@@ -164,7 +164,7 @@ def build_fund() -> dict[str, Any]:
     for key, lab in (("topix_buy_hold", "TOPIX"), ("1321_buy_hold", "1321")):
         b = cap.get("benchmarks", {}).get(key)
         if b:
-            bench[lab] = _fund_row(lab, f"{lab}を持ちっぱなし（参考）", "—", "指数", b, b.get("fund", {}), x2=None, passed=None,
+            bench[lab] = _fund_row(lab, f"{lab}を持ちっぱなし", "—", "指数", b, b.get("fund", {}), x2=None, passed=None,
                                    gates=None, trades=None)
     label = {r["key"]: f"{r['name']}（{r['uni']}）" for r in rows}
     combos = [{"keys": c["keys"], "names": [label.get(k, k) for k in c["keys"]], "cagr": c["cagr_pct"], "dd": c["max_dd_pct"],
@@ -404,19 +404,19 @@ function showFund(r) {
   const T = FB.TOPIX || {}, N = FB['1321'] || {};
   const per = [['1年', 'r1'], ['3年（年率）', 'r3'], ['5年（年率）', 'r5'], ['10年（年率）', 'r10']].map(([l,k]) => `<tr><td class="l">${l}</td><td class="${cls(r[k])}">${pct(r[k])}</td><td>${pct(T[k])}</td><td>${pct(N[k])}</td><td class="${cls(r[k]-T[k])}">${r[k]==null||T[k]==null?'—':pct(r[k]-T[k])}</td></tr>`).join('');
   const yrs = r.years.map(([y,f,b]) => `<tr><td class="l">${y}</td><td class="${cls(f)}">${pct(f)}</td><td>${pct(b)}</td><td class="${cls(f-b)}">${pct(f-b)}</td><td>${f > b ? '○' : '×'}</td></tr>`).join('');
-  const gl = {'1_edge_in_signal_test':'1段目：資金を考えない検証で優位性あり','2_profit_both_halves':'前半・後半とも年利プラス','3_profit_at_2x_cost':'コスト2倍でも年利プラス'};
+  const gl = {'1_edge_in_signal_test':'1段目：資金を考えない検証で優位性あり','2_cagr_beats_both':'全期間でTOPIX・日経に勝つ','3_both_halves_beat_both':'前半・後半ともTOPIX・日経に勝つ','4_beats_both_at_2x':'コスト2倍でもTOPIX・日経に勝つ'};
   const gates = r.gates ? Object.entries(r.gates).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}">${v?'○':'×'} ${gl[k]||k}</span>`).join(' ') : '';
   box.innerHTML = `<div class="ex-card"><h3>${r.name} <span class="mut">／ ${r.uni}</span> ${r.pass?'<span class="badge ok">合格</span>':''}</h3><p>${gates}</p>${r.who ? `<div class="ex-card" style="margin:.4rem 0;background:#0b1220"><b>誰が損をしてくれるのか（仮説）：</b>${r.who}</div>` : ''}
-   <div class="ex-grid">${[['年利（全期間）',pc(r.cagr)],['前半／後半',pc(r.h1)+'／'+pc(r.h2)],['コスト2倍の年利',pc(r.x2)],['最大DD',pc(r.dd)],['リカバリーファクター',num(r.rf)],['PF（取引）',num(r.tpf)],['Sharpe',num(r.sh)],['取引回数／勝率',r.trades==null?'—':r.trades.toLocaleString()+'回／'+pct(r.win)],['参考：TOPIXの年利／最大DD',pc((FB.TOPIX||{}).cagr)+'／'+pc((FB.TOPIX||{}).dd)],['参考：1321の年利／最大DD',pc((FB['1321']||{}).cagr)+'／'+pc((FB['1321']||{}).dd)]].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
+   <div class="ex-grid">${[['年利（全期間）',pc(r.cagr)],['前半／後半',pc(r.h1)+'／'+pc(r.h2)],['コスト2倍の年利',pc(r.x2)],['最大DD',pc(r.dd)],['リカバリーファクター',num(r.rf)],['PF（取引）',num(r.tpf)],['Sharpe',num(r.sh)],['取引回数／勝率',r.trades==null?'—':r.trades.toLocaleString()+'回／'+pct(r.win)],['TOPIXの年利／最大DD',pc((FB.TOPIX||{}).cagr)+'／'+pc((FB.TOPIX||{}).dd)],['1321の年利／最大DD',pc((FB['1321']||{}).cagr)+'／'+pc((FB['1321']||{}).dd)]].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
    <div id="fd-chart"></div><div id="fd-dd"></div>
    <div class="ex-grid" style="grid-template-columns:1fr 1fr;align-items:start">
-    <div><h4>期間別リターン（参考：指数との比較）</h4><table class="ex-table"><tr><th class="l">期間</th><th>戦略</th><th>TOPIX</th><th>1321</th><th>対TOPIX</th></tr>${per}</table></div>
+    <div><h4>期間別リターン（指数との比較）</h4><table class="ex-table"><tr><th class="l">期間</th><th>戦略</th><th>TOPIX</th><th>1321</th><th>対TOPIX</th></tr>${per}</table></div>
     <div><h4>年ごとのリターン（対TOPIX）</h4><div class="ex-wrap" style="max-height:300px"><table class="ex-table"><tr><th class="l">年</th><th>戦略</th><th>TOPIX</th><th>差</th><th>勝ち</th></tr>${yrs}</table></div></div>
    </div>
    <p class="ex-note">基準価額は開始時を1万円とした月末の値（ドローダウンも月末の値で計算するため、日次の最大DDより浅く見えます）。${fw ? `青い背景の部分が ${fw.start} からのフォワードテスト（実際に毎日記録している口座）で、開始月の直前のバックテストの値につなげています。` : 'フォワードテストが始まると、この線の後ろに続けて描かれます。'}</p></div>`;
   const ser = [{name:'戦略（バックテスト）', m:bt.m, v:bt.v, color:'#3b82f6'}];
   if (fw) ser.push({name:'戦略（フォワード）', m:fw.m.map(x => x.slice(0,7)), v:fw.v, color:'#22c55e'});
-  if (!r.isBench) { if (N.m) ser.push({name:'参考：1321を持ちっぱなし', m:N.m, v:N.v, color:'#94a3b8'}); if (T.m) ser.push({name:'参考：TOPIXを持ちっぱなし', m:T.m, v:T.v, color:'#eab308'}); }
+  if (!r.isBench) { if (N.m) ser.push({name:'1321を持ちっぱなし', m:N.m, v:N.v, color:'#94a3b8'}); if (T.m) ser.push({name:'TOPIXを持ちっぱなし', m:T.m, v:T.v, color:'#eab308'}); }
   lineChart(document.getElementById('fd-chart'), ser, {title:'基準価額（開始時＝1万円）' + (isLog() ? '・対数目盛' : ''), yfmt: v => Math.round(v).toLocaleString(), log: isLog()});
   const tdd = (b) => { let p = -Infinity; return b.v.map(v => { p = Math.max(p, v); return v / p - 1; }); };
   const dser = [{name:'戦略', m:r.m, v:dd, color:'#ef4444'}];
@@ -428,7 +428,7 @@ function showFund(r) {
 // ---- 組み合わせ（資金を等分して2〜3本を同時に動かす）
 function renderCombos() {
   const box = document.getElementById('fd-combos'); if (!box) return; box.innerHTML = '';
-  if (!F.combos.length) { box.innerHTML = '<p class="ex-note">合格した戦略が2つの分類にまたがらないため、組み合わせはありません。</p>'; return; }
+  if (!F.combos.length) { box.innerHTML = '<p class="ex-note">合格した戦略がすべて同じ分類（売り）・同じ系統のため、組み合わせはありません。</p>'; return; }
   F.combos.forEach(c => {
     const t = el('div', {class:'tile'}, `<h4>${c.names.join(' ＋ ')}</h4><div class="sub">資金を${c.keys.length}等分</div>
       ${spark({m:c.m, v:c.v, color:'#7c3aed'}, benchLines(), null, {log: isLog()})}
@@ -583,8 +583,8 @@ def render_body(data: dict[str, Any]) -> str:
  <h3>2段目：実際の成績（資金あり）</h3>
  <p class="ex-note">資産の10%ずつ・最大10銘柄まで・1株単位で売買し、空いているお金は現金のまま、という形で10年間回したときの資産（開始時＝1万円）。
  候補が多い日は売買代金の多い順。日本の個人のシストレで一般的な形で、評価は<b>年利・最大ドローダウン・リカバリーファクター（純利益÷最大DD）</b>が中心。
- 灰色＝1321、黄色＝TOPIXを初日に買って持ちっぱなしにした場合（参考）。フォワードテスト中の戦略は、線の後ろに<b style="color:#1d4ed8">青い背景</b>で実際の成績が続きます。<br>
- <b>合格</b>＝①1段目（資金を考えない検証）で優位性あり ②前半・後半とも年利プラス ③売買コスト2倍でも年利プラス。</p>
+ 灰色＝1321（日経平均）、黄色＝TOPIXを初日に買って全期間持ち続けた場合。フォワードテスト中の戦略は、線の後ろに<b style="color:#1d4ed8">青い背景</b>で実際の成績が続きます。<br>
+ <b>合格</b>＝①1段目（資金を考えない検証）で優位性あり ②TOPIX・日経を全期間持ち続けた場合より年利が高い ③前半・後半でも両方に勝つ ④売買コスト2倍でも両方に勝つ。</p>
  <div class="ex-filters">
   <span>分類：</span>
   <label><input type="checkbox" class="fd-style" value="逆張り" checked> <span class="tag-rev">逆張り</span></label>

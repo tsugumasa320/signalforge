@@ -9,8 +9,8 @@
      → 「インデックスファンドを持ちながら、条件が出たときだけ個別株に乗り換える」形
 対象: 翌日の寄りで買う戦略（寄り引け・持ち越し・指値・権利取り・売りは対象外）。
 合格（2026-12-05 変更。日本の個人のシストレで定番の2段階）: 1段目＝資金を考えない検証でコスト2倍でも前半・後半とも期待値>0、
-2段目＝(a) 現金で回して前半・後半とも年利>0、コスト2倍でも全期間で年利>0。評価は年利・最大DD・リカバリーファクター。
-TOPIX・1321 の持ちっぱなしと (b) は参考。合格した戦略は2〜3本の組み合わせ（資金を等分）も出す。
+2段目＝(a) 現金で回して、TOPIX・1321 を全期間持ち続けた場合に勝つ（全期間・前半・後半の年利が両方を上回り、
+コスト2倍でも全期間で上回る）。年利・最大DD・リカバリーファクター・PF・Sharpe も表示。(b) は参考。合格した戦略は2〜3本の組み合わせ（資金を等分）も出す。
 当日中に決済する戦略（空売り・寄り引けの買い）も同じ形で回す。
 
   uv run python scripts/verify_capital_all.py --universe U300 --group a,b1   # verify_signal_test と同じ区切り
@@ -179,15 +179,17 @@ def merge() -> dict:
     for key, r in res.items():
         sw, sw2 = r["sweep"], r["sweep_2x"]
         ca, ca2 = r["cash"], r.get("cash_2x") or {}
-        # 2026-12-05 基準（ユーザーの判断。日本の個人のシストレで定番の2段階）：
+        beat = lambda a, k: (a.get(k) is not None) and a[k] > bn[k] and a[k] > bt[k]
+        # 2026-12-05 基準（ユーザーの判断）：
         #  1段目：資金を考えない検証で優位性がある（コスト2倍でも前半・後半とも1取引の期待値>0）
-        #  2段目：資産の10%ずつ・最大10銘柄・空いているお金は現金で回して、前半・後半とも年利がプラス、コスト2倍でも全期間プラス
-        #  評価は年利・最大DD・リカバリーファクター。指数（TOPIX・1321 を全期間持った場合）は参考に並べる
+        #  2段目：資産の10%ずつ・最大10銘柄・空いているお金は現金で回し、TOPIX・1321 を全期間持ち続けた場合に勝つ
+        #         （全期間・前半・後半の年利がどちらの指数も上回り、コスト2倍でも全期間で上回る）
         s1 = (sgates.get(key) or {}).get("gates", {}).get("1_expectancy_positive_both_halves_at_2x", False)
         g = {
             "1_edge_in_signal_test": bool(s1),
-            "2_profit_both_halves": bool((ca.get("first_half_cagr_pct") or -1) > 0 and (ca.get("second_half_cagr_pct") or -1) > 0),
-            "3_profit_at_2x_cost": bool((ca2.get("cagr_pct") or -1) > 0),
+            "2_cagr_beats_both": bool(beat(ca, "cagr_pct")),
+            "3_both_halves_beat_both": bool(beat(ca, "first_half_cagr_pct") and beat(ca, "second_half_cagr_pct")),
+            "4_beats_both_at_2x": bool(beat(ca2, "cagr_pct")),
         }
         gates[key] = {"gates": g, "passed": bool(all(g.values()))}
         n = names.get(key, {})
