@@ -1520,6 +1520,7 @@ def export_research_review(output_dir: Path) -> Path:
         )
 
     lowvol_section = _lowvol_pit_section(Path("data/published/lowvol_pit_verification.json"))
+    batch_section = _strategy_batch_section(Path("data/published/strategy_batch_20261205.json"))
 
     body = f"""<section><h1>正しい方法による検証結果</h1>
     <p>検証日：{escape(d.get('review_date', ''))}</p>
@@ -1529,6 +1530,7 @@ def export_research_review(output_dir: Path) -> Path:
     <section><h2>検証結果</h2>{results_table}</section>
     {bnf_section}
     {lowvol_section}
+    {batch_section}
     {conclusion_section}
     {limitations_section}
     {removed_section}
@@ -1545,6 +1547,15 @@ def export_research_review(output_dir: Path) -> Path:
         (directory / "bnf_kairi_flat_verification.json").write_text(
             bnf_src.read_text(encoding="utf-8"), encoding="utf-8"
         )
+    for name in (
+        "strategy_batch_20261205.json",
+        "index_anomalies_verification.json",
+        "us_contrarian_verification.json",
+        "xsec_batch_verification.json",
+    ):
+        src = Path("data/published") / name
+        if src.exists():
+            (directory / name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     lowvol_src = Path("data/published/lowvol_pit_verification.json")
     if lowvol_src.exists():
         (directory / "lowvol_pit_verification.json").write_text(
@@ -1635,4 +1646,50 @@ def _lowvol_pit_section(path: Path) -> str:
         f"<p class=\"muted small-note\">{escape(str(method.get('period_note', '')))} "
         f"{escape(str(method.get('benchmark_note', '')))}</p>"
         '<p><a href="lowvol_pit_verification.json">検証JSONを見る</a></p></section>'
+    )
+
+
+def _strategy_batch_section(path: Path) -> str:
+    """Pre-registered idea batch: one row per idea with verdict, benchmark first."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    b = doc.get("benchmark") or {}
+
+    def _pct(v: Any) -> str:
+        return "—" if v is None else f"{float(v):+.1f}%"
+
+    def _row(label: str, group: str, r: dict[str, Any], verdict: str, note: str, cls: str = "") -> str:
+        return (
+            f"<tr{cls}><td class=\"sticky-col\">{escape(label)}</td><td>{escape(group)}</td>"
+            f"<td class=\"num {_ratio_cls(r.get('cagr_pct'))}\">{_pct(r.get('cagr_pct'))}</td>"
+            f"<td class=\"num\">{_pct(r.get('first_half_cagr_pct'))}</td>"
+            f"<td class=\"num\">{_pct(r.get('second_half_cagr_pct'))}</td>"
+            f"<td class=\"num negative\">{float(r.get('max_dd_pct') or 0):.1f}%</td>"
+            f"<td>{verdict}</td><td class=\"muted wrap\">{escape(note)}</td></tr>"
+        )
+
+    rows = [_row(str(b.get("label", "基準")), "基準", b, "—", "", ' class="bench-row"')]
+    order = {"有望候補（要フォワード）": 0, "条件付き候補": 1, "不採用": 2}
+    for r in sorted(doc.get("rows") or [], key=lambda x: (order.get(x.get("verdict"), 3), -float(x.get("cagr_pct") or 0))):
+        v = str(r.get("verdict", ""))
+        badge = "positive" if v.startswith("有望") else "" if v.startswith("条件付き") else "negative"
+        rows.append(_row(str(r.get("label")), str(r.get("group")), r, f'<span class="badge {badge}">{escape(v)}</span>', str(r.get("note", ""))))
+    rob = doc.get("robustness_bnf") or {}
+    rob_items = "".join(f"<li>{escape(str(v))}</li>" for v in rob.values())
+    return (
+        "<section><h2>アイデア一括検証（2026-12-05・事前登録）</h2>"
+        f"<p>{escape(str(doc.get('period', '')))}。合格基準：{escape(str(doc.get('gates', '')))}。"
+        "論文・証券会社レポート・botter・5ch株板（cis・BNF）から集めた案を、結果を見る前に条件を固定して一度だけ検証しました。</p>"
+        '<div class="table-scroll"><table class="data-table"><thead><tr>'
+        '<th class="sticky-col">案</th><th>対象</th><th class="num">年率</th><th class="num">前半</th><th class="num">後半</th>'
+        '<th class="num">最大DD</th><th>判定</th><th>メモ</th>'
+        f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        f"<h3>BNF型（深い乖離）の頑健性チェック</h3><ul>{rob_items}</ul>"
+        '<p class="muted small-note">有望候補も生存者バイアス（上場廃止銘柄の欠落）が残る過去データの結果です。'
+        "フォワードテストで確認するまで採用しません。</p>"
+        '<p><a href="strategy_batch_20261205.json">一括検証の要約JSON</a> · '
+        '<a href="xsec_batch_verification.json">個別株</a> · <a href="us_contrarian_verification.json">米国逆張り</a> · '
+        '<a href="index_anomalies_verification.json">1321アノマリー</a></p></section>'
     )

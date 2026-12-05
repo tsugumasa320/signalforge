@@ -70,3 +70,13 @@ def test_lowvol_pit_section_shows_verdicts():
     assert "低ボラ＋モメンタムの事前登録検証" in html
     assert "不採用" in html and "✗" in html
     assert _lowvol_pit_section(Path("does/not/exist.json")) == ""
+
+
+def test_strategy_batch_section_lists_verdicts():
+    from pathlib import Path
+
+    from signalforge.report.research_review import _strategy_batch_section
+
+    html = _strategy_batch_section(Path("data/published/strategy_batch_20261205.json"))
+    assert "アイデア一括検証" in html and "有望候補" in html and "不採用" in html
+    assert html.index("有望候補") < html.index("不採用</span>")

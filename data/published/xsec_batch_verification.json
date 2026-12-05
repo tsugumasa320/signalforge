@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T05:06:20.325567+00:00",
+  "method": {
+    "period": "2015-07-09〜2026-11-20",
+    "split": "2021-01-01",
+    "universe_tickers": 300,
+    "doc": "個別株の短期・月次アイデアを共通土台で一括検証（事前登録）。\n\n共通土台（bnf_kairi_flat / lowvol_pit と同じ「正しい方法」）\n- ユニバース: 国内普通株（config/forward/universe.json。ETF・ETN・REITを除く）のうち、\n  月末ごとに過去20営業日の売買代金平均で上位300（as-of）\n- シグナルは当日終値まで、約定は翌営業日始値。100株単位・最大5銘柄・1銘柄20%・資金300万円\n- 手数料0円＋片道スリッページ 0.05%（基準）/0.10%（2倍）\n- 期間 2015-07-09〜（1321の比較可能期間）。前半〜2020-12-31／後半2021-01-01〜\n- 比較: 1321 ローカル調整後終値の買い持ち\n\nバリアント（結果を見る前に固定）\n- X1_intraday_reversal : 直近5日の日中リターン（終値/始値−1）の合計が最も低い順。5営業日保有（Miwa の短期リバーサル分解）\n- X2_highvol_1d_reversal: 過去20日ボラ上位20%の中で当日リターンが最も低い順。翌日の寄りで買い同日引けで売り（botter 報告）\n- X3_cis_momentum      : 出来高が20日平均の2倍以上・終値が当日高値の98%以上の銘柄で当日リターンが最も高い順。3営業日保有（cis の順張り）\n- X4_bnf_deep_kairi    : 終値が25日移動平均の80%以下（乖離率−20%以下）。乖離が深い順。終値が25日線を回復したら翌寄りで売り、最大10営業日\n- X5_low_price         : 月末に株価が低い順（100円以上）。21営業日保有\n- X6_residual_momentum : 月末に、ユニバース等ウェイト平均に対する残差の12-1か月累積÷残差の標準偏差が高い順。21営業日保有\n合格基準（すべて必要）: 全期間年率>1321、前後半とも>1321、スリッページ2倍でも年率>1321、最大DD悪化5pt以内、\n実現益上位3銘柄を除外しても年率>1321\n本検証は研究目的で、投資助言ではありません。\n",
+    "stocks_only": true
+  },
+  "results": [
+    {
+      "strategy": "1321_buy_hold",
+      "cagr_pct": 11.58,
+      "total_return_pct": 247.64,
+      "sharpe": 0.628,
+      "max_dd_pct": -31.16,
+      "first_half_cagr_pct": 7.99,
+      "second_half_cagr_pct": 15.21,
+      "first_half_sharpe": 0.482,
+      "second_half_sharpe": 0.763
+    },
+    {
+      "strategy": "X1_intraday_reversal",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 7.67,
+      "total_return_pct": 131.71,
+      "sharpe": 0.399,
+      "max_dd_pct": -49.64,
+      "first_half_cagr_pct": 6.17,
+      "second_half_cagr_pct": 9.13,
+      "first_half_sharpe": 0.354,
+      "second_half_sharpe": 0.439,
+      "trades": 2320,
+      "win_rate": 0.49,
+      "ex_top3_cagr_pct": 6.1,
+      "top3": [
+        "3103.T",
+        "4588.T",
+        "6613.T"
+      ]
+    },
+    {
+      "strategy": "X1_intraday_reversal",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 5.72,
+      "total_return_pct": 88.16,
+      "sharpe": 0.34,
+      "max_dd_pct": -44.0,
+      "first_half_cagr_pct": 2.48,
+      "second_half_cagr_pct": 8.87,
+      "first_half_sharpe": 0.232,
+      "second_half_sharpe": 0.435,
+      "trades": 2320,
+      "win_rate": 0.484
+    },
+    {
+      "strategy": "X2_highvol_1d_reversal",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": -10.59,
+      "total_return_pct": -72.0,
+      "sharpe": -0.371,
+      "max_dd_pct": -80.27,
+      "first_half_cagr_pct": -13.64,
+      "second_half_cagr_pct": -7.47,
+      "first_half_sharpe": -0.463,
+      "second_half_sharpe": -0.262,
+      "trades": 12898,
+      "win_rate": 0.467,
+      "ex_top3_cagr_pct": -13.66,
+      "top3": [
+        "6787.T",
+        "2160.T",
+        "3350.T"
+      ]
+    },
+    {
+      "strategy": "X2_highvol_1d_reversal",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": -19.9,
+      "total_return_pct": -91.97,
+      "sharpe": -1.094,
+      "max_dd_pct": -92.96,
+      "first_half_cagr_pct": -28.97,
+      "second_half_cagr_pct": -10.21,
+      "first_half_sharpe": -1.323,
+      "second_half_sharpe": -0.811,
+      "trades": 9079,
+      "win_rate": 0.437
+    },
+    {
+      "strategy": "X3_cis_momentum",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 7.13,
+      "total_return_pct": 118.8,
+      "sharpe": 0.409,
+      "max_dd_pct": -52.22,
+      "first_half_cagr_pct": 0.32,
+      "second_half_cagr_pct": 13.81,
+      "first_half_sharpe": 0.123,
+      "second_half_sharpe": 0.627,
+      "trades": 3089,
+      "win_rate": 0.485,
+      "ex_top3_cagr_pct": 2.85,
+      "top3": [
+        "3905.T",
+        "278A.T",
+        "6323.T"
+      ]
+    },
+    {
+      "strategy": "X3_cis_momentum",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 2.8,
+      "total_return_pct": 36.83,
+      "sharpe": 0.237,
+      "max_dd_pct": -58.54,
+      "first_half_cagr_pct": -1.46,
+      "second_half_cagr_pct": 6.87,
+      "first_half_sharpe": 0.037,
+      "second_half_sharpe": 0.392,
+      "trades": 3072,
+      "win_rate": 0.467
+    },
+    {
+      "strategy": "X4_bnf_deep_kairi",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 17.05,
+      "total_return_pct": 498.7,
+      "sharpe": 0.759,
+      "max_dd_pct": -32.46,
+      "first_half_cagr_pct": 17.66,
+      "second_half_cagr_pct": 16.53,
+      "first_half_sharpe": 0.864,
+      "second_half_sharpe": 0.694,
+      "trades": 328,
+      "win_rate": 0.558,
+      "ex_top3_cagr_pct": 12.07,
+      "top3": [
+        "4588.T",
+        "5706.T",
+        "6227.T"
+      ]
+    },
+    {
+      "strategy": "X4_bnf_deep_kairi",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 16.23,
+      "total_return_pct": 452.46,
+      "sharpe": 0.736,
+      "max_dd_pct": -32.01,
+      "first_half_cagr_pct": 17.23,
+      "second_half_cagr_pct": 15.34,
+      "first_half_sharpe": 0.849,
+      "second_half_sharpe": 0.663,
+      "trades": 328,
+      "win_rate": 0.555
+    },
+    {
+      "strategy": "X5_low_price",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 17.88,
+      "total_return_pct": 548.6,
+      "sharpe": 0.892,
+      "max_dd_pct": -26.86,
+      "first_half_cagr_pct": 6.69,
+      "second_half_cagr_pct": 29.73,
+      "first_half_sharpe": 0.405,
+      "second_half_sharpe": 1.416,
+      "trades": 385,
+      "win_rate": 0.564,
+      "ex_top3_cagr_pct": 19.45,
+      "top3": [
+        "3103.T",
+        "6613.T",
+        "3350.T"
+      ]
+    },
+    {
+      "strategy": "X5_low_price",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 17.06,
+      "total_return_pct": 499.44,
+      "sharpe": 0.86,
+      "max_dd_pct": -26.95,
+      "first_half_cagr_pct": 5.98,
+      "second_half_cagr_pct": 28.8,
+      "first_half_sharpe": 0.375,
+      "second_half_sharpe": 1.381,
+      "trades": 385,
+      "win_rate": 0.556
+    },
+    {
+      "strategy": "X6_residual_momentum",
+      "slippage_one_way_pct": 0.05,
+      "cagr_pct": 6.5,
+      "total_return_pct": 104.57,
+      "sharpe": 0.403,
+      "max_dd_pct": -37.25,
+      "first_half_cagr_pct": 1.55,
+      "second_half_cagr_pct": 11.49,
+      "first_half_sharpe": 0.177,
+      "second_half_sharpe": 0.561,
+      "trades": 365,
+      "win_rate": 0.51,
+      "ex_top3_cagr_pct": 3.82,
+      "top3": [
+        "3350.T",
+        "8136.T",
+        "7013.T"
+      ]
+    },
+    {
+      "strategy": "X6_residual_momentum",
+      "slippage_one_way_pct": 0.1,
+      "cagr_pct": 5.44,
+      "total_return_pct": 82.69,
+      "sharpe": 0.355,
+      "max_dd_pct": -36.37,
+      "first_half_cagr_pct": 0.83,
+      "second_half_cagr_pct": 9.98,
+      "first_half_sharpe": 0.134,
+      "second_half_sharpe": 0.504,
+      "trades": 365,
+      "win_rate": 0.504
+    }
+  ],
+  "gates": {
+    "X1_intraday_reversal": {
+      "gates": {
+        "1_cagr_beats_1321": false,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": false,
+        "5_ex_top3_beats_1321": false
+      },
+      "passed": false
+    },
+    "X2_highvol_1d_reversal": {
+      "gates": {
+        "1_cagr_beats_1321": false,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": false,
+        "5_ex_top3_beats_1321": false
+      },
+      "passed": false
+    },
+    "X3_cis_momentum": {
+      "gates": {
+        "1_cagr_beats_1321": false,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": false,
+        "5_ex_top3_beats_1321": false
+      },
+      "passed": false
+    },
+    "X4_bnf_deep_kairi": {
+      "gates": {
+        "1_cagr_beats_1321": true,
+        "2_both_halves_beat_1321": true,
+        "3_beats_at_2x_slippage": true,
+        "4_max_dd_within_5pt": true,
+        "5_ex_top3_beats_1321": true
+      },
+      "passed": true
+    },
+    "X5_low_price": {
+      "gates": {
+        "1_cagr_beats_1321": true,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": true,
+        "4_max_dd_within_5pt": true,
+        "5_ex_top3_beats_1321": true
+      },
+      "passed": false
+    },
+    "X6_residual_momentum": {
+      "gates": {
+        "1_cagr_beats_1321": false,
+        "2_both_halves_beat_1321": false,
+        "3_beats_at_2x_slippage": false,
+        "4_max_dd_within_5pt": false,
+        "5_ex_top3_beats_1321": false
+      },
+      "passed": false
+    }
+  },
+  "disclaimer": "本検証は研究目的で、投資助言ではありません。"
+}

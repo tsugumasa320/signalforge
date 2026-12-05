@@ -194,6 +194,7 @@ th .tip-bubble, .metric .tip-bubble { left: 0; }
   border-radius: 6px;
 }
 .data-table th, .data-table td { white-space: nowrap; }
+.data-table td.wrap { white-space: normal; min-width: 16rem; }
 .data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table .sticky-col {
   position: sticky;
