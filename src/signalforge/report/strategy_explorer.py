@@ -2,7 +2,6 @@
 
 データは data/published の JSON から作って HTML に埋め込む（外部ライブラリなし。グラフは素の SVG）。
 - signal_test_verification.json   : 資金を考えないシグナル検証（全戦略×対象銘柄）
-- robustness_verification.json    : ロバスト性の3項目（PBO・DSR・損益分岐コスト）
 - data/paper/forward_tests/*.json : フォワード口座。決済済みの取引を「1取引100万円」に直し、同じルールのバックテストの線の後ろにつなげる
 （2026-12-05 ユーザーの判断で、資金ありの検証（投資信託方式）は画面から外し、資金を考えない検証だけにした）
 """
@@ -221,7 +220,7 @@ def build_data() -> dict[str, Any]:
         "period": "2016-12-01〜（直近10年）",
         "bench": {"sh1": b.get("first_half_sharpe"), "sh2": b.get("second_half_sharpe"), "sh": b.get("sharpe")},
         "rows": rows, "cum": cum, "forward": _forward_cum({r["key"] for r in rows}), "fund": build_fund(), "n_trials_signal": len(rows),
-        "season": season, "robust": rob.get("targets", {}), "criteria": rob.get("criteria", {}),
+        "season": season,
         "n_trials": (sig.get("method") or {}).get("n_trials") or ((rob.get("n_trials") or 0) + len(rows)),
     }
 
@@ -528,29 +527,6 @@ function renderCompare() {
   lineChart(box, ser, {title:'日経に対する超過損益の累計（1取引100万円・万円）', yfmt: v => man(v), zero:true});
 }
 
-// ---- tab 3: ロバスト性
-function renderRobust() {
-  const box = document.getElementById('ex-robust');
-  box.innerHTML = `<div class="ex-card"><h3>評価基準（3項目すべてで「ロバスト」）</h3><div class="crit">
-   <div><b>① 過剰最適化の確率（PBO）&lt; 0.5</b><p class="ex-note">条件を変えた全組み合わせを期間の半分ずつに分け、半分で一番良かった設定が残り半分で真ん中以下になる確率。Bailey, Borwein, López de Prado, Zhu (2017) Journal of Computational Finance。同じ論文の「損失確率」も参考に載せる。</p></div>
-   <div><b>② 試行回数で割り引いたSharpe（DSR）≥ 0.95</b><p class="ex-note">これまでに試した戦略数（${D.n_trials}通り）と、損益の歪み・裾の厚さを考えても本当のSharpeが0より大きい確率。Bailey &amp; López de Prado (2014) Journal of Portfolio Management。</p></div>
-   <div><b>③ 損益分岐コスト ≥ 片道0.3%</b><p class="ex-note">期待値が0になる片道コスト。文献の基準ではなく、小型株の売買コストの見積もり。</p></div></div></div>`;
-  Object.values(D.robust).forEach(t => {
-    const e = t.evaluation, v = e.values, ck = e.checks, pd = e.pbo_detail, dd = e.dsr_detail, g = t.grid;
-    const card = el('div', {class:'ex-card'});
-    card.innerHTML = `<h3>${t.name} <span class="mut">／ ${t.style}・条件ずらしは「${t.grid_universe}」で${g.length}通り</span> ${e.robust?'<span class="badge ok">ロバスト</span>':'<span class="badge ng">基準未達</span>'}</h3>
-     <p class="ex-note">基本設定：${t.base_label}</p><div class="ex-grid">
-      <div class="ex-kv"><label>① PBO（&lt;0.5）</label><b class="${ck.pbo?'pos':'neg'}">${num(v.pbo,3)}</b><div class="ex-note">損失確率 ${num(pd.prob_loss,3)}</div></div>
-      <div class="ex-kv"><label>② DSR（≥0.95）</label><b class="${ck.dsr?'pos':'neg'}">${num(v.dsr,3)}</b><div class="ex-note">年率Sharpe ${num(dd.sharpe_annual)}／偶然で出うる水準 ${num(dd.sr0_annual)}</div></div>
-      <div class="ex-kv"><label>③ 損益分岐コスト（≥0.3%）</label><b class="${ck.breakeven_cost?'pos':'neg'}">${pct(v.breakeven_cost,2)}</b></div>
-      <div class="ex-kv"><label>参考：コスト2倍でも前後半プラスの割合</label><b>${pct(t.descriptive.share_positive_2x_both_halves,0)}</b></div></div>
-     <h4>条件をずらした成績（期待値）：台地か山か</h4><div class="ex-wrap" style="max-height:340px"><table class="ex-table"><tr><th class="l">${t.axes.join(' × ')}</th><th>取引回数</th><th>勝率</th><th>期待値</th><th>前半</th><th>後半</th><th>PF</th><th>コスト2倍で前後半プラス</th></tr>
-      ${g.slice().sort((a,b) => b.expectancy - a.expectancy).map(x => { const a = Math.max(0, Math.min(1, x.expectancy / (t.descriptive.best_expectancy || 1))); return `<tr${x.is_base?' class="sel"':''}><td class="l">${x.label}${x.is_base?'（基本）':''}</td><td>${(x.trades||0).toLocaleString()}</td><td>${pct(x.win_rate)}</td><td style="background:rgba(34,197,94,${(a*0.45).toFixed(2)})">${pct(x.expectancy,2)}</td><td class="${cls(x.h1)}">${pct(x.h1,2)}</td><td class="${cls(x.h2)}">${pct(x.h2,2)}</td><td>${num(x.profit_factor)}</td><td>${x.ok_2x_both_halves?'○':'×'}</td></tr>`; }).join('')}</table></div><div class="yr"></div>`;
-    box.appendChild(card);
-    barChart(card.querySelector('.yr'), t.years.map(y => String(y.year)), [{name:'年ごとの期待値（1取引）', v:t.years.map(y => y.expectancy_pct)}], {title:'基本設定の年ごとの期待値'});
-  });
-}
-
 // ---- tab 4: 月ごとの傾向
 function renderSeason() {
   const cats = Array.from({length:12}, (_,i) => (i+1)+'月'), names = Object.keys(D.season);
@@ -567,7 +543,7 @@ document.getElementById('f-uni').innerHTML = '<option value="">すべての対�
 const rerender = () => { renderFundTiles(); renderCombos(); renderSigTiles(); renderTable(); };
 document.querySelectorAll('.f-style').forEach(cb => cb.onchange = () => { cb.checked ? fStyle.add(cb.value) : fStyle.delete(cb.value); rerender(); });
 ['f-uni','f-pass','f-q','sig-sort'].forEach(id => document.getElementById(id).addEventListener('input', rerender));
-renderFundTiles(); renderCombos(); renderSigTiles(); renderTable(); renderCompare(); renderRobust(); renderSeason();
+renderFundTiles(); renderCombos(); renderSigTiles(); renderTable(); renderCompare(); renderSeason();
 """
 
 
@@ -579,7 +555,6 @@ def render_body(data: dict[str, Any]) -> str:
  <button class="on" data-p="p-tiles">1段目：優位性（資金を考えない）</button>
  <button data-p="p-fund">2段目：実際の成績（資金あり）</button>
  <button data-p="p-list">表で見る・比較</button>
- <button data-p="p-robust">ロバスト性</button>
  <button data-p="p-season">月ごとの傾向</button>
 </div>
 <section id="p-tiles" class="ex-panel on">
@@ -587,7 +562,7 @@ def render_body(data: dict[str, Any]) -> str:
  <p class="ex-note">青＝戦略（条件を満たした銘柄を全部1取引100万円で買ったときの損益の累計）。灰色＝同じ日・同じタイミングに同じ金額で1321（日経平均）を持った場合、黄色＝TOPIXの場合。フォワードテスト中の戦略は、青い背景の部分に実際の成績が続きます。<br>
  <b>合格（優位性あり）</b>＝売買コストを2倍にしても、2016〜2020年と2021〜2026年の両方で1取引の平均損益がプラス。合格したルールを「2段目」で資金ありで回します。<br>
  参考（合否には使わない）：指数との比較（同じ日に同額で持った場合の超過）、<b>⚠ リスクの取りすぎ</b>＝指数の値動きの大きさを差し引くと超過が残らない（α の t値がマイナス）、<b>⚠ 偶然の可能性</b>＝試した数（{data['n_trials']}通り）を考えると偶然でも出うる成績（DSR&lt;0.95）。</p>
- <div class="ex-card" style="background:#1e3a5f;border-color:#3b82f6"><b>試した数：</b>この表は {data['n_trials_signal']} 通り。ロバスト性の評価やパラメータ調整を含め、これまでに {data['n_trials']} 通り試しています。数が多いほど偶然の「合格」も混ざります（「⚠ 偶然の可能性」の表示）。</div>
+ <div class="ex-card" style="background:#1e3a5f;border-color:#3b82f6"><b>試した数：</b>この表は {data['n_trials_signal']} 通り。パラメータ調整なども含め、これまでに {data['n_trials']} 通り試しています。数が多いほど偶然の「合格」も混ざります（「⚠ 偶然の可能性」の表示）。</div>
  <div class="ex-filters">
   <span>分類：</span>
   <label><input type="checkbox" class="f-style" value="逆張り" checked> <span class="tag-rev">逆張り</span></label>
@@ -635,7 +610,6 @@ def render_body(data: dict[str, Any]) -> str:
  <div class="ex-wrap"><table class="ex-table" id="ex-table"></table></div>
  <div class="ex-card"><h3>比較</h3><div id="ex-compare"></div></div>
 </section>
-<section id="p-robust" class="ex-panel"><div id="ex-robust"></div></section>
 <section id="p-season" class="ex-panel">
  <p class="ex-note">1321・TOPIXの月末値の前月比（直近10年）。各月は10年分しかないので、差の多くは偶然の範囲です。</p>
  <div class="ex-card" id="ex-season-avg"></div><div class="ex-card" id="ex-season-pos"></div>
