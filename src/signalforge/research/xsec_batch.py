@@ -150,7 +150,10 @@ def simulate(p: Panel, score: np.ndarray, exit_rule: str, *, start_i: int, slipp
         ps = pos.pop(j)
         proceeds = ps["sh"] * px * (1 - slippage)
         cash += proceeds
-        trades.append({"ticker": p.tickers[j], "entry_i": ps["i"], "exit_i": i, "pnl": proceeds - ps["cost"]})
+        trades.append({
+            "ticker": p.tickers[j], "entry_i": ps["i"], "exit_i": i, "pnl": proceeds - ps["cost"],
+            "shares": ps["sh"], "entry_px": ps["entry"], "exit_px": px * (1 - slippage), "cost": ps["cost"],
+        })
 
     for i in range(start_i, n):
         # open: conditional exits from yesterday's close
