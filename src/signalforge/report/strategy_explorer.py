@@ -104,30 +104,49 @@ def _forward_books_raw() -> dict[str, Any]:
     return out
 
 
-# 誰が損をしてくれるのか（仮説）。詳しくは docs/strategy_counterparties.md
+# 戦略ごとの「誰が払っているか」「普遍的か」（仮説）。詳しくは docs/edges.md（エッジの台帳）。先に一致したものを使う
 COUNTERPARTY = (
-    (("S_STOPHIGH", "S_HICLOSE10", "S_TOPGAIN", "S_YORIZOKO"),
-     ("前日に急騰した銘柄を、ニュース・SNS・ランキングで見つけて翌朝の寄りで成行買いする人。注目が一晩で集まって寄りが高くつき、"
-     "日中は利益確定とデイトレの売りで押し戻されるので、寄りで買った人が高値づかみになる。弱点：一番効く銘柄ほど貸株が少なく、売れない・料金が高い可能性。")),
-    (("TVOTE", "DUKE", "DON20", "DON55", "MACD", "GC", "VOLBRK", "MOM", "HIGHVOL", "PRICE52", "NR7"),
-     ("上がり始めた株を早く売ってしまう人（含み益はすぐ確定する）と、新しい情報への反応が遅い投資家。株価が良いニュースを少しずつ織り込む間に乗る。"
-     "弱点：横ばい相場では「だまし」が続き自分が損をする側になる。日本株はモメンタムが弱い（Asness 2011）。")),
-    (("RSI2", "BNF", "PULL3", "DROP7", "BBREV", "VOTE", "SIMPLEREV", "MREV"),
-     ("急落時に投げ売りする人（追証・損切り・パニック）。慌てて売る人の買い手になり、その値引きを戻りとして受け取る。"
-     "弱点：本当に悪い材料で下がり続ける銘柄（倒産・上場廃止）をつかむ。今のデータには上場廃止銘柄が入っていないので、このリスクは過小に見えている。")),
-    (("OCGAP", "COWEAK"),
-     "夜間の悪材料やパニックで、寄りに成行で投げる人。寄りの売りすぎが日中に戻る分を受け取る。弱点：本当に悪い材料のときは日中も下げ続ける。"),
-    (("LOWVOL",),
-     ("損をする人というより、値動きの大きい株を割高に買ってくれる人（宝くじ的な株を好む投資家、レバレッジを使えない機関）。"
-     "地味な株が割安に放置される（低ボラティリティ・アノマリー）。")),
+    {"prefixes": ("S_STOPHIGH", "S_HICLOSE10", "S_TOPGAIN", "S_YORIZOKO"), "edge": "E1", "conf": "中",
+     "who": "前日に急騰した銘柄をニュース・SNS・ランキングで見つけ、翌朝の寄りに成行で飛びつく人の高値買い。"
+            "寄りが高くつき、日中は利益確定とデイトレの売りで押し戻される。",
+     "universal": "注目の偏りという人の行動に根ざし、中国株のストップ高研究（Chen et al.）でも同じ現象。前半・後半、上位300・上位1000、"
+                  "定義を変えても残り、注目度が高い定義ほど効く。ただし効く銘柄ほど貸株が少なく、実際に売れるか・空売り料が未確認。"},
+    {"prefixes": ("BNF3",), "edge": "E2", "conf": "中〜高",
+     "who": "追証・損切り・パニック・機関のリスク削減で、値段を問わず一斉に売る人の安売り（買い手が値引きを受け取る）。",
+     "universal": "流動性を出す側が対価をもらう構図で、荒れた相場ほど反転の利益が大きい研究、ニュースのない下げは戻る研究（Chan 2003）と一致。"
+                  "「同時に条件を満たす銘柄が多い日だけ」という絞り込みはデータを見て決めたので、フォワードで要確認。"},
+    {"prefixes": ("RSI2", "BNF", "PULL3", "DROP7", "BBREV", "VOTE", "SIMPLEREV"), "edge": "E2・E3", "conf": "中（絞り込みが必要）",
+     "who": "急落時に投げ売りする人（追証・損切り・パニック）の安売り。ただし1〜数銘柄だけの下げのときは、戻りを期待して買う自分たちが払う側になる。",
+     "universal": "市場全体が売られた日の戻り（E2）は普遍的でありうるが、個別の悪材料の下げ（E3）は戻らない（Chan 2003）。"
+                  "このデータでも、同時シグナルが少ない日はゼロ〜マイナス。上場廃止銘柄が入っていないので、潰れる株をつかむリスクは過小に見えている。"},
+    {"prefixes": ("TVOTE", "DUKE", "DON20", "DON55", "MACD", "GC", "HIGHVOL", "PRICE52"), "edge": "E5（＋E4）", "conf": "低〜中",
+     "who": "上がり始めた株を早く売ってしまう人（含み益はすぐ確定する）と、新しい情報への反応が遅い投資家。"
+            "翌朝の寄りで買うと、同じシグナルを見て寄りに飛びつく人と一緒に高く買うことになる（引け買いの方が良い：E4）。",
+     "universal": "モメンタムは世界中で報告されるが、日本は例外的に弱い（Asness 2011）。2016〜2026年の上昇相場に依存している恐れ。"
+                  "横ばい相場では「だまし」が続き自分が払う側になる。"},
+    {"prefixes": ("OCGAP", "COWEAK"), "edge": "E2・E3", "conf": "低",
+     "who": "夜間の悪材料やパニックで、寄りに成行で投げる人の安売り。寄りの売りすぎが日中に戻る分を受け取る。",
+     "universal": "仕組みは流動性提供と同じだが、寄り付きのギャップについての研究の裏付けは弱い。本当に悪い材料のときは日中も下げ続ける。"},
+    {"prefixes": ("COSTRONG",), "edge": "E4", "conf": "低",
+     "who": "翌朝の寄りに買いに来る人。強く引けた銘柄は翌朝さらに高く寄りやすい。",
+     "universal": "夜間に超過リターンが生まれる研究（Lou, Polk & Skouras 2019）と同じ方向。ただしストップ高で引けた銘柄は買えないので除くと効果は小さい。"},
+    {"prefixes": ("LOWVOL",), "edge": "E6", "conf": "中〜高",
+     "who": "損をする人というより、値動きの大きい株を割高に買ってくれる人（宝くじ的な株を好む個人、レバレッジを使えない機関）。",
+     "universal": "世界中の市場で報告（低ボラティリティ・アノマリー、Frazzini & Pedersen など）。指数に勝つ戦略ではなく、組み合わせの DD を下げる部品。"},
+    {"prefixes": ("EXRIGHTS",), "edge": "—", "conf": "低",
+     "who": "配当・株主優待の権利を取りに、権利付き最終日の前に買いに来る人。その前に買って、買いが集まったところで売る。",
+     "universal": "権利付き最終日の前の上昇は日本でよく知られているが、知られているぶん先回りが増えて効果が小さくなりやすい。"},
+    {"prefixes": ("MOM", "MREV", "NR7", "VOLBRK", "LOW"), "edge": "なし", "conf": "—",
+     "who": "誰が払っているのか説明できない（1取引の平均がほぼゼロかマイナス）。",
+     "universal": "エッジではないと判断（docs/edges.md「エッジではなかったもの」）。"},
 )
 
 
-def counterparty(key: str) -> str | None:
-    name = key.split("@")[0]
-    for prefixes, text in COUNTERPARTY:
-        if any(name.startswith(p) for p in prefixes):
-            return text
+def counterparty(key: str) -> dict[str, str] | None:
+    name = key.split("@")[0].split("・")[0]
+    for c in COUNTERPARTY:
+        if any(name.startswith(p) for p in c["prefixes"]):
+            return {k: c[k] for k in ("edge", "conf", "who", "universal")}
     return None
 
 
@@ -435,7 +454,7 @@ function renderFundTiles() {
   [...benchTiles, ...rows].forEach(r => {
     const {bt, fw} = withForward(r);
     const t = el('div', {class:'tile' + (fSel === r.key ? ' on' : '') + (r.isBench ? ' bench' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4>
-      <div class="sub">${r.uni}${r.pass ? ' <span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}</div>
+      <div class="sub">${r.uni}${r.pass ? ' <span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}</div>${whoTag(r.who)}
       ${spark({...bt, color: r.isBench ? '#475569' : '#2563eb'}, r.isBench ? [] : benchLines(), fw, {log: isLog()})}
       <div class="st"><span>年利 <b class="${r.cagr>0?'p':'n'}">${pc(r.cagr)}</b></span><span>最大DD <b>${pc(r.dd,0)}</b></span><span>RF <b>${num(r.rf)}</b></span><span>PF <b>${num(r.tpf ?? r.pf)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span></div>`);
     t.onclick = () => { fSel = r.key; showFund(r); renderFundTiles(); };
@@ -450,7 +469,7 @@ function showFund(r) {
   const yrs = r.years.map(([y,f,b]) => `<tr><td class="l">${y}</td><td class="${cls(f)}">${pct(f)}</td><td>${pct(b)}</td><td class="${cls(f-b)}">${pct(f-b)}</td><td>${f > b ? '○' : '×'}</td></tr>`).join('');
   const gl = {'1_edge_in_signal_test':'1段目：資金を考えない検証で優位性あり','2_cagr_beats_both':'全期間でTOPIX・日経に勝つ','3_both_halves_beat_both':'前半・後半ともTOPIX・日経に勝つ','4_beats_both_at_2x':'コスト2倍でもTOPIX・日経に勝つ'};
   const gates = r.gates ? Object.entries(r.gates).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}">${v?'○':'×'} ${gl[k]||k}</span>`).join(' ') : '';
-  box.innerHTML = `<div class="ex-card"><h3>${r.name} <span class="mut">／ ${r.uni}</span> ${r.pass?'<span class="badge ok">合格</span>':''}</h3><p>${gates}</p>${r.who ? `<div class="ex-card" style="margin:.4rem 0;background:#0b1220"><b>誰が損をしてくれるのか（仮説）：</b>${r.who}</div>` : ''}
+  box.innerHTML = `<div class="ex-card"><h3>${r.name} <span class="mut">／ ${r.uni}</span> ${r.pass?'<span class="badge ok">合格</span>':''}</h3><p>${gates}</p>${whoCard(r.who)}
    <div class="ex-grid">${[['年利（全期間）',pc(r.cagr)],['前半／後半',pc(r.h1)+'／'+pc(r.h2)],['コスト2倍の年利',pc(r.x2)],['最大DD',pc(r.dd)],['リカバリーファクター',num(r.rf)],['PF（取引）',num(r.tpf)],['Sharpe',num(r.sh)],['取引回数／勝率',r.trades==null?'—':r.trades.toLocaleString()+'回／'+pct(r.win)],['TOPIXの年利／最大DD',pc((FB.TOPIX||{}).cagr)+'／'+pc((FB.TOPIX||{}).dd)],['1321の年利／最大DD',pc((FB['1321']||{}).cagr)+'／'+pc((FB['1321']||{}).dd)]].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
    <div id="fd-chart"></div><div id="fd-dd"></div>
    <div class="ex-grid" style="grid-template-columns:1fr 1fr;align-items:start">
@@ -497,7 +516,7 @@ function renderLoop() {
     const g = Object.entries(r.gates||{}).map(([k,v]) => `<span class="badge ${v?'ok':'ng'}" style="font-size:.6rem">${v?'○':'×'}${gl[k]||k}</span>`).join(' ');
     const t = el('div', {class:'tile'}, `<h4>${r.name} <span class="mut">（${r.iter}回目）</span></h4><div class="sub">${r.uni} ${r.passed?'<span class="badge ok">合格</span>':''}</div>
       ${spark({m:r.m, v:r.v, color:'#2563eb'}, benchLines(), null, {log:true})}
-      <div class="st"><span>年利 <b class="${r.cagr_pct>0?'p':'n'}">${pc(r.cagr_pct)}</b>（${pc(r.h1_cagr_pct)}／${pc(r.h2_cagr_pct)}）</span><span>最大DD <b>${pc(r.max_dd_pct,0)}</b></span><span>PF <b>${num(r.pf_capital)}</b></span><span>Sharpe <b>${num(r.sharpe)}</b></span><span>1取引 <b>${pct(r.expectancy_pct,2)}</b></span></div><div style="margin-top:.2rem">${g}</div>`);
+      <div class="st"><span>年利 <b class="${r.cagr_pct>0?'p':'n'}">${pc(r.cagr_pct)}</b>（${pc(r.h1_cagr_pct)}／${pc(r.h2_cagr_pct)}）</span><span>最大DD <b>${pc(r.max_dd_pct,0)}</b></span><span>PF <b>${num(r.pf_capital)}</b></span><span>Sharpe <b>${num(r.sharpe)}</b></span><span>1取引 <b>${pct(r.expectancy_pct,2)}</b></span></div><div style="margin-top:.2rem">${g}</div>${r.who ? `<details style="margin-top:.3rem;font-size:.7rem"><summary>エッジ ${r.who.edge}・確信度 ${r.who.conf}：誰が払う／普遍的か</summary><div><b>誰が払っているか：</b>${r.who.who}</div><div><b>普遍的か：</b>${r.who.universal}</div></details>` : ''}`);
     box.appendChild(t);
   });
 }
@@ -518,6 +537,13 @@ function fwSeries(key, c) {
   return {bt, fw: {m: [idx ? c.m[idx-1] + '-28' : f.d[0], ...f.d], v: [base, ...f.v.map(v => base + v)], start: f.d[0], n: f.n}};
 }
 const tcls = t => t == null ? 'mut' : (t >= 3 ? 'p' : (t < 0 ? 'n' : ''));
+// 誰が払っているか・普遍的か（docs/edges.md）
+function whoCard(w) {
+  if (!w) return '';
+  return `<div class="ex-card" style="margin:.4rem 0;background:#0b1220"><div><b>エッジ：</b>${w.edge} <span class="badge ref">確信度 ${w.conf}</span></div>
+    <div style="margin-top:.25rem"><b>誰が払っているか：</b>${w.who}</div><div style="margin-top:.25rem"><b>普遍的か：</b>${w.universal}</div></div>`;
+}
+const whoTag = w => w ? `<div class="sub" title="${w.who}｜${w.universal}">エッジ ${w.edge}・確信度 ${w.conf}</div>` : '';
 // 参考の注意書き（合否には使わない）
 function noteHtml(r) {
   const out = [];
@@ -533,7 +559,7 @@ function renderSigTiles() {
   rows.forEach(r => {
     const c0 = D.cum[r.key]; if (!c0) return;
     const {bt: c, fw} = fwSeries(r.key, c0);
-    const t = el('div', {class:'tile' + (tileSel === r.key ? ' on' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4><div class="sub">${r.uni} ${r.pass ? '<span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}${r.beta_note ? ' <span class="badge ref">⚠ リスク大</span>' : ''}</div>
+    const t = el('div', {class:'tile' + (tileSel === r.key ? ' on' : '')}, `<h4><span class="${styleCls(r.style)}" style="filter:brightness(.7)">${r.style}</span> ${r.name}</h4><div class="sub">${r.uni} ${r.pass ? '<span class="badge ok">合格</span>' : ''}${fw ? ' <span class="badge fw">フォワード中</span>' : ''}${r.beta_note ? ' <span class="badge ref">⚠ リスク大</span>' : ''}</div>${whoTag(r.who)}
       ${spark({m:c.m, v:c.s, color:'#2563eb'}, [{m:c.m, v:c.n, color:'#94a3b8'}, {m:c.m, v:c.t, color:'#fcd34d'}], fw, {zero:true})}
       <div class="st"><span>期待値 <b class="${r.e>0?'p':'n'}">${pct(r.e,2)}</b></span><span>対TOPIX <b class="${r.ext>0?'p':'n'}">${pct(r.ext,2)}</b></span><span>対日経 <b class="${r.exn>0?'p':'n'}">${pct(r.exn,2)}</b></span><span>PF <b>${num(r.pf)}</b></span><span>Sharpe <b>${num(r.sh)}</b></span><span>${r.n.toLocaleString()}回</span></div>`);
     t.onclick = () => { tileSel = r.key; showDetail(r.key); renderSigTiles(); };
@@ -551,7 +577,7 @@ function showDetail(key) {
   const yrows = ys.map(([y,v],i) => `<tr><td class="l">${y}</td><td class="${cls(v)}">${man(v)}</td><td>${man(yn[i][1])}</td><td>${man(yt[i][1])}</td><td>${v > yn[i][1] ? '○' : '×'}</td><td>${v > yt[i][1] ? '○' : '×'}</td></tr>`).join('');
   const wins = ys.filter(([y,v],i) => v > yn[i][1]).length;
   box.innerHTML = `<div class="ex-card"><h3>${r.name} <span class="mut">／ ${r.uni}</span> ${r.pass?'<span class="badge ok">合格</span>':''}</h3>
-   <p>${gates}</p>${r.who ? `<div class="ex-card" style="margin:.4rem 0;background:#0b1220"><b>誰が損をしてくれるのか（仮説）：</b>${r.who}</div>` : ''}
+   <p>${gates}</p>${whoCard(r.who)}
    <div class="ex-grid">${[['取引回数',r.n.toLocaleString()],['勝率',pct(r.win)],['期待値（1取引）',pct(r.e,2)],['期待値（コスト2倍）',pct(r.e2x,2)],['PF',num(r.pf)],['Sharpe',num(r.sh)],['DSR（試行'+D.n_trials+'回で割引）',num(r.dsr)],['最大DD（必要資金比）',pp(r.dd,1)],['対TOPIX α（保有1日あたり）／t値',(r.aa==null?'—':pct(r.aa/245,3))+'／'+num(r.at,1)],['対日経 α（保有1日あたり）／t値',(r.aan==null?'—':pct(r.aan/245,3))+'／'+num(r.an,1)],['β（TOPIX）',num(r.beta)],['対日経の超過（前半／後半）',pct(r.exn,2)+'（'+pct(r.exn1,2)+'／'+pct(r.exn2,2)+'）'],['対TOPIXの超過（前半／後半）',pct(r.ext,2)+'（'+pct(r.ext1,2)+'／'+pct(r.ext2,2)+'）'],['平均保有',num(r.hold,1)+'日']].map(([l,v]) => `<div class="ex-kv"><label>${l}</label><b>${v}</b></div>`).join('')}</div>
    <div id="ex-dchart"></div><div id="ex-xchart"></div><div id="ex-ddchart"></div>
    <h4>年ごとの損益（万円）と指数との勝ち負け <span class="mut">日経に勝った年 ${wins}/${ys.length}</span></h4>
