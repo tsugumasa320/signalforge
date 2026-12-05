@@ -1519,9 +1519,9 @@ def export_research_review(output_dir: Path) -> Path:
             '<p><a href="bnf_kairi_flat_verification.json">検証JSONを見る</a></p></section>'
         )
 
-    quality = d.get("bnf_universe_quality") or {}
-    quality_section = ""
-    if quality:
+    def _quality_table(quality: dict[str, Any], title: str, json_href: str) -> str:
+        if not quality:
+            return ""
         qrows = "".join(
             "<tr>"
             f"<td>{escape(r.get('label', r.get('id', '')))}</td>"
@@ -1535,16 +1535,27 @@ def export_research_review(output_dir: Path) -> Path:
             "</tr>"
             for r in quality.get("rows", [])
         )
-        quality_section = (
-            "<section><h2>BNFユニバース質フィルタ比較（シグナル固定）</h2>"
+        return (
+            f"<section><h2>{escape(title)}</h2>"
             f"<p>{escape(quality.get('summary', ''))}</p>"
             '<div style="overflow-x:auto"><table><thead><tr>'
             "<th>ユニバース</th><th>年率</th><th>Sharpe</th><th>最大DD</th>"
             "<th>OOS Sharpe</th><th>取引数</th><th>期待値</th><th>vs日経年率</th>"
             f"</tr></thead><tbody>{qrows}</tbody></table></div>"
             '<p class="muted">時価総額は未使用（無料データなし）。業種上限は現行JPXマップの近似。</p>'
-            '<p><a href="bnf_universe_quality_comparison.json">比較JSONを見る</a></p></section>'
+            f'<p><a href="{escape(json_href)}">比較JSONを見る</a></p></section>'
         )
+
+    quality_section = _quality_table(
+        d.get("bnf_universe_quality") or {},
+        "BNFユニバース質フィルタ比較（シグナル固定）",
+        "bnf_universe_quality_comparison.json",
+    )
+    duke_quality_section = _quality_table(
+        d.get("duke_universe_quality") or {},
+        "DUKEユニバース質フィルタ比較（シグナル固定）",
+        "duke_universe_quality_comparison.json",
+    )
 
     body = f"""<section><h1>正しい方法による検証結果</h1>
     <p>検証日：{escape(d.get('review_date', ''))}</p>
@@ -1554,6 +1565,7 @@ def export_research_review(output_dir: Path) -> Path:
     <section><h2>検証結果</h2>{results_table}</section>
     {bnf_section}
     {quality_section}
+    {duke_quality_section}
     {conclusion_section}
     {limitations_section}
     {removed_section}
@@ -1568,6 +1580,7 @@ def export_research_review(output_dir: Path) -> Path:
     for name in (
         "bnf_kairi_flat_verification.json",
         "bnf_universe_quality_comparison.json",
+        "duke_universe_quality_comparison.json",
     ):
         src = Path("data/published") / name
         if src.exists():

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "review_date": "2026-12-05",
   "status": "corrected",
-  "headline": "旧バックテストのルックアヘッド結果は削除済み。BNF型25日乖離率は時点ユニバースでも指数未達だが、質フィルタ（上位200+株価≥500+売買代金≥5億）で年率1.8%→4.6%まで改善。それでも日経平均価格7.7%・1321配当込み12.2%には届かず。",
+  "headline": "旧バイアス結果は削除済み。BNFは質フィルタで年率1.8%→4.6%まで改善するも指数未達。DUKE第2ステージは時点ユニバース質フィルタで改善し、上位100で年率11.6%・Sharpe 0.80、株価≥1000円条件で年率12.6%と日経平均価格を上回る一方、取引は百回前後で少数銘柄依存リスクが残る。",
   "verification_method": {
     "period": "2008-01-04〜2026-11-30",
     "universe": "月次時点で過去20日売買代金上位300銘柄を再選定（ルックアヘッド回避）",
@@ -38,7 +38,7 @@
       "sharpe": 0.65,
       "max_dd_pct": -37.0,
       "oos_sharpe": 0.52,
-      "note": "全期間年率は1321に近いがOOS劣化。上位3銘柄除外でOOS Sharpe 0.005。優先順揺らぎで不安定。取引数2,000回未満。"
+      "note": "FLAT年率11.3%。質フィルタ追検証では上位300基準10.8%、上位100で11.6%/Sharpe0.80、株価≥1000で12.6%。取引~80–120回と少なく、期待値が高い＝集中リスク。詳細はduke_universe_quality比較。"
     },
     {
       "strategy": "bnf_ma25_kairi_reversion",
@@ -78,8 +78,8 @@
     }
   ],
   "conclusion": {
-    "summary": "検証済みの範囲では1321配当込み保有が最も安定。BNFはユニバース質フィルタで年率を1.8%→最大4.6%まで改善できるが、日経平均価格・1321配当込みを安定して上回る案はまだない。",
-    "trade_count": "BNF追検証は取引2,894回（回数は十分）だが期待値+0.25%でイザナミ目安（+0.5%）未達。他戦略は2,000回未満。",
+    "summary": "1321配当込み（12.2%）が依然として安定基準。DUKEは時点の質フィルタで日経平均価格を上回るケースがあるが、取引回数が少なく集中リスクが残る。BNFは質フィルタでも指数未達。",
+    "trade_count": "DUKE質フィルタ案は取引約80–140回（統計的に薄い）。BNFは約3,000回だが期待値不足。FLAT他戦略は2,000回未満。",
     "recommendation": "本検証は研究目的で、投資助言ではありません。"
   },
   "limitations": [
@@ -253,6 +253,162 @@
         "trades": 3058,
         "expectancy_pct": 0.093,
         "vs_nikkei_cagr": -10.09
+      }
+    ]
+  },
+  "duke_universe_quality": {
+    "source": "data/published/duke_universe_quality_comparison.json",
+    "summary": "シグナル固定（DUKE第2・財務なし、市場・RSは^N225）。最良Sharpeは上位100（年率11.6%、Sharpe0.80、DD-20%、取引78）。最良CAGRは上位300+株価≥1000（年率12.6%、Sharpe0.74、取引117）。基準上位300は年率10.8%。いずれも取引回数が少なく統計的に薄い。FLATの「上位3銘柄除外でOOS崩壊」リスクは未再検。",
+    "best_sharpe": {
+      "id": "top100",
+      "cagr_pct": 11.64,
+      "sharpe": 0.796,
+      "max_dd_pct": -19.8,
+      "trades": 78,
+      "vs_nikkei_cagr": 3.91
+    },
+    "best_cagr": {
+      "id": "top300_px1000",
+      "cagr_pct": 12.59,
+      "sharpe": 0.739,
+      "max_dd_pct": -29.6,
+      "trades": 117,
+      "vs_nikkei_cagr": 4.86
+    },
+    "baseline_top300_cagr": 10.77,
+    "nikkei_cagr": 7.73,
+    "rows": [
+      {
+        "id": "top100",
+        "label": "売買代金上位100",
+        "cagr_pct": 11.64,
+        "sharpe": 0.796,
+        "max_dd_pct": -19.79,
+        "oos_sharpe": 1.026,
+        "trades": 78,
+        "expectancy_pct": 17.628,
+        "vs_nikkei_cagr": 3.91
+      },
+      {
+        "id": "top300_px1000",
+        "label": "上位300 + 株価≥1000円",
+        "cagr_pct": 12.59,
+        "sharpe": 0.739,
+        "max_dd_pct": -29.61,
+        "oos_sharpe": 0.894,
+        "trades": 117,
+        "expectancy_pct": 14.111,
+        "vs_nikkei_cagr": 4.86
+      },
+      {
+        "id": "top200_px500_tv5e8",
+        "label": "上位200 + 株価≥500 + 代金≥5億",
+        "cagr_pct": 11.39,
+        "sharpe": 0.714,
+        "max_dd_pct": -28.61,
+        "oos_sharpe": 0.845,
+        "trades": 115,
+        "expectancy_pct": 12.888,
+        "vs_nikkei_cagr": 3.66
+      },
+      {
+        "id": "top300_px500",
+        "label": "上位300 + 株価≥500円",
+        "cagr_pct": 11.7,
+        "sharpe": 0.685,
+        "max_dd_pct": -31.2,
+        "oos_sharpe": 0.83,
+        "trades": 119,
+        "expectancy_pct": 12.624,
+        "vs_nikkei_cagr": 3.96
+      },
+      {
+        "id": "top300_px500_tv5e8",
+        "label": "上位300 + 株価≥500 + 代金≥5億",
+        "cagr_pct": 11.7,
+        "sharpe": 0.685,
+        "max_dd_pct": -31.2,
+        "oos_sharpe": 0.83,
+        "trades": 119,
+        "expectancy_pct": 12.624,
+        "vs_nikkei_cagr": 3.96
+      },
+      {
+        "id": "top300",
+        "label": "売買代金上位300（基準）",
+        "cagr_pct": 10.77,
+        "sharpe": 0.655,
+        "max_dd_pct": -37.34,
+        "oos_sharpe": 0.733,
+        "trades": 119,
+        "expectancy_pct": 12.49,
+        "vs_nikkei_cagr": 3.03
+      },
+      {
+        "id": "top300_tv5e8",
+        "label": "上位300 + 売買代金≥5億/日",
+        "cagr_pct": 10.77,
+        "sharpe": 0.655,
+        "max_dd_pct": -37.34,
+        "oos_sharpe": 0.733,
+        "trades": 119,
+        "expectancy_pct": 12.49,
+        "vs_nikkei_cagr": 3.03
+      },
+      {
+        "id": "top300_tv1e9",
+        "label": "上位300 + 売買代金≥10億/日",
+        "cagr_pct": 10.77,
+        "sharpe": 0.655,
+        "max_dd_pct": -37.34,
+        "oos_sharpe": 0.733,
+        "trades": 119,
+        "expectancy_pct": 12.49,
+        "vs_nikkei_cagr": 3.03
+      },
+      {
+        "id": "top300_bars252",
+        "label": "上位300 + 履歴≥252日",
+        "cagr_pct": 10.77,
+        "sharpe": 0.655,
+        "max_dd_pct": -37.34,
+        "oos_sharpe": 0.733,
+        "trades": 119,
+        "expectancy_pct": 12.49,
+        "vs_nikkei_cagr": 3.03
+      },
+      {
+        "id": "top500",
+        "label": "売買代金上位500",
+        "cagr_pct": 8.97,
+        "sharpe": 0.602,
+        "max_dd_pct": -24.11,
+        "oos_sharpe": 0.586,
+        "trades": 137,
+        "expectancy_pct": 9.535,
+        "vs_nikkei_cagr": 1.24
+      },
+      {
+        "id": "top300_px500_sector2",
+        "label": "上位300 + 株価≥500 + 同業種最大2",
+        "cagr_pct": 9.36,
+        "sharpe": 0.599,
+        "max_dd_pct": -31.2,
+        "oos_sharpe": 0.724,
+        "trades": 124,
+        "expectancy_pct": 9.33,
+        "vs_nikkei_cagr": 1.63
+      },
+      {
+        "id": "top300_sector2",
+        "label": "上位300 + 同業種最大2",
+        "cagr_pct": 9.66,
+        "sharpe": 0.595,
+        "max_dd_pct": -37.34,
+        "oos_sharpe": 0.705,
+        "trades": 122,
+        "expectancy_pct": 9.995,
+        "vs_nikkei_cagr": 1.93
       }
     ]
   }
