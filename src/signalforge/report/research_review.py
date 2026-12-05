@@ -1610,7 +1610,7 @@ def _lowvol_pit_section(path: Path) -> str:
         "<tr class=\"bench-row\"><td class=\"sticky-col\">1321保有（調整後・基準）</td>"
         f"<td class=\"num\">{_pct(bench.get('cagr_pct'))}</td><td class=\"num\">{float(bench.get('sharpe') or 0):.2f}</td>"
         f"<td class=\"num negative\">{float(bench.get('max_dd_pct') or 0):.1f}%</td>"
-        f"<td class=\"num\">{float(bench.get('oos_sharpe') or 0):.2f}</td><td class=\"num\">100%</td><td>—</td></tr>"
+        f"<td class=\"num\">{float(bench.get('oos_sharpe') or 0):.2f}</td><td class=\"num\">—</td><td class=\"num\">100%</td><td>—</td></tr>"
     ]
     for r in base_rows:
         key = str(r.get("strategy"))
@@ -1622,6 +1622,7 @@ def _lowvol_pit_section(path: Path) -> str:
             f"<td class=\"num\">{float(r.get('sharpe') or 0):.2f}</td>"
             f"<td class=\"num negative\">{float(r.get('max_dd_pct') or 0):.1f}%</td>"
             f"<td class=\"num\">{float(r.get('oos_sharpe') or 0):.2f}</td>"
+            f"<td class=\"num\">{'—' if r.get('profit_factor') is None else format(float(r['profit_factor']), '.2f')}</td>"
             f"<td class=\"num\">{float(r.get('avg_invested_pct') or 0):.0f}%</td>"
             f"<td>{verdict}</td></tr>"
         )
@@ -1641,7 +1642,7 @@ def _lowvol_pit_section(path: Path) -> str:
         "合格基準は結果を見る前に固定し、5つすべてを満たした場合だけフォワード候補とします。</p>"
         '<div class="table-scroll"><table class="data-table"><thead><tr>'
         '<th class="sticky-col">案（片道0.05%）</th><th class="num">年率</th><th class="num">Sharpe</th>'
-        '<th class="num">最大DD</th><th class="num">OOS Sharpe</th><th class="num">平均投資比率</th><th>判定</th>'
+        '<th class="num">最大DD</th><th class="num">OOS Sharpe</th><th class="num">PF</th><th class="num">平均投資比率</th><th>判定</th>'
         f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
         '<h3>合格基準ごとの判定</h3><div class="table-scroll"><table class="data-table"><thead><tr>'
         f'<th class="sticky-col">案</th>{gate_head}</tr></thead><tbody>{gate_rows}</tbody></table></div>'

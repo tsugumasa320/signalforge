@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T05:06:20.325567+00:00",
+  "generated_at": "2026-12-05T05:56:00.370878+00:00",
   "method": {
     "period": "2015-07-09〜2026-11-20",
     "split": "2021-01-01",
@@ -18,7 +18,8 @@
       "first_half_cagr_pct": 7.99,
       "second_half_cagr_pct": 15.21,
       "first_half_sharpe": 0.482,
-      "second_half_sharpe": 0.763
+      "second_half_sharpe": 0.763,
+      "profit_factor_daily": 1.112
     },
     {
       "strategy": "X1_intraday_reversal",
@@ -31,8 +32,11 @@
       "second_half_cagr_pct": 9.13,
       "first_half_sharpe": 0.354,
       "second_half_sharpe": 0.439,
+      "profit_factor_daily": 1.044,
+      "profit_factor": 1.074,
       "trades": 2320,
       "win_rate": 0.49,
+      "avg_win_loss_ratio": 1.12,
       "ex_top3_cagr_pct": 6.1,
       "top3": [
         "3103.T",
@@ -51,8 +55,11 @@
       "second_half_cagr_pct": 8.87,
       "first_half_sharpe": 0.232,
       "second_half_sharpe": 0.435,
+      "profit_factor_daily": 1.037,
+      "profit_factor": 1.063,
       "trades": 2320,
-      "win_rate": 0.484
+      "win_rate": 0.484,
+      "avg_win_loss_ratio": 1.133
     },
     {
       "strategy": "X2_highvol_1d_reversal",
@@ -65,8 +72,11 @@
       "second_half_cagr_pct": -7.47,
       "first_half_sharpe": -0.463,
       "second_half_sharpe": -0.262,
+      "profit_factor_daily": 0.913,
+      "profit_factor": 0.943,
       "trades": 12898,
       "win_rate": 0.467,
+      "avg_win_loss_ratio": 1.076,
       "ex_top3_cagr_pct": -13.66,
       "top3": [
         "6787.T",
@@ -85,8 +95,11 @@
       "second_half_cagr_pct": -10.21,
       "first_half_sharpe": -1.323,
       "second_half_sharpe": -0.811,
+      "profit_factor_daily": 0.777,
+      "profit_factor": 0.848,
       "trades": 9079,
-      "win_rate": 0.437
+      "win_rate": 0.437,
+      "avg_win_loss_ratio": 1.092
     },
     {
       "strategy": "X3_cis_momentum",
@@ -99,8 +112,11 @@
       "second_half_cagr_pct": 13.81,
       "first_half_sharpe": 0.123,
       "second_half_sharpe": 0.627,
+      "profit_factor_daily": 1.072,
+      "profit_factor": 1.099,
       "trades": 3089,
       "win_rate": 0.485,
+      "avg_win_loss_ratio": 1.166,
       "ex_top3_cagr_pct": 2.85,
       "top3": [
         "3905.T",
@@ -119,8 +135,11 @@
       "second_half_cagr_pct": 6.87,
       "first_half_sharpe": 0.037,
       "second_half_sharpe": 0.392,
+      "profit_factor_daily": 1.027,
+      "profit_factor": 1.04,
       "trades": 3072,
-      "win_rate": 0.467
+      "win_rate": 0.467,
+      "avg_win_loss_ratio": 1.188
     },
     {
       "strategy": "X4_bnf_deep_kairi",
@@ -133,8 +152,11 @@
       "second_half_cagr_pct": 16.53,
       "first_half_sharpe": 0.864,
       "second_half_sharpe": 0.694,
+      "profit_factor_daily": 1.16,
+      "profit_factor": 1.538,
       "trades": 328,
       "win_rate": 0.558,
+      "avg_win_loss_ratio": 1.219,
       "ex_top3_cagr_pct": 12.07,
       "top3": [
         "4588.T",
@@ -153,8 +175,11 @@
       "second_half_cagr_pct": 15.34,
       "first_half_sharpe": 0.849,
       "second_half_sharpe": 0.663,
+      "profit_factor_daily": 1.155,
+      "profit_factor": 1.523,
       "trades": 328,
-      "win_rate": 0.555
+      "win_rate": 0.555,
+      "avg_win_loss_ratio": 1.222
     },
     {
       "strategy": "X5_low_price",
@@ -167,8 +192,11 @@
       "second_half_cagr_pct": 29.73,
       "first_half_sharpe": 0.405,
       "second_half_sharpe": 1.416,
+      "profit_factor_daily": 1.277,
+      "profit_factor": 2.361,
       "trades": 385,
       "win_rate": 0.564,
+      "avg_win_loss_ratio": 1.828,
       "ex_top3_cagr_pct": 19.45,
       "top3": [
         "3103.T",
@@ -187,42 +215,51 @@
       "second_half_cagr_pct": 28.8,
       "first_half_sharpe": 0.375,
       "second_half_sharpe": 1.381,
+      "profit_factor_daily": 1.265,
+      "profit_factor": 2.277,
       "trades": 385,
-      "win_rate": 0.556
+      "win_rate": 0.556,
+      "avg_win_loss_ratio": 1.82
     },
     {
       "strategy": "X6_residual_momentum",
       "slippage_one_way_pct": 0.05,
-      "cagr_pct": 6.5,
-      "total_return_pct": 104.57,
-      "sharpe": 0.403,
-      "max_dd_pct": -37.25,
-      "first_half_cagr_pct": 1.55,
-      "second_half_cagr_pct": 11.49,
-      "first_half_sharpe": 0.177,
-      "second_half_sharpe": 0.561,
-      "trades": 365,
-      "win_rate": 0.51,
-      "ex_top3_cagr_pct": 3.82,
+      "cagr_pct": 4.35,
+      "total_return_pct": 62.29,
+      "sharpe": 0.307,
+      "max_dd_pct": -37.28,
+      "first_half_cagr_pct": -3.19,
+      "second_half_cagr_pct": 11.99,
+      "first_half_sharpe": -0.075,
+      "second_half_sharpe": 0.589,
+      "profit_factor_daily": 1.055,
+      "profit_factor": 1.196,
+      "trades": 385,
+      "win_rate": 0.499,
+      "avg_win_loss_ratio": 1.202,
+      "ex_top3_cagr_pct": 1.54,
       "top3": [
         "3350.T",
         "8136.T",
-        "7013.T"
+        "1803.T"
       ]
     },
     {
       "strategy": "X6_residual_momentum",
       "slippage_one_way_pct": 0.1,
-      "cagr_pct": 5.44,
-      "total_return_pct": 82.69,
-      "sharpe": 0.355,
-      "max_dd_pct": -36.37,
-      "first_half_cagr_pct": 0.83,
-      "second_half_cagr_pct": 9.98,
-      "first_half_sharpe": 0.134,
-      "second_half_sharpe": 0.504,
-      "trades": 365,
-      "win_rate": 0.504
+      "cagr_pct": 3.79,
+      "total_return_pct": 52.6,
+      "sharpe": 0.283,
+      "max_dd_pct": -37.64,
+      "first_half_cagr_pct": -3.5,
+      "second_half_cagr_pct": 11.16,
+      "first_half_sharpe": -0.093,
+      "second_half_sharpe": 0.567,
+      "profit_factor_daily": 1.048,
+      "profit_factor": 1.169,
+      "trades": 385,
+      "win_rate": 0.494,
+      "avg_win_loss_ratio": 1.2
     }
   ],
   "gates": {

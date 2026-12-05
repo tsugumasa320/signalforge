@@ -8,7 +8,8 @@
     "first_half_cagr_pct": 7.99,
     "second_half_cagr_pct": 15.21,
     "max_dd_pct": -31.16,
-    "sharpe": 0.63
+    "sharpe": 0.628,
+    "profit_factor": 1.112
   },
   "gates": "年率・前後半とも1321超え／コスト2倍でも超え／最大DD悪化5pt以内（個別株は上位3銘柄除外でも超え）",
   "rows": [
@@ -23,7 +24,9 @@
       "sharpe": 0.281,
       "passed": false,
       "verdict": "不採用",
-      "note": "毎日の売買コストで優位が消える"
+      "note": "毎日の売買コストで優位が消える",
+      "profit_factor": 1.04,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321",
@@ -36,7 +39,9 @@
       "sharpe": 0.507,
       "passed": false,
       "verdict": "不採用",
-      "note": "上窓の日の日中は平均+0.05%で、休むと損"
+      "note": "上窓の日の日中は平均+0.05%で、休むと損",
+      "profit_factor": 1.086,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321",
@@ -49,7 +54,9 @@
       "sharpe": -0.221,
       "passed": false,
       "verdict": "不採用",
-      "note": "この期間は平均−0.04%/日"
+      "note": "この期間は平均−0.04%/日",
+      "profit_factor": 0.893,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321",
@@ -62,7 +69,9 @@
       "sharpe": 0.529,
       "passed": false,
       "verdict": "不採用",
-      "note": "下落幅はやや浅いが年率で劣後"
+      "note": "下落幅はやや浅いが年率で劣後",
+      "profit_factor": 1.1,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321×S&P500",
@@ -75,7 +84,9 @@
       "sharpe": 0.235,
       "passed": false,
       "verdict": "不採用",
-      "note": "効果の向きは論文どおりだが1日±0.05%でコスト負け"
+      "note": "効果の向きは論文どおりだが1日±0.05%でコスト負け",
+      "profit_factor": 1.036,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321×S&P500",
@@ -88,7 +99,9 @@
       "sharpe": 0.154,
       "passed": false,
       "verdict": "不採用",
-      "note": "同上"
+      "note": "同上",
+      "profit_factor": 1.032,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321×S&P500",
@@ -101,7 +114,9 @@
       "sharpe": 0.797,
       "passed": false,
       "verdict": "条件付き候補",
-      "note": "片道0.02%なら基準超え（4基準中3つ合格）だが片道0.04%で負け。執行コスト次第の候補"
+      "note": "片道0.02%なら基準超え（4基準中3つ合格）だが片道0.04%で負け。執行コスト次第の候補",
+      "profit_factor": 1.164,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321×S&P500",
@@ -114,7 +129,9 @@
       "sharpe": 0.222,
       "passed": false,
       "verdict": "不採用",
-      "note": "不合格"
+      "note": "不合格",
+      "profit_factor": 1.027,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "個別株",
@@ -127,7 +144,9 @@
       "sharpe": 0.399,
       "passed": false,
       "verdict": "不採用",
-      "note": "最大DD−50%"
+      "note": "最大DD−50%",
+      "profit_factor": 1.074,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "個別株",
@@ -140,7 +159,9 @@
       "sharpe": -0.371,
       "passed": false,
       "verdict": "不採用",
-      "note": "年率−11%"
+      "note": "年率−11%",
+      "profit_factor": 0.943,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "個別株",
@@ -153,7 +174,9 @@
       "sharpe": 0.409,
       "passed": false,
       "verdict": "不採用",
-      "note": "前半ほぼ0%"
+      "note": "前半ほぼ0%",
+      "profit_factor": 1.099,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "個別株",
@@ -166,7 +189,9 @@
       "sharpe": 0.759,
       "passed": true,
       "verdict": "有望候補（要フォワード）",
-      "note": "全基準合格。ただし条件をずらすと上乗せは縮小、利益の55%が上位10%の取引"
+      "note": "全基準合格。ただし条件をずらすと上乗せは縮小、利益の55%が上位10%の取引",
+      "profit_factor": 1.538,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "個別株",
@@ -179,20 +204,24 @@
       "sharpe": 0.892,
       "passed": false,
       "verdict": "不採用",
-      "note": "前半+6.7%で1321（+8.0%）に負け"
+      "note": "前半+6.7%で1321（+8.0%）に負け",
+      "profit_factor": 2.361,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "個別株",
       "strategy": "X6_residual_momentum",
       "label": "残差モメンタム（月次）",
-      "cagr_pct": 6.5,
-      "first_half_cagr_pct": 1.55,
-      "second_half_cagr_pct": 11.49,
-      "max_dd_pct": -37.25,
-      "sharpe": 0.403,
+      "cagr_pct": 4.35,
+      "first_half_cagr_pct": -3.19,
+      "second_half_cagr_pct": 11.99,
+      "max_dd_pct": -37.28,
+      "sharpe": 0.307,
       "passed": false,
       "verdict": "不採用",
-      "note": "不合格"
+      "note": "準備期間不足を修正して再計算（前半−3.2%）",
+      "profit_factor": 1.196,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "1321",
@@ -205,7 +234,9 @@
       "sharpe": 0.259,
       "passed": false,
       "verdict": "不採用",
-      "note": "この期間は5〜10月も上昇しており、休むと大きく劣後"
+      "note": "この期間は5〜10月も上昇しており、休むと大きく劣後",
+      "profit_factor": 1.051,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321",
@@ -218,7 +249,9 @@
       "sharpe": 0.562,
       "passed": false,
       "verdict": "不採用",
-      "note": "常に1.5倍（+14.2%）より悪く、最大DD−47%。タイミングの価値なし"
+      "note": "常に1.5倍（+14.2%）より悪く、最大DD−47%。タイミングの価値なし",
+      "profit_factor": 1.103,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321",
@@ -231,7 +264,9 @@
       "sharpe": 0.319,
       "passed": false,
       "verdict": "不採用",
-      "note": "最大DD−60%"
+      "note": "最大DD−60%",
+      "profit_factor": 1.073,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "1321（対照）",
@@ -244,7 +279,9 @@
       "sharpe": 0.582,
       "passed": false,
       "verdict": "不採用",
-      "note": "年率は上回るが最大DD−44%で基準外。レバレッジは成績ではなくリスクを増やす"
+      "note": "年率は上回るが最大DD−44%で基準外。レバレッジは成績ではなくリスクを増やす",
+      "profit_factor": 1.092,
+      "profit_factor_basis": "daily"
     },
     {
       "group": "個別株・機械学習",
@@ -257,7 +294,9 @@
       "sharpe": 0.611,
       "passed": false,
       "verdict": "不採用",
-      "note": "年率+13.1%だが前半+6.3%で負け、コスト2倍で+8.5%。情報係数は年平均+0.02前後"
+      "note": "年率+13.1%だが前半+6.3%で負け、コスト2倍で+8.5%。情報係数は年平均+0.02前後",
+      "profit_factor": 1.181,
+      "profit_factor_basis": "trades"
     },
     {
       "group": "個別株・機械学習",
@@ -270,7 +309,9 @@
       "sharpe": 0.455,
       "passed": false,
       "verdict": "不採用",
-      "note": "前半−3.5%"
+      "note": "前半−3.5%",
+      "profit_factor": 1.493,
+      "profit_factor_basis": "trades"
     }
   ],
   "robustness_bnf": {

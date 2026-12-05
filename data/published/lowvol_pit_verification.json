@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T04:35:03.624951+00:00",
+  "generated_at": "2026-12-05T06:05:58.795413+00:00",
   "method": {
     "period": "2015-07-09〜2026-11-20",
     "oos_start": "2020-01-01",
@@ -63,6 +63,7 @@
       "avg_invested_pct": 64.2,
       "ex_top3_cagr_pct": 4.44,
       "top3_profit_share_pct": 27.9,
+      "profit_factor": 2.16,
       "yearly_return_pct": {
         "2015": -2.24,
         "2016": 0.13,
@@ -96,6 +97,7 @@
       "avg_invested_pct": 64.6,
       "ex_top3_cagr_pct": null,
       "top3_profit_share_pct": 27.4,
+      "profit_factor": 2.058,
       "yearly_return_pct": {
         "2015": -2.17,
         "2016": -0.28,
@@ -127,6 +129,7 @@
       "avg_invested_pct": 65.3,
       "ex_top3_cagr_pct": null,
       "top3_profit_share_pct": 26.8,
+      "profit_factor": 1.922,
       "yearly_return_pct": {
         "2015": -2.67,
         "2016": -1.16,
@@ -158,6 +161,7 @@
       "avg_invested_pct": 69.5,
       "ex_top3_cagr_pct": 4.57,
       "top3_profit_share_pct": 34.8,
+      "profit_factor": 2.334,
       "yearly_return_pct": {
         "2015": -4.19,
         "2016": -3.21,
@@ -191,6 +195,7 @@
       "avg_invested_pct": 69.2,
       "ex_top3_cagr_pct": null,
       "top3_profit_share_pct": 34.0,
+      "profit_factor": 2.275,
       "yearly_return_pct": {
         "2015": -4.07,
         "2016": -3.48,
@@ -222,6 +227,7 @@
       "avg_invested_pct": 69.7,
       "ex_top3_cagr_pct": null,
       "top3_profit_share_pct": 34.5,
+      "profit_factor": 2.168,
       "yearly_return_pct": {
         "2015": -4.47,
         "2016": -3.85,
@@ -253,6 +259,7 @@
       "avg_invested_pct": 100.0,
       "ex_top3_cagr_pct": null,
       "top3_profit_share_pct": null,
+      "profit_factor": null,
       "yearly_return_pct": {
         "2015": -3.8,
         "2016": -0.57,
@@ -284,6 +291,7 @@
       "avg_invested_pct": 100.0,
       "ex_top3_cagr_pct": null,
       "top3_profit_share_pct": null,
+      "profit_factor": null,
       "yearly_return_pct": {
         "2015": -3.74,
         "2016": -0.7,

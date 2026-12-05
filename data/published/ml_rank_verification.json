@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T05:46:49.385979+00:00",
+  "generated_at": "2026-12-05T06:05:09.020467+00:00",
   "method": {
     "period": "2015-07-09〜2026-11-20",
     "split": "2021-01-01",
@@ -70,7 +70,8 @@
       "first_half_cagr_pct": 7.99,
       "second_half_cagr_pct": 15.21,
       "first_half_sharpe": 0.482,
-      "second_half_sharpe": 0.763
+      "second_half_sharpe": 0.763,
+      "profit_factor_daily": 1.112
     },
     {
       "strategy": "M1_rank_5d",
@@ -83,7 +84,11 @@
       "second_half_cagr_pct": 19.87,
       "first_half_sharpe": 0.372,
       "second_half_sharpe": 0.828,
+      "profit_factor_daily": 1.117,
+      "profit_factor": 1.181,
       "trades": 2320,
+      "win_rate": 0.521,
+      "avg_win_loss_ratio": 1.087,
       "ex_top3_cagr_pct": 10.84
     },
     {
@@ -97,7 +102,11 @@
       "second_half_cagr_pct": 13.7,
       "first_half_sharpe": 0.253,
       "second_half_sharpe": 0.633,
-      "trades": 2320
+      "profit_factor_daily": 1.077,
+      "profit_factor": 1.117,
+      "trades": 2320,
+      "win_rate": 0.506,
+      "avg_win_loss_ratio": 1.092
     },
     {
       "strategy": "M2_rank_20d",
@@ -110,7 +119,11 @@
       "second_half_cagr_pct": 19.29,
       "first_half_sharpe": -0.067,
       "second_half_sharpe": 0.939,
+      "profit_factor_daily": 1.125,
+      "profit_factor": 1.493,
       "trades": 385,
+      "win_rate": 0.543,
+      "avg_win_loss_ratio": 1.257,
       "ex_top3_cagr_pct": 6.26
     },
     {
@@ -124,7 +137,11 @@
       "second_half_cagr_pct": 19.78,
       "first_half_sharpe": -0.096,
       "second_half_sharpe": 0.955,
-      "trades": 385
+      "profit_factor_daily": 1.123,
+      "profit_factor": 1.49,
+      "trades": 385,
+      "win_rate": 0.54,
+      "avg_win_loss_ratio": 1.268
     }
   ],
   "gates": {

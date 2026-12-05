@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T04:59:01.756379+00:00",
+  "generated_at": "2026-12-05T05:55:32.299090+00:00",
   "method": {
     "period": "2015-07-09〜2026-11-20",
     "split": "2021-01-01",
@@ -23,7 +23,8 @@
       "first_half_cagr_pct": 7.99,
       "second_half_cagr_pct": 15.21,
       "first_half_sharpe": 0.482,
-      "second_half_sharpe": 0.763
+      "second_half_sharpe": 0.763,
+      "profit_factor_daily": 1.112
     },
     {
       "strategy": "U1_ls",
@@ -36,6 +37,7 @@
       "second_half_cagr_pct": 4.56,
       "first_half_sharpe": 0.036,
       "second_half_sharpe": 0.41,
+      "profit_factor_daily": 1.036,
       "avg_abs_exposure": 0.5
     },
     {
@@ -49,6 +51,7 @@
       "second_half_cagr_pct": -5.18,
       "first_half_sharpe": -0.709,
       "second_half_sharpe": -0.341,
+      "profit_factor_daily": 0.884,
       "avg_abs_exposure": 0.5
     },
     {
@@ -62,6 +65,7 @@
       "second_half_cagr_pct": -22.02,
       "first_half_sharpe": -2.199,
       "second_half_sharpe": -1.842,
+      "profit_factor_daily": 0.647,
       "avg_abs_exposure": 0.5
     },
     {
@@ -75,6 +79,7 @@
       "second_half_cagr_pct": 3.02,
       "first_half_sharpe": -0.083,
       "second_half_sharpe": 0.367,
+      "profit_factor_daily": 1.032,
       "avg_abs_exposure": 0.226
     },
     {
@@ -88,6 +93,7 @@
       "second_half_cagr_pct": -1.51,
       "first_half_sharpe": -0.574,
       "second_half_sharpe": -0.115,
+      "profit_factor_daily": 0.893,
       "avg_abs_exposure": 0.226
     },
     {
@@ -101,6 +107,7 @@
       "second_half_cagr_pct": -9.97,
       "first_half_sharpe": -1.55,
       "second_half_sharpe": -1.077,
+      "profit_factor_daily": 0.662,
       "avg_abs_exposure": 0.226
     },
     {
@@ -114,6 +121,7 @@
       "second_half_cagr_pct": 17.95,
       "first_half_sharpe": 0.625,
       "second_half_sharpe": 0.94,
+      "profit_factor_daily": 1.164,
       "avg_abs_exposure": 0.726
     },
     {
@@ -127,6 +135,7 @@
       "second_half_cagr_pct": 11.88,
       "first_half_sharpe": 0.313,
       "second_half_sharpe": 0.674,
+      "profit_factor_daily": 1.098,
       "avg_abs_exposure": 0.726
     },
     {
@@ -140,6 +149,7 @@
       "second_half_cagr_pct": 0.65,
       "first_half_sharpe": -0.322,
       "second_half_sharpe": 0.134,
+      "profit_factor_daily": 0.962,
       "avg_abs_exposure": 0.726
     },
     {
@@ -153,6 +163,7 @@
       "second_half_cagr_pct": 5.96,
       "first_half_sharpe": 0.021,
       "second_half_sharpe": 0.399,
+      "profit_factor_daily": 1.027,
       "avg_abs_exposure": 0.764
     },
     {
@@ -166,6 +177,7 @@
       "second_half_cagr_pct": 0.66,
       "first_half_sharpe": -0.203,
       "second_half_sharpe": 0.134,
+      "profit_factor_daily": 0.975,
       "avg_abs_exposure": 0.764
     },
     {
@@ -179,6 +191,7 @@
       "second_half_cagr_pct": -9.15,
       "first_half_sharpe": -0.657,
       "second_half_sharpe": -0.407,
+      "profit_factor_daily": 0.882,
       "avg_abs_exposure": 0.764
     }
   ],
