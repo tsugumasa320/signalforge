@@ -48,6 +48,7 @@ uv run signalforge cohort run --strategies catalog:swing --cohorts prime
 uv run signalforge lab matrix --rules all --cohorts prime,standard,growth
 uv run signalforge paper diversified-run-all                      # TSE 分散フォワード（1口座）
 uv run signalforge ai brief                                       # スクリーニング/ペーパーをAI用パケット化
+uv run python scripts/verify_lowvol_pit.py                       # 低ボラ＋モメンタムの時点ユニバース再検証（docs/strategy_improvement_2026-12-05.md）
 uv run signalforge doctor
 uv run pytest
 ```
