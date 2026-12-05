@@ -32,6 +32,7 @@ ETF_NAMES = {
 }
 
 BENCHMARK_STRATEGIES = ("nikkei_hold", "topix_hold")
+_KIND_LABELS = {"duke": "DUKE", "bb": "BB＋RSI", "bnf": "BNF深い乖離"}
 
 # Annualised Sharpe from a handful of sessions is noise (e.g. 11.3 after 9 days).
 # Keep computing it, but only display it once there are this many daily returns.
@@ -45,6 +46,7 @@ STRATEGY_COLORS: dict[str, str] = {
     "duke_stage2": "#38bdf8",
     "bb_rsi_120": "#a855f7",
     "rsi_recovery_120": "#f472b6",
+    "bnf_deep_kairi_20": "#ef4444",
     "duke_bull_bb_bear": "#22c55e",
     "duke_bull_bb_bear_sma150": "#14b8a6",
     "duke_bull_bb_bear_sma250": "#f59e0b",
@@ -945,7 +947,7 @@ def export_forward_pages(out: Path) -> None:
         fills = "".join(
             f"<tr><td>{escape(f['date'])}</td>"
             f"<td>{yahoo_jp_anchor(f['ticker'], label=_holding_label(f['ticker'], ticker_names))}</td>"
-            f"<td>{'DUKE' if f.get('strategy_kind') == 'duke' else 'BB＋RSI' if f.get('strategy_kind') == 'bb' else '—'}</td>"
+            f"<td>{_KIND_LABELS.get(str(f.get('strategy_kind')), '—')}</td>"
             f"<td>{'買い' if f['side'] == 'buy' else '売り'}</td>"
             f"<td>{f['shares']:,.0f}</td><td>{f['price']:,.2f}</td><td>{f['fee']:,.2f}</td>"
             f"{_fill_pnl_cell(f)}</tr>"
@@ -962,7 +964,7 @@ def export_forward_pages(out: Path) -> None:
         held = (
             "".join(
                 f"<li>{yahoo_jp_anchor(t, label=_holding_label(t, ticker_names))}："
-                f"{'DUKE' if p.get('kind') == 'duke' else 'BB＋RSI' if p.get('kind') == 'bb' else ''} "
+                f"{_KIND_LABELS.get(str(p.get('kind')), '')} "
                 f"{p['shares']:,.0f}株／口・評価単価 {p['mark']:,.2f}円</li>"
                 for t, p in b["positions"].items()
             )
@@ -972,7 +974,18 @@ def export_forward_pages(out: Path) -> None:
             f"<li>{escape(i['date'])} {escape(i['ticker'])}：{escape(i['reason'])}</li>"
             for i in b["issues"]
         )
-        if b["strategy"] in REGIME_SWITCHES:
+        if b["strategy"] == "bnf_deep_kairi_20":
+            duke_rule = (
+                "国内普通株のうち、直近の月末時点で過去20営業日の売買代金平均が上位300の銘柄を対象にします。"
+                "終値が25日移動平均（当日を含む）の80%以下、つまり乖離率−20%以下になった銘柄を、乖離が深い順に翌営業日の寄りで買います。"
+                "最大5銘柄・1銘柄20%・100株単位で、業種の上限と損切りはありません。"
+            )
+            reversion_rule = (
+                "終値が25日移動平均以上に戻ったら翌寄りで売却し、戻らなくても保有10取引日で翌寄りに売却します。"
+                "2026-12-05の事前登録一括検証（docs/strategy_batch_2026-12-05.md）で全基準を満たした唯一の案を、ルールを凍結して登録したものです。"
+                "研究の検証では10日目の引けで売っていたため、ここでは半日遅く売る点だけが異なります。"
+            )
+        elif b["strategy"] in REGIME_SWITCHES:
             market_sma = REGIME_SWITCHES[b["strategy"]]
             duke_rule = (
                 f"日経225 ETFが{market_sma}日線より上のときだけ、DUKE第2ステージで買います。"

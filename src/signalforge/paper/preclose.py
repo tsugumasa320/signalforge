@@ -29,6 +29,7 @@ from signalforge.paper.forward_test import (
     good_bar,
     market_regime,
     strategy_candidates,
+    exit_signals,
 )
 from signalforge.report.yahoo_jp import yahoo_jp_url
 
@@ -54,6 +55,7 @@ KIND_GROUP_LABELS: dict[str, str] = {
     "duke": "DUKE 第2ステージ",
     "bb": "BB下限＋RSI",
     "rsi": "200日線上のRSI回復",
+    "bnf": "BNF型 深い乖離（25日線−20%以下）",
 }
 
 STRATEGY_SHORT_LABELS: dict[str, str] = {
@@ -63,6 +65,7 @@ STRATEGY_SHORT_LABELS: dict[str, str] = {
     "duke_bull_bb_bear": "SMA200切替",
     "duke_bull_bb_bear_sma150": "SMA150切替",
     "duke_bull_bb_bear_sma250": "SMA250切替",
+    "bnf_deep_kairi_20": "BNF深い乖離",
 }
 
 
@@ -214,6 +217,8 @@ def merge_intraday_frame(
 
 
 def _estimate_stop_from_candidate(kind: str, price: float, cand: dict[str, Any]) -> float | None:
+    if kind == "bnf":
+        return None  # no stop; exits on SMA25 recovery or after 10 sessions
     if kind == "duke":
         box = cand.get("box")
         return max(price * 0.9, float(box)) if box is not None else price * 0.9
@@ -316,6 +321,7 @@ def _simulate_book_sells(
             coverage=cov,
             plan=(day == target_day),
             regime=day_regime,
+            exit_flags=exit_signals(key, frames, book["positions"], day) if day == target_day else None,
         )
         if book["issues"]:
             break
@@ -407,8 +413,8 @@ def simulate_preclose(
     )
     book_map = books or {}
 
-    grouped_cands: dict[str, dict[str, dict[str, Any]]] = {"duke": {}, "bb": {}, "rsi": {}}
-    grouped_strats: dict[str, list[str]] = {"duke": [], "bb": [], "rsi": []}
+    grouped_cands: dict[str, dict[str, dict[str, Any]]] = {"duke": {}, "bb": {}, "rsi": {}, "bnf": {}}
+    grouped_strats: dict[str, list[str]] = {"duke": [], "bb": [], "rsi": [], "bnf": []}
     sell_dedup: dict[tuple[str, str], dict[str, Any]] = {}
     strategy_results: list[dict[str, Any]] = []
 
@@ -453,7 +459,7 @@ def simulate_preclose(
         )
 
     signal_groups: list[dict[str, Any]] = []
-    for kind in ("duke", "bb", "rsi"):
+    for kind in ("duke", "bb", "rsi", "bnf"):
         items = sorted(
             grouped_cands[kind].values(),
             key=lambda x: (-x["turnover"], x["ticker"]),
