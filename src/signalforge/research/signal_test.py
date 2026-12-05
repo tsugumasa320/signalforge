@@ -460,3 +460,59 @@ def run_open_close(strategy: str, m: Mats, mask: np.ndarray, *, start_i: int, sl
         trades.append({"ticker_i": int(j), "entry_i": int(i), "exit_i": int(i + lag), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL})
     trades.sort(key=lambda t: (t["exit_i"], t["ticker_i"]))
     return trades, sret, cnt
+
+
+# --- ロバスト性チェック用：条件をずらせる版（基本設定は上の戦略と同じ結果になる） ---
+BNF_GRID = [(k, h, s) for k in (0.15, 0.20, 0.25, 0.30) for h in (5, 10, 20) for s in (10, 25)]
+BNF_BASE = (0.20, 10, 25)
+DUKE_GRID = [(w, st_, e) for w in (250, 500, 750, 1000) for st_ in (0.08, 0.10, 0.15) for e in (25, 50, 75)]
+DUKE_BASE = (750, 0.10, 50)
+CO_GRID = [(r, p, vm) for r in (0.02, 0.03, 0.04) for p in (0.8, 0.9, 0.95) for vm in (1.5, 2.0, 3.0)]
+CO_BASE = (0.03, 0.9, 2.0)
+
+
+def bnf_param(m: Mats, mask: np.ndarray, params: tuple) -> tuple[np.ndarray, np.ndarray, int, None]:
+    kairi, hold, sma_w = params
+    sma25 = roll(m.c, 25)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        e = _b(m.c / sma25 - 1 <= -kairi) & mask & ~glitch(m)
+        x = _b(m.c >= (sma25 if sma_w == 25 else roll(m.c, sma_w)))
+    return e, x, hold, None
+
+
+def duke_param(m: Mats, mask: np.ndarray, params: tuple) -> tuple[np.ndarray, np.ndarray, int, float]:
+    window, stop, exit_w = params
+    c, o, h = m.c, m.o, m.h
+    with np.errstate(invalid="ignore", divide="ignore"):
+        e = _b(c > shift(roll(c, window, "max", minp=int(window * 0.8)), 1)) & mask & ~glitch(m)
+        gap = _b(o > shift(h, 1))
+        sanku = gap & _b(shift(gap.astype(np.float32), 1)) & _b(shift(gap.astype(np.float32), 2))
+        x = _b(c < roll(c, exit_w)) | sanku
+    return e, x, 250, stop
+
+
+def co_mask(m: Mats, mask: np.ndarray, params: tuple) -> np.ndarray:
+    r_thr, pos_thr, vm = params
+    c, h, l, v = m.c, m.h, m.l, m.v
+    with np.errstate(invalid="ignore", divide="ignore"):
+        pos = (c - l) / (h - l)
+        sig = _b((c / shift(c, 1) - 1 >= r_thr) & (pos >= pos_thr) & (v >= vm * shift(roll(v, 20), 1)))
+    return sig & mask & _b(h > l) & ~glitch(m)
+
+
+def run_close_to_open(m: Mats, sig: np.ndarray, *, start_i: int, slippage: float) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+    """引けで買って翌日の寄りで売る（COSTRONG と同じ約定）。"""
+    o, c = m.o, m.c
+    n = len(m.cal)
+    sret, cnt = np.zeros(n), np.zeros(n)
+    trades: list[dict[str, Any]] = []
+    rows, cols = np.where(sig[start_i:-1])
+    for i, j in zip(rows + start_i, cols, strict=True):
+        a, b = c[i, j], o[i + 1, j]
+        if not (math.isfinite(a) and math.isfinite(b) and a > 0 and b > 0):
+            continue
+        r = float(b) * (1 - slippage) / (float(a) * (1 + slippage)) - 1
+        sret[i + 1] += r
+        cnt[i + 1] += 1
+        trades.append({"ticker_i": int(j), "entry_i": int(i), "exit_i": int(i + 1), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL})
+    return trades, sret, cnt

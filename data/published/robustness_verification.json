@@ -1,0 +1,1880 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-05T08:43:36+00:00",
+ "n_trials": 372,
+ "criteria": {
+  "pbo": {
+   "label": "① 過剰最適化の確率（PBO）",
+   "threshold": 0.5
+  },
+  "dsr": {
+   "label": "② 試行回数で割り引いたSharpe（DSR）",
+   "threshold": 0.95
+  },
+  "breakeven_cost": {
+   "label": "③ 損益分岐コスト（片道）",
+   "threshold": 0.003
+  }
+ },
+ "doc": "ロバスト性（頑健性）の評価基準（2026-12-05 制定、結果を見る前に固定）。3項目すべて満たしたら「ロバスト」。\n\n① 過剰最適化の確率 PBO < 0.5\n   Bailey, Borwein, López de Prado, Zhu (2017) \"The Probability of Backtest Overfitting\",\n   Journal of Computational Finance 20(4)。条件をずらした全組み合わせの日次損益を16ブロックに分け、\n   半分の期間で一番良かった組み合わせが、残り半分の期間で中央値以下になる割合（CSCV）。\n   0.5 はでたらめに選んだのと同じで、それ以上なら「選んだ設定は選ばなかった設定より悪くなりやすい」＝過去に合わせすぎ。\n② 試行回数で割り引いたシャープレシオ DSR ≥ 0.95\n   Bailey & López de Prado (2014) \"The Deflated Sharpe Ratio\", Journal of Portfolio Management 40(5)。\n   これまでに試した戦略の数（N）と、損益の歪み・裾の厚さを考えても「本当のSharpeが0より大きい」確率。\n   0.95 は通常の統計の信頼度。N は記録している試行の総数（多めに数える）。\n③ 損益分岐コスト ≥ 片道0.3%\n   期待値が0になる片道コスト。これは文献の基準ではなく、実際の売買コストの見積もり\n   （小型株で1回100万円を売買すると片道0.2〜0.3%程度は値段が動きうる）。\n\n条件をずらした成績の表（台地か山か）は、判定には使わず説明として載せる。\n",
+ "targets": {
+  "bnf": {
+   "name": "BNF型（25日線乖離で逆張り）",
+   "style": "逆張り",
+   "grid_universe": "売買代金上位300",
+   "axes": [
+    "乖離",
+    "最大保有日数",
+    "売りの基準線"
+   ],
+   "base_label": "乖離−20%・最大10日・25日線で売り",
+   "evaluation": {
+    "values": {
+     "pbo": 0.729,
+     "dsr": 0.0,
+     "breakeven_cost": 0.02045
+    },
+    "checks": {
+     "pbo": false,
+     "dsr": false,
+     "breakeven_cost": true
+    },
+    "robust": false,
+    "thresholds": {
+     "pbo": 0.5,
+     "dsr": 0.95,
+     "breakeven_cost": 0.003
+    },
+    "pbo_detail": {
+     "pbo": 0.729,
+     "prob_loss": 0.001,
+     "combinations": 12870,
+     "median_logit": -0.575
+    },
+    "dsr_detail": {
+     "dsr": 0.0,
+     "sharpe_daily": 0.0403,
+     "sharpe_annual": 0.639,
+     "sr0_annual": 2.687,
+     "skew": 11.17,
+     "kurtosis": 258.79,
+     "n_trials": 372,
+     "days": 2797
+    }
+   },
+   "descriptive": {
+    "grid_size": 24,
+    "share_positive_2x_both_halves": 1.0,
+    "median_expectancy": 0.04264,
+    "best_expectancy": 0.07998,
+    "base_expectancy": 0.04153,
+    "ex_top1pct_expectancy": 0.03556
+   },
+   "grid": [
+    {
+     "params": [
+      0.15,
+      5,
+      10
+     ],
+     "label": "乖離−15%・最大5日・10日線で売り",
+     "is_base": false,
+     "trades": 4825,
+     "win_rate": 0.5872,
+     "expectancy": 0.01649,
+     "h1": 0.01247,
+     "h2": 0.02033,
+     "profit_factor": 1.516,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.15,
+      5,
+      25
+     ],
+     "label": "乖離−15%・最大5日・25日線で売り",
+     "is_base": false,
+     "trades": 4679,
+     "win_rate": 0.5529,
+     "expectancy": 0.01714,
+     "h1": 0.0146,
+     "h2": 0.01957,
+     "profit_factor": 1.497,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.15,
+      10,
+      10
+     ],
+     "label": "乖離−15%・最大10日・10日線で売り",
+     "is_base": false,
+     "trades": 3903,
+     "win_rate": 0.6536,
+     "expectancy": 0.02199,
+     "h1": 0.01883,
+     "h2": 0.02497,
+     "profit_factor": 1.684,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.15,
+      10,
+      25
+     ],
+     "label": "乖離−15%・最大10日・25日線で売り",
+     "is_base": false,
+     "trades": 3628,
+     "win_rate": 0.5736,
+     "expectancy": 0.02478,
+     "h1": 0.02304,
+     "h2": 0.02647,
+     "profit_factor": 1.603,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.15,
+      20,
+      10
+     ],
+     "label": "乖離−15%・最大20日・10日線で売り",
+     "is_base": false,
+     "trades": 3518,
+     "win_rate": 0.6708,
+     "expectancy": 0.02553,
+     "h1": 0.02122,
+     "h2": 0.02967,
+     "profit_factor": 1.875,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.15,
+      20,
+      25
+     ],
+     "label": "乖離−15%・最大20日・25日線で売り",
+     "is_base": false,
+     "trades": 3000,
+     "win_rate": 0.65,
+     "expectancy": 0.03495,
+     "h1": 0.02936,
+     "h2": 0.04056,
+     "profit_factor": 1.766,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.2,
+      5,
+      10
+     ],
+     "label": "乖離−20%・最大5日・10日線で売り",
+     "is_base": false,
+     "trades": 2148,
+     "win_rate": 0.5954,
+     "expectancy": 0.02662,
+     "h1": 0.02025,
+     "h2": 0.0322,
+     "profit_factor": 1.762,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.2,
+      5,
+      25
+     ],
+     "label": "乖離−20%・最大5日・25日線で売り",
+     "is_base": false,
+     "trades": 2084,
+     "win_rate": 0.5638,
+     "expectancy": 0.02636,
+     "h1": 0.02138,
+     "h2": 0.03073,
+     "profit_factor": 1.698,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.2,
+      10,
+      10
+     ],
+     "label": "乖離−20%・最大10日・10日線で売り",
+     "is_base": false,
+     "trades": 1765,
+     "win_rate": 0.6725,
+     "expectancy": 0.03737,
+     "h1": 0.03382,
+     "h2": 0.04039,
+     "profit_factor": 2.08,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.2,
+      10,
+      25
+     ],
+     "label": "乖離−20%・最大10日・25日線で売り",
+     "is_base": true,
+     "trades": 1654,
+     "win_rate": 0.607,
+     "expectancy": 0.04153,
+     "h1": 0.03993,
+     "h2": 0.04292,
+     "profit_factor": 1.95,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.2,
+      20,
+      10
+     ],
+     "label": "乖離−20%・最大20日・10日線で売り",
+     "is_base": false,
+     "trades": 1611,
+     "win_rate": 0.7039,
+     "expectancy": 0.04375,
+     "h1": 0.03921,
+     "h2": 0.04777,
+     "profit_factor": 2.421,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.2,
+      20,
+      25
+     ],
+     "label": "乖離−20%・最大20日・25日線で売り",
+     "is_base": false,
+     "trades": 1414,
+     "win_rate": 0.6683,
+     "expectancy": 0.05758,
+     "h1": 0.05122,
+     "h2": 0.06345,
+     "profit_factor": 2.213,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.25,
+      5,
+      10
+     ],
+     "label": "乖離−25%・最大5日・10日線で売り",
+     "is_base": false,
+     "trades": 1025,
+     "win_rate": 0.5961,
+     "expectancy": 0.03967,
+     "h1": 0.02589,
+     "h2": 0.05106,
+     "profit_factor": 2.076,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.25,
+      5,
+      25
+     ],
+     "label": "乖離−25%・最大5日・25日線で売り",
+     "is_base": false,
+     "trades": 1001,
+     "win_rate": 0.5724,
+     "expectancy": 0.04125,
+     "h1": 0.02758,
+     "h2": 0.05237,
+     "profit_factor": 2.054,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.25,
+      10,
+      10
+     ],
+     "label": "乖離−25%・最大10日・10日線で売り",
+     "is_base": false,
+     "trades": 852,
+     "win_rate": 0.6819,
+     "expectancy": 0.05636,
+     "h1": 0.05283,
+     "h2": 0.05929,
+     "profit_factor": 2.478,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.25,
+      10,
+      25
+     ],
+     "label": "乖離−25%・最大10日・25日線で売り",
+     "is_base": false,
+     "trades": 817,
+     "win_rate": 0.6034,
+     "expectancy": 0.05319,
+     "h1": 0.04855,
+     "h2": 0.05702,
+     "profit_factor": 2.116,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.25,
+      20,
+      10
+     ],
+     "label": "乖離−25%・最大20日・10日線で売り",
+     "is_base": false,
+     "trades": 777,
+     "win_rate": 0.704,
+     "expectancy": 0.06246,
+     "h1": 0.0545,
+     "h2": 0.06951,
+     "profit_factor": 2.798,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.25,
+      20,
+      25
+     ],
+     "label": "乖離−25%・最大20日・25日線で売り",
+     "is_base": false,
+     "trades": 705,
+     "win_rate": 0.6652,
+     "expectancy": 0.07394,
+     "h1": 0.06404,
+     "h2": 0.08295,
+     "profit_factor": 2.375,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.3,
+      5,
+      10
+     ],
+     "label": "乖離−30%・最大5日・10日線で売り",
+     "is_base": false,
+     "trades": 516,
+     "win_rate": 0.6221,
+     "expectancy": 0.04875,
+     "h1": 0.04277,
+     "h2": 0.05329,
+     "profit_factor": 2.177,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.3,
+      5,
+      25
+     ],
+     "label": "乖離−30%・最大5日・25日線で売り",
+     "is_base": false,
+     "trades": 504,
+     "win_rate": 0.5992,
+     "expectancy": 0.05166,
+     "h1": 0.04795,
+     "h2": 0.05446,
+     "profit_factor": 2.212,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.3,
+      10,
+      10
+     ],
+     "label": "乖離−30%・最大10日・10日線で売り",
+     "is_base": false,
+     "trades": 429,
+     "win_rate": 0.6457,
+     "expectancy": 0.06702,
+     "h1": 0.07122,
+     "h2": 0.06363,
+     "profit_factor": 2.635,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.3,
+      10,
+      25
+     ],
+     "label": "乖離−30%・最大10日・25日線で売り",
+     "is_base": false,
+     "trades": 414,
+     "win_rate": 0.5821,
+     "expectancy": 0.06258,
+     "h1": 0.05761,
+     "h2": 0.06663,
+     "profit_factor": 2.292,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.3,
+      20,
+      10
+     ],
+     "label": "乖離−30%・最大20日・10日線で売り",
+     "is_base": false,
+     "trades": 393,
+     "win_rate": 0.6743,
+     "expectancy": 0.07164,
+     "h1": 0.07342,
+     "h2": 0.07011,
+     "profit_factor": 2.818,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.3,
+      20,
+      25
+     ],
+     "label": "乖離−30%・最大20日・25日線で売り",
+     "is_base": false,
+     "trades": 357,
+     "win_rate": 0.619,
+     "expectancy": 0.07998,
+     "h1": 0.08342,
+     "h2": 0.07674,
+     "profit_factor": 2.287,
+     "ok_2x_both_halves": true
+    }
+   ],
+   "years": [
+    {
+     "year": 2015,
+     "trades": 49,
+     "expectancy_pct": 0.03254
+    },
+    {
+     "year": 2016,
+     "trades": 177,
+     "expectancy_pct": 0.03403
+    },
+    {
+     "year": 2017,
+     "trades": 46,
+     "expectancy_pct": 0.01682
+    },
+    {
+     "year": 2018,
+     "trades": 105,
+     "expectancy_pct": 0.03825
+    },
+    {
+     "year": 2019,
+     "trades": 72,
+     "expectancy_pct": 0.04453
+    },
+    {
+     "year": 2020,
+     "trades": 320,
+     "expectancy_pct": 0.04717
+    },
+    {
+     "year": 2021,
+     "trades": 80,
+     "expectancy_pct": -0.01098
+    },
+    {
+     "year": 2022,
+     "trades": 144,
+     "expectancy_pct": 0.00023
+    },
+    {
+     "year": 2023,
+     "trades": 76,
+     "expectancy_pct": 0.01772
+    },
+    {
+     "year": 2024,
+     "trades": 212,
+     "expectancy_pct": 0.08062
+    },
+    {
+     "year": 2025,
+     "trades": 171,
+     "expectancy_pct": 0.05173
+    },
+    {
+     "year": 2026,
+     "trades": 202,
+     "expectancy_pct": 0.05713
+    }
+   ],
+   "universes": {
+    "売買代金上位300": {
+     "expectancy": 0.04153,
+     "h1": 0.03993,
+     "h2": 0.04292,
+     "ok_2x_both_halves": true
+    },
+    "上位1000": {
+     "expectancy": 0.03992,
+     "h1": 0.04009,
+     "h2": 0.03972,
+     "ok_2x_both_halves": true
+    },
+    "上位301〜1000（中小型）": {
+     "expectancy": 0.03848,
+     "h1": 0.03877,
+     "h2": 0.03811,
+     "ok_2x_both_halves": true
+    },
+    "売買代金1億円以上": {
+     "expectancy": 0.04158,
+     "h1": 0.03932,
+     "h2": 0.04394,
+     "ok_2x_both_halves": true
+    },
+    "1000万円以上（ほぼ全銘柄）": {
+     "expectancy": 0.04976,
+     "h1": 0.04325,
+     "h2": 0.05755,
+     "ok_2x_both_halves": true
+    },
+    "1001位以下・1000万円以上（小型株）": {
+     "expectancy": 0.05662,
+     "h1": 0.04323,
+     "h2": 0.07332,
+     "ok_2x_both_halves": true
+    }
+   }
+  },
+  "duke": {
+   "name": "DUKE型（3年来高値ブレイク）",
+   "style": "順張り",
+   "grid_universe": "1001位以下・1000万円以上（小型株）",
+   "axes": [
+    "高値の期間",
+    "損切り",
+    "売りの基準線"
+   ],
+   "base_label": "750日高値・損切り−10%・50日線割れで売り",
+   "evaluation": {
+    "values": {
+     "pbo": 0.255,
+     "dsr": 0.0,
+     "breakeven_cost": 0.00894
+    },
+    "checks": {
+     "pbo": true,
+     "dsr": false,
+     "breakeven_cost": true
+    },
+    "robust": false,
+    "thresholds": {
+     "pbo": 0.5,
+     "dsr": 0.95,
+     "breakeven_cost": 0.003
+    },
+    "pbo_detail": {
+     "pbo": 0.255,
+     "prob_loss": 0.008,
+     "combinations": 12870,
+     "median_logit": 0.86
+    },
+    "dsr_detail": {
+     "dsr": 0.0,
+     "sharpe_daily": 0.044,
+     "sharpe_annual": 0.699,
+     "sr0_annual": 2.687,
+     "skew": -2.64,
+     "kurtosis": 52.88,
+     "n_trials": 372,
+     "days": 2797
+    }
+   },
+   "descriptive": {
+    "grid_size": 36,
+    "share_positive_2x_both_halves": 1.0,
+    "median_expectancy": 0.01755,
+    "best_expectancy": 0.03017,
+    "base_expectancy": 0.01826,
+    "ex_top1pct_expectancy": 0.00724
+   },
+   "grid": [
+    {
+     "params": [
+      250,
+      0.08,
+      25
+     ],
+     "label": "250日高値・損切り−8%・25日線割れで売り",
+     "is_base": false,
+     "trades": 27190,
+     "win_rate": 0.3788,
+     "expectancy": 0.00776,
+     "h1": 0.01097,
+     "h2": 0.00601,
+     "profit_factor": 1.235,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.08,
+      50
+     ],
+     "label": "250日高値・損切り−8%・50日線割れで売り",
+     "is_base": false,
+     "trades": 22440,
+     "win_rate": 0.3809,
+     "expectancy": 0.0147,
+     "h1": 0.01684,
+     "h2": 0.0135,
+     "profit_factor": 1.359,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.08,
+      75
+     ],
+     "label": "250日高値・損切り−8%・75日線割れで売り",
+     "is_base": false,
+     "trades": 20447,
+     "win_rate": 0.3778,
+     "expectancy": 0.01941,
+     "h1": 0.02197,
+     "h2": 0.01796,
+     "profit_factor": 1.424,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.1,
+      25
+     ],
+     "label": "250日高値・損切り−10%・25日線割れで売り",
+     "is_base": false,
+     "trades": 26974,
+     "win_rate": 0.3835,
+     "expectancy": 0.00816,
+     "h1": 0.01168,
+     "h2": 0.00624,
+     "profit_factor": 1.245,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.1,
+      50
+     ],
+     "label": "250日高値・損切り−10%・50日線割れで売り",
+     "is_base": false,
+     "trades": 22066,
+     "win_rate": 0.3904,
+     "expectancy": 0.01549,
+     "h1": 0.01803,
+     "h2": 0.01407,
+     "profit_factor": 1.37,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.1,
+      75
+     ],
+     "label": "250日高値・損切り−10%・75日線割れで売り",
+     "is_base": false,
+     "trades": 19949,
+     "win_rate": 0.3918,
+     "expectancy": 0.02052,
+     "h1": 0.02342,
+     "h2": 0.01888,
+     "profit_factor": 1.433,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.15,
+      25
+     ],
+     "label": "250日高値・損切り−15%・25日線割れで売り",
+     "is_base": false,
+     "trades": 26810,
+     "win_rate": 0.3876,
+     "expectancy": 0.00849,
+     "h1": 0.01206,
+     "h2": 0.00655,
+     "profit_factor": 1.252,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.15,
+      50
+     ],
+     "label": "250日高値・損切り−15%・50日線割れで売り",
+     "is_base": false,
+     "trades": 21761,
+     "win_rate": 0.3994,
+     "expectancy": 0.01625,
+     "h1": 0.01877,
+     "h2": 0.01485,
+     "profit_factor": 1.378,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      250,
+      0.15,
+      75
+     ],
+     "label": "250日高値・損切り−15%・75日線割れで売り",
+     "is_base": false,
+     "trades": 19489,
+     "win_rate": 0.4074,
+     "expectancy": 0.02229,
+     "h1": 0.02516,
+     "h2": 0.02066,
+     "profit_factor": 1.454,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.08,
+      25
+     ],
+     "label": "500日高値・損切り−8%・25日線割れで売り",
+     "is_base": false,
+     "trades": 19660,
+     "win_rate": 0.3832,
+     "expectancy": 0.00858,
+     "h1": 0.01154,
+     "h2": 0.00708,
+     "profit_factor": 1.261,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.08,
+      50
+     ],
+     "label": "500日高値・損切り−8%・50日線割れで売り",
+     "is_base": false,
+     "trades": 16215,
+     "win_rate": 0.3855,
+     "expectancy": 0.01573,
+     "h1": 0.0171,
+     "h2": 0.015,
+     "profit_factor": 1.382,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.08,
+      75
+     ],
+     "label": "500日高値・損切り−8%・75日線割れで売り",
+     "is_base": false,
+     "trades": 14806,
+     "win_rate": 0.3831,
+     "expectancy": 0.02076,
+     "h1": 0.02304,
+     "h2": 0.01954,
+     "profit_factor": 1.45,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.1,
+      25
+     ],
+     "label": "500日高値・損切り−10%・25日線割れで売り",
+     "is_base": false,
+     "trades": 19510,
+     "win_rate": 0.3879,
+     "expectancy": 0.0091,
+     "h1": 0.01258,
+     "h2": 0.00733,
+     "profit_factor": 1.275,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.1,
+      50
+     ],
+     "label": "500日高値・損切り−10%・50日線割れで売り",
+     "is_base": false,
+     "trades": 15945,
+     "win_rate": 0.3953,
+     "expectancy": 0.01664,
+     "h1": 0.01852,
+     "h2": 0.01565,
+     "profit_factor": 1.396,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.1,
+      75
+     ],
+     "label": "500日高値・損切り−10%・75日線割れで売り",
+     "is_base": false,
+     "trades": 14439,
+     "win_rate": 0.3976,
+     "expectancy": 0.02198,
+     "h1": 0.02458,
+     "h2": 0.02059,
+     "profit_factor": 1.461,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.15,
+      25
+     ],
+     "label": "500日高値・損切り−15%・25日線割れで売り",
+     "is_base": false,
+     "trades": 19380,
+     "win_rate": 0.392,
+     "expectancy": 0.00952,
+     "h1": 0.01307,
+     "h2": 0.00773,
+     "profit_factor": 1.285,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.15,
+      50
+     ],
+     "label": "500日高値・損切り−15%・50日線割れで売り",
+     "is_base": false,
+     "trades": 15704,
+     "win_rate": 0.405,
+     "expectancy": 0.01757,
+     "h1": 0.01993,
+     "h2": 0.01634,
+     "profit_factor": 1.409,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      500,
+      0.15,
+      75
+     ],
+     "label": "500日高値・損切り−15%・75日線割れで売り",
+     "is_base": false,
+     "trades": 14077,
+     "win_rate": 0.4142,
+     "expectancy": 0.02418,
+     "h1": 0.02776,
+     "h2": 0.02228,
+     "profit_factor": 1.491,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.08,
+      25
+     ],
+     "label": "750日高値・損切り−8%・25日線割れで売り",
+     "is_base": false,
+     "trades": 16422,
+     "win_rate": 0.3892,
+     "expectancy": 0.0096,
+     "h1": 0.01106,
+     "h2": 0.00885,
+     "profit_factor": 1.297,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.08,
+      50
+     ],
+     "label": "750日高値・損切り−8%・50日線割れで売り",
+     "is_base": false,
+     "trades": 13485,
+     "win_rate": 0.3941,
+     "expectancy": 0.01753,
+     "h1": 0.01728,
+     "h2": 0.01765,
+     "profit_factor": 1.431,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.08,
+      75
+     ],
+     "label": "750日高値・損切り−8%・75日線割れで売り",
+     "is_base": false,
+     "trades": 12312,
+     "win_rate": 0.3928,
+     "expectancy": 0.02287,
+     "h1": 0.02328,
+     "h2": 0.02265,
+     "profit_factor": 1.503,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.1,
+      25
+     ],
+     "label": "750日高値・損切り−10%・25日線割れで売り",
+     "is_base": false,
+     "trades": 16307,
+     "win_rate": 0.3935,
+     "expectancy": 0.01001,
+     "h1": 0.01194,
+     "h2": 0.00903,
+     "profit_factor": 1.308,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.1,
+      50
+     ],
+     "label": "750日高値・損切り−10%・50日線割れで売り",
+     "is_base": true,
+     "trades": 13274,
+     "win_rate": 0.4033,
+     "expectancy": 0.01826,
+     "h1": 0.01847,
+     "h2": 0.01815,
+     "profit_factor": 1.439,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.1,
+      75
+     ],
+     "label": "750日高値・損切り−10%・75日線割れで売り",
+     "is_base": false,
+     "trades": 12018,
+     "win_rate": 0.4071,
+     "expectancy": 0.02412,
+     "h1": 0.02481,
+     "h2": 0.02375,
+     "profit_factor": 1.513,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.15,
+      25
+     ],
+     "label": "750日高値・損切り−15%・25日線割れで売り",
+     "is_base": false,
+     "trades": 16200,
+     "win_rate": 0.3976,
+     "expectancy": 0.01054,
+     "h1": 0.01255,
+     "h2": 0.00952,
+     "profit_factor": 1.322,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.15,
+      50
+     ],
+     "label": "750日高値・損切り−15%・50日線割れで売り",
+     "is_base": false,
+     "trades": 13083,
+     "win_rate": 0.4131,
+     "expectancy": 0.01936,
+     "h1": 0.02014,
+     "h2": 0.01894,
+     "profit_factor": 1.457,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      750,
+      0.15,
+      75
+     ],
+     "label": "750日高値・損切り−15%・75日線割れで売り",
+     "is_base": false,
+     "trades": 11728,
+     "win_rate": 0.4233,
+     "expectancy": 0.02654,
+     "h1": 0.02859,
+     "h2": 0.02543,
+     "profit_factor": 1.547,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.08,
+      25
+     ],
+     "label": "1000日高値・損切り−8%・25日線割れで売り",
+     "is_base": false,
+     "trades": 14263,
+     "win_rate": 0.3963,
+     "expectancy": 0.01169,
+     "h1": 0.01461,
+     "h2": 0.01021,
+     "profit_factor": 1.373,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.08,
+      50
+     ],
+     "label": "1000日高値・損切り−8%・50日線割れで売り",
+     "is_base": false,
+     "trades": 11610,
+     "win_rate": 0.4054,
+     "expectancy": 0.02082,
+     "h1": 0.0231,
+     "h2": 0.01963,
+     "profit_factor": 1.53,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.08,
+      75
+     ],
+     "label": "1000日高値・損切り−8%・75日線割れで売り",
+     "is_base": false,
+     "trades": 10565,
+     "win_rate": 0.4033,
+     "expectancy": 0.02626,
+     "h1": 0.02957,
+     "h2": 0.02449,
+     "profit_factor": 1.598,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.1,
+      25
+     ],
+     "label": "1000日高値・損切り−10%・25日線割れで売り",
+     "is_base": false,
+     "trades": 14163,
+     "win_rate": 0.4008,
+     "expectancy": 0.01227,
+     "h1": 0.01572,
+     "h2": 0.01054,
+     "profit_factor": 1.39,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.1,
+      50
+     ],
+     "label": "1000日高値・損切り−10%・50日線割れで売り",
+     "is_base": false,
+     "trades": 11435,
+     "win_rate": 0.4143,
+     "expectancy": 0.0217,
+     "h1": 0.02473,
+     "h2": 0.02012,
+     "profit_factor": 1.541,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.1,
+      75
+     ],
+     "label": "1000日高値・損切り−10%・75日線割れで売り",
+     "is_base": false,
+     "trades": 10316,
+     "win_rate": 0.4174,
+     "expectancy": 0.02771,
+     "h1": 0.03157,
+     "h2": 0.02565,
+     "profit_factor": 1.61,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.15,
+      25
+     ],
+     "label": "1000日高値・損切り−15%・25日線割れで売り",
+     "is_base": false,
+     "trades": 14075,
+     "win_rate": 0.4049,
+     "expectancy": 0.01285,
+     "h1": 0.01627,
+     "h2": 0.01114,
+     "profit_factor": 1.406,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.15,
+      50
+     ],
+     "label": "1000日高値・損切り−15%・50日線割れで売り",
+     "is_base": false,
+     "trades": 11279,
+     "win_rate": 0.4241,
+     "expectancy": 0.02288,
+     "h1": 0.0264,
+     "h2": 0.02106,
+     "profit_factor": 1.56,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      1000,
+      0.15,
+      75
+     ],
+     "label": "1000日高値・損切り−15%・75日線割れで売り",
+     "is_base": false,
+     "trades": 10076,
+     "win_rate": 0.4334,
+     "expectancy": 0.03017,
+     "h1": 0.0349,
+     "h2": 0.02766,
+     "profit_factor": 1.646,
+     "ok_2x_both_halves": true
+    }
+   ],
+   "years": [
+    {
+     "year": 2015,
+     "trades": 408,
+     "expectancy_pct": -0.04823
+    },
+    {
+     "year": 2016,
+     "trades": 390,
+     "expectancy_pct": 0.01381
+    },
+    {
+     "year": 2017,
+     "trades": 1665,
+     "expectancy_pct": 0.04294
+    },
+    {
+     "year": 2018,
+     "trades": 1319,
+     "expectancy_pct": 0.01695
+    },
+    {
+     "year": 2019,
+     "trades": 236,
+     "expectancy_pct": 0.02118
+    },
+    {
+     "year": 2020,
+     "trades": 578,
+     "expectancy_pct": 0.0006
+    },
+    {
+     "year": 2021,
+     "trades": 750,
+     "expectancy_pct": -0.00644
+    },
+    {
+     "year": 2022,
+     "trades": 564,
+     "expectancy_pct": -0.01283
+    },
+    {
+     "year": 2023,
+     "trades": 1690,
+     "expectancy_pct": 0.02049
+    },
+    {
+     "year": 2024,
+     "trades": 1797,
+     "expectancy_pct": 0.01991
+    },
+    {
+     "year": 2025,
+     "trades": 1902,
+     "expectancy_pct": 0.01753
+    },
+    {
+     "year": 2026,
+     "trades": 1975,
+     "expectancy_pct": 0.03334
+    }
+   ],
+   "universes": {
+    "売買代金上位300": {
+     "expectancy": 0.00835,
+     "h1": -0.00369,
+     "h2": 0.01573,
+     "ok_2x_both_halves": false
+    },
+    "上位1000": {
+     "expectancy": 0.01057,
+     "h1": -0.00085,
+     "h2": 0.01804,
+     "ok_2x_both_halves": false
+    },
+    "上位301〜1000（中小型）": {
+     "expectancy": 0.01174,
+     "h1": -0.0001,
+     "h2": 0.0197,
+     "ok_2x_both_halves": false
+    },
+    "売買代金1億円以上": {
+     "expectancy": 0.0114,
+     "h1": -9e-05,
+     "h2": 0.01767,
+     "ok_2x_both_halves": false
+    },
+    "1000万円以上（ほぼ全銘柄）": {
+     "expectancy": 0.01445,
+     "h1": 0.00887,
+     "h2": 0.01773,
+     "ok_2x_both_halves": true
+    },
+    "1001位以下・1000万円以上（小型株）": {
+     "expectancy": 0.01826,
+     "h1": 0.01847,
+     "h2": 0.01815,
+     "ok_2x_both_halves": true
+    }
+   }
+  },
+  "co": {
+   "name": "強い引けを引けで買い翌寄りで売る",
+   "style": "寄り引け",
+   "grid_universe": "売買代金1億円以上",
+   "axes": [
+    "当日の上昇率",
+    "高値引けの度合い",
+    "出来高倍率"
+   ],
+   "base_label": "+3%以上・値幅の上側10%・出来高2.0倍",
+   "evaluation": {
+    "values": {
+     "pbo": 0.0,
+     "dsr": 0.8019,
+     "breakeven_cost": 0.00222
+    },
+    "checks": {
+     "pbo": true,
+     "dsr": false,
+     "breakeven_cost": false
+    },
+    "robust": false,
+    "thresholds": {
+     "pbo": 0.5,
+     "dsr": 0.95,
+     "breakeven_cost": 0.003
+    },
+    "pbo_detail": {
+     "pbo": 0.0,
+     "prob_loss": 0.0,
+     "combinations": 12870,
+     "median_logit": 3.296
+    },
+    "dsr_detail": {
+     "dsr": 0.8019,
+     "sharpe_daily": 0.1858,
+     "sharpe_annual": 2.95,
+     "sr0_annual": 2.687,
+     "skew": 0.39,
+     "kurtosis": 17.08,
+     "n_trials": 372,
+     "days": 2797
+    }
+   },
+   "descriptive": {
+    "grid_size": 27,
+    "share_positive_2x_both_halves": 0.926,
+    "median_expectancy": 0.00364,
+    "best_expectancy": 0.0111,
+    "base_expectancy": 0.00344,
+    "ex_top1pct_expectancy": 0.00139
+   },
+   "grid": [
+    {
+     "params": [
+      0.02,
+      0.8,
+      1.5
+     ],
+     "label": "+2%以上・値幅の上側20%・出来高1.5倍",
+     "is_base": false,
+     "trades": 73552,
+     "win_rate": 0.4589,
+     "expectancy": 0.00098,
+     "h1": 0.0015,
+     "h2": 0.00054,
+     "profit_factor": 1.144,
+     "ok_2x_both_halves": false
+    },
+    {
+     "params": [
+      0.02,
+      0.8,
+      2.0
+     ],
+     "label": "+2%以上・値幅の上側20%・出来高2.0倍",
+     "is_base": false,
+     "trades": 36720,
+     "win_rate": 0.4503,
+     "expectancy": 0.00161,
+     "h1": 0.00181,
+     "h2": 0.00145,
+     "profit_factor": 1.211,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.8,
+      3.0
+     ],
+     "label": "+2%以上・値幅の上側20%・出来高3.0倍",
+     "is_base": false,
+     "trades": 14356,
+     "win_rate": 0.4451,
+     "expectancy": 0.00334,
+     "h1": 0.00316,
+     "h2": 0.00349,
+     "profit_factor": 1.384,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.9,
+      1.5
+     ],
+     "label": "+2%以上・値幅の上側10%・出来高1.5倍",
+     "is_base": false,
+     "trades": 43723,
+     "win_rate": 0.4534,
+     "expectancy": 0.00167,
+     "h1": 0.00205,
+     "h2": 0.00134,
+     "profit_factor": 1.241,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.9,
+      2.0
+     ],
+     "label": "+2%以上・値幅の上側10%・出来高2.0倍",
+     "is_base": false,
+     "trades": 22075,
+     "win_rate": 0.4492,
+     "expectancy": 0.00288,
+     "h1": 0.00283,
+     "h2": 0.00291,
+     "profit_factor": 1.37,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.9,
+      3.0
+     ],
+     "label": "+2%以上・値幅の上側10%・出来高3.0倍",
+     "is_base": false,
+     "trades": 8931,
+     "win_rate": 0.4537,
+     "expectancy": 0.00574,
+     "h1": 0.00524,
+     "h2": 0.00612,
+     "profit_factor": 1.642,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.95,
+      1.5
+     ],
+     "label": "+2%以上・値幅の上側5%・出来高1.5倍",
+     "is_base": false,
+     "trades": 26539,
+     "win_rate": 0.4505,
+     "expectancy": 0.00288,
+     "h1": 0.00318,
+     "h2": 0.00264,
+     "profit_factor": 1.399,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.95,
+      2.0
+     ],
+     "label": "+2%以上・値幅の上側5%・出来高2.0倍",
+     "is_base": false,
+     "trades": 13787,
+     "win_rate": 0.453,
+     "expectancy": 0.00495,
+     "h1": 0.00475,
+     "h2": 0.00512,
+     "profit_factor": 1.61,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.02,
+      0.95,
+      3.0
+     ],
+     "label": "+2%以上・値幅の上側5%・出来高3.0倍",
+     "is_base": false,
+     "trades": 5943,
+     "win_rate": 0.4782,
+     "expectancy": 0.00967,
+     "h1": 0.00871,
+     "h2": 0.01039,
+     "profit_factor": 2.082,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.8,
+      1.5
+     ],
+     "label": "+3%以上・値幅の上側20%・出来高1.5倍",
+     "is_base": false,
+     "trades": 58493,
+     "win_rate": 0.4588,
+     "expectancy": 0.00137,
+     "h1": 0.00196,
+     "h2": 0.00086,
+     "profit_factor": 1.19,
+     "ok_2x_both_halves": false
+    },
+    {
+     "params": [
+      0.03,
+      0.8,
+      2.0
+     ],
+     "label": "+3%以上・値幅の上側20%・出来高2.0倍",
+     "is_base": false,
+     "trades": 32175,
+     "win_rate": 0.4518,
+     "expectancy": 0.00203,
+     "h1": 0.00231,
+     "h2": 0.00178,
+     "profit_factor": 1.259,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.8,
+      3.0
+     ],
+     "label": "+3%以上・値幅の上側20%・出来高3.0倍",
+     "is_base": false,
+     "trades": 13508,
+     "win_rate": 0.4471,
+     "expectancy": 0.00364,
+     "h1": 0.00342,
+     "h2": 0.00381,
+     "profit_factor": 1.411,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.9,
+      1.5
+     ],
+     "label": "+3%以上・値幅の上側10%・出来高1.5倍",
+     "is_base": false,
+     "trades": 35511,
+     "win_rate": 0.4551,
+     "expectancy": 0.00227,
+     "h1": 0.00267,
+     "h2": 0.00193,
+     "profit_factor": 1.31,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.9,
+      2.0
+     ],
+     "label": "+3%以上・値幅の上側10%・出来高2.0倍",
+     "is_base": true,
+     "trades": 19612,
+     "win_rate": 0.452,
+     "expectancy": 0.00344,
+     "h1": 0.00336,
+     "h2": 0.00352,
+     "profit_factor": 1.431,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.9,
+      3.0
+     ],
+     "label": "+3%以上・値幅の上側10%・出来高3.0倍",
+     "is_base": false,
+     "trades": 8458,
+     "win_rate": 0.4572,
+     "expectancy": 0.00623,
+     "h1": 0.00558,
+     "h2": 0.00674,
+     "profit_factor": 1.689,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.95,
+      1.5
+     ],
+     "label": "+3%以上・値幅の上側5%・出来高1.5倍",
+     "is_base": false,
+     "trades": 21739,
+     "win_rate": 0.4568,
+     "expectancy": 0.00381,
+     "h1": 0.00407,
+     "h2": 0.0036,
+     "profit_factor": 1.5,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.95,
+      2.0
+     ],
+     "label": "+3%以上・値幅の上側5%・出来高2.0倍",
+     "is_base": false,
+     "trades": 12324,
+     "win_rate": 0.4595,
+     "expectancy": 0.00582,
+     "h1": 0.00545,
+     "h2": 0.00611,
+     "profit_factor": 1.701,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.03,
+      0.95,
+      3.0
+     ],
+     "label": "+3%以上・値幅の上側5%・出来高3.0倍",
+     "is_base": false,
+     "trades": 5625,
+     "win_rate": 0.4846,
+     "expectancy": 0.01042,
+     "h1": 0.00915,
+     "h2": 0.01141,
+     "profit_factor": 2.154,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.8,
+      1.5
+     ],
+     "label": "+4%以上・値幅の上側20%・出来高1.5倍",
+     "is_base": false,
+     "trades": 45216,
+     "win_rate": 0.4592,
+     "expectancy": 0.00186,
+     "h1": 0.00248,
+     "h2": 0.00132,
+     "profit_factor": 1.24,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.8,
+      2.0
+     ],
+     "label": "+4%以上・値幅の上側20%・出来高2.0倍",
+     "is_base": false,
+     "trades": 27517,
+     "win_rate": 0.4522,
+     "expectancy": 0.00242,
+     "h1": 0.00272,
+     "h2": 0.00215,
+     "profit_factor": 1.296,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.8,
+      3.0
+     ],
+     "label": "+4%以上・値幅の上側20%・出来高3.0倍",
+     "is_base": false,
+     "trades": 12661,
+     "win_rate": 0.4503,
+     "expectancy": 0.00401,
+     "h1": 0.00382,
+     "h2": 0.00416,
+     "profit_factor": 1.447,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.9,
+      1.5
+     ],
+     "label": "+4%以上・値幅の上側10%・出来高1.5倍",
+     "is_base": false,
+     "trades": 28070,
+     "win_rate": 0.459,
+     "expectancy": 0.00298,
+     "h1": 0.00342,
+     "h2": 0.00261,
+     "profit_factor": 1.382,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.9,
+      2.0
+     ],
+     "label": "+4%以上・値幅の上側10%・出来高2.0倍",
+     "is_base": false,
+     "trades": 17037,
+     "win_rate": 0.4556,
+     "expectancy": 0.00403,
+     "h1": 0.00401,
+     "h2": 0.00405,
+     "profit_factor": 1.485,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.9,
+      3.0
+     ],
+     "label": "+4%以上・値幅の上側10%・出来高3.0倍",
+     "is_base": false,
+     "trades": 8007,
+     "win_rate": 0.462,
+     "expectancy": 0.00671,
+     "h1": 0.00611,
+     "h2": 0.00719,
+     "profit_factor": 1.733,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.95,
+      1.5
+     ],
+     "label": "+4%以上・値幅の上側5%・出来高1.5倍",
+     "is_base": false,
+     "trades": 17426,
+     "win_rate": 0.4628,
+     "expectancy": 0.00497,
+     "h1": 0.00528,
+     "h2": 0.00473,
+     "profit_factor": 1.61,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.95,
+      2.0
+     ],
+     "label": "+4%以上・値幅の上側5%・出来高2.0倍",
+     "is_base": false,
+     "trades": 10814,
+     "win_rate": 0.4661,
+     "expectancy": 0.00674,
+     "h1": 0.00641,
+     "h2": 0.00701,
+     "profit_factor": 1.78,
+     "ok_2x_both_halves": true
+    },
+    {
+     "params": [
+      0.04,
+      0.95,
+      3.0
+     ],
+     "label": "+4%以上・値幅の上側5%・出来高3.0倍",
+     "is_base": false,
+     "trades": 5360,
+     "win_rate": 0.4924,
+     "expectancy": 0.0111,
+     "h1": 0.0098,
+     "h2": 0.01214,
+     "profit_factor": 2.216,
+     "ok_2x_both_halves": true
+    }
+   ],
+   "years": [
+    {
+     "year": 2015,
+     "trades": 619,
+     "expectancy_pct": 0.00038
+    },
+    {
+     "year": 2016,
+     "trades": 1396,
+     "expectancy_pct": 0.00357
+    },
+    {
+     "year": 2017,
+     "trades": 1948,
+     "expectancy_pct": 0.00514
+    },
+    {
+     "year": 2018,
+     "trades": 1944,
+     "expectancy_pct": 0.001
+    },
+    {
+     "year": 2019,
+     "trades": 1360,
+     "expectancy_pct": 0.00177
+    },
+    {
+     "year": 2020,
+     "trades": 1799,
+     "expectancy_pct": 0.00604
+    },
+    {
+     "year": 2021,
+     "trades": 1677,
+     "expectancy_pct": 0.00156
+    },
+    {
+     "year": 2022,
+     "trades": 1523,
+     "expectancy_pct": 0.00353
+    },
+    {
+     "year": 2023,
+     "trades": 1914,
+     "expectancy_pct": 0.00295
+    },
+    {
+     "year": 2024,
+     "trades": 1856,
+     "expectancy_pct": 0.00346
+    },
+    {
+     "year": 2025,
+     "trades": 1825,
+     "expectancy_pct": 0.00386
+    },
+    {
+     "year": 2026,
+     "trades": 1751,
+     "expectancy_pct": 0.0057
+    }
+   ],
+   "universes": {
+    "売買代金上位300": {
+     "expectancy": 0.00202,
+     "h1": 0.00359,
+     "h2": 0.00083,
+     "ok_2x_both_halves": false
+    },
+    "上位1000": {
+     "expectancy": 0.00321,
+     "h1": 0.00332,
+     "h2": 0.00309,
+     "ok_2x_both_halves": true
+    },
+    "上位301〜1000（中小型）": {
+     "expectancy": 0.00357,
+     "h1": 0.00325,
+     "h2": 0.00395,
+     "ok_2x_both_halves": true
+    },
+    "売買代金1億円以上": {
+     "expectancy": 0.00344,
+     "h1": 0.00336,
+     "h2": 0.00352,
+     "ok_2x_both_halves": true
+    },
+    "1000万円以上（ほぼ全銘柄）": {
+     "expectancy": 0.00352,
+     "h1": 0.0036,
+     "h2": 0.00345,
+     "ok_2x_both_halves": true
+    },
+    "1001位以下・1000万円以上（小型株）": {
+     "expectancy": 0.00368,
+     "h1": 0.00375,
+     "h2": 0.00362,
+     "ok_2x_both_halves": true
+    }
+   }
+  }
+ },
+ "disclaimer": "本検証は研究目的で、投資助言ではありません。"
+}

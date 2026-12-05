@@ -20,3 +20,15 @@
 最大連勝/連敗・平均保有期間・最大DDの日付と期間・最長DD など）、通年レポート（年ごとの利益率・PF・勝率・取引回数・最大DD、
 加えてSharpe）、月別利益率、月末資産、保有期間別・銘柄別・収益率分布、取引一覧（BNF型・低位株）を出す。
 計算は `src/signalforge/research/izanami_report.py`。最大含み損・未約定回数は日次の建玉データが要るので未対応。
+
+## ロバスト性の評価（2026-12-05 制定）
+
+1段目（前後半とも期待値>0・PF>1・Sharpeが1321超え）を通った戦略に、次の3項目を当てはめる（`signalforge.research.robustness`、
+`scripts/verify_robustness.py`）。3つすべて満たしたら「ロバスト」。
+1. **PBO < 0.5**：Bailey, Borwein, López de Prado, Zhu (2017) "The Probability of Backtest Overfitting", Journal of Computational Finance 20(4)。
+   条件をずらした全組み合わせの日次損益を16ブロックに分けた CSCV。同じ論文の「損失確率」も参考に載せる。
+2. **DSR ≥ 0.95**：Bailey & López de Prado (2014) "The Deflated Sharpe Ratio", Journal of Portfolio Management 40(5)。
+   N は記録した試行の総数（多めに数える）。
+3. **損益分岐コスト ≥ 片道0.3%**：文献の基準ではなく、小型株の売買コストの見積もり。
+条件をずらした成績の表（台地か山か）は判定に使わず説明として載せる。試行の数は毎回記録し、研究ページに出す。
+結果は `data/published/robustness_verification.json`、ブラウザでは研究ページの「戦略エクスプローラー」（research/explorer.html）。

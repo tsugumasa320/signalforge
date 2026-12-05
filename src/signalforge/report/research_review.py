@@ -1522,7 +1522,9 @@ def export_research_review(output_dir: Path) -> Path:
     lowvol_section = _lowvol_pit_section(Path("data/published/lowvol_pit_verification.json"))
     batch_section = _strategy_batch_section(Path("data/published/strategy_batch_20261205.json"))
 
-    body = f"""<section><h1>正しい方法による検証結果</h1>
+    body = f"""<section class="ex-banner" style="background:#1e3a5f;border:1px solid #3b82f6;border-radius:8px;padding:.8rem 1rem;margin-bottom:1rem">
+<strong>🧭 <a href="explorer.html">戦略エクスプローラー</a></strong> — 全戦略の検証結果を、順張り・逆張り・寄り引けや対象銘柄で絞り込み、資産曲線を重ねて比較できます。ロバスト性の評価と月ごとの傾向もここにあります。</section>
+<section><h1>正しい方法による検証結果</h1>
     <p>検証日：{escape(d.get('review_date', ''))}</p>
     <div class="info-box"><strong>{escape(d.get("headline", ""))}</strong></div>
     </section>
