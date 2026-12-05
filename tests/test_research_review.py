@@ -28,6 +28,8 @@ def test_export_research_review_includes_plotly_cdn_unique_divs_and_metrics(tmp_
     assert "切替SMA200" in html
     assert "BB+RSI" in html
     assert "トレンド上位5" in html
+    assert "BNFユニバース質フィルタ比較" in html
+    assert "上位200" in html or "top200" in html
     
     # Check key metrics are shown
     assert "年率" in html
