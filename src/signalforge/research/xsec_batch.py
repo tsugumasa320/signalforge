@@ -118,15 +118,38 @@ def scores(p: Panel, variant: str) -> tuple[np.ndarray, str]:
     raise ValueError(variant)
 
 
-def simulate(p: Panel, score: np.ndarray, exit_rule: str, *, start_i: int, slippage: float, exclude: set[int] | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
+def simulate(
+    p: Panel,
+    score: np.ndarray,
+    exit_rule: str,
+    *,
+    start_i: int,
+    slippage: float,
+    exclude: set[int] | None = None,
+    hold_days: int | None = None,
+    exit_sma: int = 25,
+    max_pos: int = MAX_POS,
+    pos_pct: float = POS_PCT,
+    sweep: np.ndarray | None = None,
+    sweep_slippage: float = 0.0002,
+) -> tuple[pd.Series, list[dict[str, Any]]]:
+    """Long-only simulator.
+
+    sweep: 日次リターン（cal と同じ長さ）。与えると現金を毎日その資産（例: 1321）で運用したものとみなす。
+    現金を株の買付に回す／売却代金を戻すたびに sweep_slippage を片道で払う。
+    hold_days / exit_sma / max_pos / pos_pct は既定値なら従来と同じ動き。
+    """
     exclude = exclude or set()
+    MAX_POS_ = max_pos  # noqa: N806
     n = len(p.cal)
     month_end = np.zeros(n, dtype=bool)
     per = p.cal.to_period("M")
     month_end[:-1] = per[:-1] != per[1:]
     month_end[-1] = True
-    sma25 = _rolling_mean(p.c, 25) if exit_rule == "bnf" else None
-    hold_days = {"hold5": 5, "hold3": 3, "intraday1": 0, "bnf": 10, "monthly": 21}[exit_rule]
+    sma25 = _rolling_mean(p.c, exit_sma) if exit_rule == "bnf" else None
+    if hold_days is None:
+        hold_days = {"hold5": 5, "hold3": 3, "intraday1": 0, "bnf": 10, "monthly": 21}[exit_rule]
+    sw = 0.0 if sweep is None else sweep_slippage
 
     cash = INITIAL_CASH
     pos: dict[int, dict[str, Any]] = {}
@@ -149,7 +172,7 @@ def simulate(p: Panel, score: np.ndarray, exit_rule: str, *, start_i: int, slipp
         nonlocal cash
         ps = pos.pop(j)
         proceeds = ps["sh"] * px * (1 - slippage)
-        cash += proceeds
+        cash += proceeds * (1 - sw)
         trades.append({
             "ticker": p.tickers[j], "entry_i": ps["i"], "exit_i": i, "pnl": proceeds - ps["cost"],
             "shares": ps["sh"], "entry_px": ps["entry"], "exit_px": px * (1 - slippage), "cost": ps["cost"],
@@ -166,16 +189,16 @@ def simulate(p: Panel, score: np.ndarray, exit_rule: str, *, start_i: int, slipp
         if pending_buys:
             eq_open = mark(i - 1) if i > 0 else cash
             for j in pending_buys:
-                if len(pos) >= MAX_POS or j in pos:
+                if len(pos) >= MAX_POS_ or j in pos:
                     continue
                 op, hi, lo = p.o[i, j], p.h[i, j], p.l[i, j]
                 if not (math.isfinite(op) and op > 0) or (hi > 0 and abs(hi - lo) / hi < 1e-6):
                     continue
                 fill = op * (1 + slippage)
-                sh = int(min(cash, eq_open * POS_PCT) // (fill * LOT)) * LOT
+                sh = int(min(cash / (1 + sw), eq_open * pos_pct) // (fill * LOT)) * LOT
                 if sh < LOT:
                     continue
-                cash -= sh * fill
+                cash -= sh * fill * (1 + sw)
                 pos[j] = {"sh": sh, "entry": fill, "cost": sh * fill, "i": i}
             pending_buys = []
         # close: time exits and data-gap exits
@@ -191,11 +214,13 @@ def simulate(p: Panel, score: np.ndarray, exit_rule: str, *, start_i: int, slipp
                 close_pos(j, px, i)
             elif exit_rule == "bnf" and math.isfinite(sma25[i, j]) and px >= sma25[i, j]:
                 exit_next_open.add(j)
+        if sweep is not None and i > start_i and math.isfinite(sweep[i]):
+            cash *= 1.0 + sweep[i]
         eq[i] = mark(i)
         # close: new signals (monthly variants only at month end)
         if exit_rule == "monthly" and not month_end[i]:
             continue
-        free = MAX_POS - len(pos) + len(exit_next_open)
+        free = MAX_POS_ - len(pos) + len(exit_next_open)
         if free <= 0 or i + 1 >= n:
             continue
         row = np.where(p.member[i], score[i], np.nan)

@@ -209,10 +209,14 @@ def yearly(eq: pd.Series, trades: pd.DataFrame | None) -> list[dict[str, Any]]:
         if trades is not None and not trades.empty:
             t = trades[trades["exit_date"].dt.year == y]
             gl = float(-t.loc[t["pnl"] < 0, "pnl"].sum())
+            w, lo = t[t["pnl"] >= 0], t[t["pnl"] < 0]
             row.update({
                 "trades": len(t),
                 "win_rate": _r((t["pnl"] >= 0).mean()) if len(t) else None,
-                "profit_factor": _r(t.loc[t["pnl"] >= 0, "pnl"].sum() / gl, 3) if gl > 0 else None,
+                "profit_factor": _r(w["pnl"].sum() / gl, 3) if gl > 0 else None,
+                "avg_win_pct": _r(w["ret"].mean()) if len(w) else None,
+                "avg_loss_pct": _r(lo["ret"].mean()) if len(lo) else None,
+                "expectancy_pct": _r(t["ret"].mean()) if len(t) else None,
             })
         rows.append(row)
         prev_end = e.iloc[-1]

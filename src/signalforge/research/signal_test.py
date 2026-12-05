@@ -1,0 +1,462 @@
+"""イザナミ形式の「資金を考えない」シグナル検証（事前登録 2026-12-05、結果を見る前に固定）。
+
+やり方（イザナミの資金管理なし検証に合わせる）
+- 条件を満たした銘柄は、資金・銘柄数の上限なしにすべて買う（1取引100万円の同額とみなす）。
+- シグナルは当日終値まで、約定は翌営業日の始値（寄りでストップ張り付き＝高値=安値の日は見送り）。
+- 同じ銘柄を持っている間は、その銘柄の新しいシグナルは無視する。
+- 片道スリッページ 0.05%（基準）／0.10%（2倍）、手数料0円。
+- 資産は「必要資金（同時に持った最大件数×100万円）＋損益の累計」。シャープレシオ・最大DD・年率はこの資産から出す
+  （1取引の金額は常に100万円で複利にしない。イザナミの資金を考えない検証と同じ）。
+- 期間 2015-07-09〜、前半〜2020-12-31／後半2021-01-01〜。
+
+対象銘柄（国内普通株。月末の20日平均売買代金で決め、翌月末まで使う）
+- U300   : 売買代金上位300（これまでの土台）
+- U1000  : 上位1000
+- Umid   : 上位301〜1000（中小型）
+- Uliq   : 売買代金1億円以上すべて
+- Uall   : 売買代金1000万円以上すべて（ほぼ全銘柄。イザナミの「全銘柄」に近い）
+- Usmall : 1001位以下で売買代金1000万円以上（小型株。2026-12-05 追加）
+
+戦略
+- BNF   : 25日線乖離−20%以下で買い、終値が25日線以上になったら翌寄りで売り、最大10営業日
+- LOW   : 月末に株価100円以上で最も安い5銘柄を買い、21営業日後の引けで売り
+- VOTEk : 買いの下位シグナル8つのうち k 個以上が同時に出たら買い（k=3,4,5）。
+          売りの下位シグナル4つのうち2つ以上（半分以上）が出たら翌寄りで売り、最大10営業日
+  買いの下位シグナル: ①25日線乖離−10%以下 ②RSI(14)30以下 ③5日騰落率−10%以下 ④終値がボリンジャー−2σ以下
+                     ⑤3日続落 ⑥出来高が20日平均の2倍以上 ⑦終値が200日線より上 ⑧当日の値幅の上側30%で引け
+  売りの下位シグナル: ①終値が25日線以上 ②RSI(14)55以上 ③終値が5日線以上 ④3日騰落率+5%以上
+
+順張り（DUKE。の新高値ブレイク投資を価格と出来高だけで再現。業績条件はデータがないので入れない）
+- DUKE1 : 終値が過去250営業日の最高値を更新（昨年来高値に相当）
+- DUKE2 : 終値が過去750営業日の最高値を更新（上場来高値の代わりに3年来高値）
+- DUKE3 : DUKE1 かつ出来高が50日平均の1.5倍以上 かつ地合い良好（売買代金1億円以上の銘柄の半分以上が200日線より上）
+  売り（DUKE共通）: 終値が買値から−10%以下（DUKE。の損切り上限）／終値が50日線を割る／三空（3日連続で前日高値より上に窓を開けて寄る）
+                    のどれかで翌寄りに売り、最大250営業日
+- TVOTEk: 順張りの下位シグナル8つのうち k 個以上で買い（k=4,5,6）。①250日高値更新 ②終値>25日線>75日線 ③出来高が20日平均の1.5倍以上
+          ④20日騰落率+10%以上 ⑤当日の値幅の上側30%で引け ⑥地合い良好 ⑦RSI(14)60以上 ⑧前日高値より上に窓を開けて寄った
+          売り: 終値が買値から−10%以下／終値が25日線を割る で翌寄り、最大60営業日
+定番の売買ルール（追加・同じく事前登録）
+- 逆張り RSI2  : RSI(2)10以下 かつ 終値>200日線。終値が5日線を上回ったら翌寄りで売り、最大10日（コナーズ）
+- 逆張り PULL3 : 3日続落 かつ 終値>200日線。終値が5日線を上回ったら翌寄りで売り、最大10日
+- 逆張り DROP7 : 1日で−7%以上下落。終値が5日線を上回ったら翌寄りで売り、最大5日
+- 逆張り BBREV : 終値がボリンジャー−2σ以下。終値が20日線以上で翌寄りに売り、最大10日
+- 順張り GC    : 25日線が75日線を上抜け。下抜けか−10%で翌寄りに売り、最大250日
+- 順張り DON20 : 終値が直前20日の最高値を上抜け。直前10日の最安値割れか−10%で売り、最大250日（タートル）
+- 順張り DON55 : 終値が直前55日の最高値を上抜け。直前20日の最安値割れか−10%で売り、最大250日
+- 順張り MACD  : MACDがシグナルを上抜け かつ 終値>200日線。下抜けで売り、最大60日
+- 順張り NR7   : 当日の値幅が7日で最小 かつ 終値>50日線。5日後の引けで売り
+- 順張り VOLBRK: 出来高が20日平均の3倍以上・当日+5%以上・値幅の上側30%で引け。−10%か20日で売り
+- 順張り MOM   : 月末に12−1か月騰落率の上位10銘柄を買い、21日後に売り
+寄り引け（2026-12-05 追加。日足の始値・終値だけで売買が完結するもの）
+- OCGAP3 : 前日終値より3%以上安く寄ったら寄りで買い、その日の引けで売り（寄り底狙い）
+- OCGAP5 : 同じく5%以上安く寄ったとき
+- COSTRONG: 当日+3%以上・値幅の上側10%で引け・出来高2倍以上 → 引けで買い、翌日の寄りで売り
+- COWEAK : 当日−5%以下・値幅の下側10%で引け → 引けで買い、翌日の寄りで売り
+  ※寄りの値段を見てから寄りで買うことはできないので、OCGAP は「寄り前の気配で判断できた」とみなす近似。
+分類: 逆張り＝BNF・VOTE3〜5・RSI2・PULL3・DROP7・BBREV、順張り＝DUKE1〜3・TVOTE4〜6・GC・DON20・DON55・MACD・NR7・VOLBRK・MOM、
+その他＝LOW（低位株）
+
+判定（すべて必要）: 前半・後半とも期待値>0（スリッページ2倍で）、前半・後半とも取引PF>1、
+この資産の日次シャープレシオが前半・後半とも1321買い持ちを上回る。
+5つの対象銘柄×5戦略＝25通りすべてを報告する（良いものだけを選んで載せない）。
+本検証は研究目的で、投資助言ではありません。
+"""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+SPLIT = pd.Timestamp("2021-01-01")
+START = pd.Timestamp("2015-07-09")
+NOTIONAL = 1_000_000.0
+UNIVERSES = ("U300", "U1000", "Umid", "Uliq", "Uall", "Usmall")
+CLASSIC_REV = ("RSI2", "PULL3", "DROP7", "BBREV")
+CLASSIC_TREND = ("GC", "DON20", "DON55", "MACD", "NR7", "VOLBRK", "MOM")
+STRATEGIES = ("BNF", "VOTE3", "VOTE4", "VOTE5", "DUKE1", "DUKE2", "DUKE3", "TVOTE4", "TVOTE5", "TVOTE6", "LOW", *CLASSIC_REV, *CLASSIC_TREND)
+OPEN_CLOSE = ("OCGAP3", "OCGAP5", "COSTRONG", "COWEAK")
+STRATEGIES = (*STRATEGIES, *OPEN_CLOSE)
+GROUPS = {"a": STRATEGIES[:11], "b1": CLASSIC_REV, "b2": CLASSIC_TREND[:4], "b3": CLASSIC_TREND[4:], "c": OPEN_CLOSE}
+STYLE = {"BNF": "逆張り", "VOTE3": "逆張り", "VOTE4": "逆張り", "VOTE5": "逆張り", "DUKE1": "順張り", "DUKE2": "順張り",
+         "DUKE3": "順張り", "TVOTE4": "順張り", "TVOTE5": "順張り", "TVOTE6": "順張り", "LOW": "その他",
+         **dict.fromkeys(CLASSIC_REV, "逆張り"), **dict.fromkeys(CLASSIC_TREND, "順張り"),
+         **dict.fromkeys(OPEN_CLOSE, "寄り引け")}
+BUY_SIGNAL_NAMES = ("乖離−10%以下", "RSI30以下", "5日−10%以下", "BB−2σ以下", "3日続落", "出来高2倍", "200日線より上", "上側30%で引け")
+SELL_SIGNAL_NAMES = ("25日線以上", "RSI55以上", "5日線以上", "3日+5%以上")
+
+
+class Mats:
+    """日付×銘柄の行列（float32）。"""
+
+    def __init__(self, frames: dict[str, pd.DataFrame], cal: pd.DatetimeIndex):
+        self.cal = cal
+        self.tickers = sorted(frames)
+
+        def mat(field: str) -> np.ndarray:
+            return np.column_stack([frames[t][field].reindex(cal).to_numpy(dtype=np.float32) for t in self.tickers])
+
+        self.o, self.h, self.l, self.c, self.v = (mat(f) for f in ("open", "high", "low", "close", "volume"))
+        self.tv = mat("turnover_20")
+
+
+def roll(x: np.ndarray, w: int, how: str = "mean", minp: int | None = None) -> np.ndarray:
+    r = pd.DataFrame(x).rolling(w, min_periods=minp or w)
+    return getattr(r, how)().to_numpy(dtype=np.float32)
+
+
+def shift(x: np.ndarray, k: int) -> np.ndarray:
+    out = np.full_like(x, np.nan)
+    out[k:] = x[:-k]
+    return out
+
+
+def universe_masks(m: Mats) -> dict[str, np.ndarray]:
+    """月末の売買代金で決めて、その日から翌月末まで使う（as-of、未来を見ない）。"""
+    n = len(m.cal)
+    per = m.cal.to_period("M")
+    is_me = np.zeros(n, dtype=bool)
+    is_me[:-1] = per[:-1] != per[1:]
+    is_me[-1] = True
+    out = {k: np.zeros(m.c.shape, dtype=bool) for k in UNIVERSES}
+    cur = {k: np.zeros(m.c.shape[1], dtype=bool) for k in UNIVERSES}
+    for i in range(n):
+        if is_me[i]:
+            tv = np.nan_to_num(m.tv[i], nan=0.0)
+            order = np.argsort(-tv)
+            rank = np.empty_like(order)
+            rank[order] = np.arange(1, len(order) + 1)
+            pos = tv > 0
+            cur["U300"] = pos & (rank <= 300)
+            cur["U1000"] = pos & (rank <= 1000)
+            cur["Umid"] = pos & (rank > 300) & (rank <= 1000)
+            cur["Uliq"] = tv >= 1e8
+            cur["Uall"] = tv >= 1e7
+            cur["Usmall"] = (tv >= 1e7) & (rank > 1000)
+        for k in UNIVERSES:
+            out[k][i] = cur[k]
+    return out
+
+
+def rsi(c: np.ndarray, w: int = 14) -> np.ndarray:
+    d = np.diff(c, axis=0, prepend=np.nan)
+    up = pd.DataFrame(np.where(d > 0, d, 0.0)).ewm(alpha=1 / w, adjust=False, min_periods=w).mean().to_numpy()
+    dn = pd.DataFrame(np.where(d < 0, -d, 0.0)).ewm(alpha=1 / w, adjust=False, min_periods=w).mean().to_numpy()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return (100 - 100 / (1 + up / dn)).astype(np.float32)
+
+
+def sub_signals(m: Mats) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(買いの下位シグナル数 0〜8, 売りの下位シグナル数 0〜4, 25日線)。"""
+    c, h, l, v = m.c, m.h, m.l, m.v
+    sma25 = roll(c, 25)
+    sma5 = roll(c, 5)
+    sma200 = roll(c, 200, minp=150)
+    sd20 = roll(c, 20, "std")
+    sma20 = roll(c, 20)
+    r = rsi(c)
+    vavg = shift(roll(v, 20), 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        down = c < shift(c, 1)
+        buys = [
+            c / sma25 - 1 <= -0.10,
+            r <= 30,
+            c / shift(c, 5) - 1 <= -0.10,
+            c <= sma20 - 2 * sd20,
+            down & shift(down.astype(np.float32), 1).astype(bool) & shift(down.astype(np.float32), 2).astype(bool),
+            v >= 2 * vavg,
+            c > sma200,
+            (h > l) & ((c - l) / (h - l) >= 0.7),
+        ]
+        sells = [c >= sma25, r >= 55, c >= sma5, c / shift(c, 3) - 1 >= 0.05]
+    bv = np.zeros(c.shape, dtype=np.int8)
+    for b in buys:
+        bv += np.nan_to_num(b, nan=0).astype(np.int8)
+    sv = np.zeros(c.shape, dtype=np.int8)
+    for s in sells:
+        sv += np.nan_to_num(s, nan=0).astype(np.int8)
+    return bv, sv, sma25
+
+
+class Trend:
+    """順張り用の特徴量。"""
+
+    def __init__(self, m: Mats, liquid: np.ndarray):
+        c, o, h, l, v = m.c, m.o, m.h, m.l, m.v
+        with np.errstate(invalid="ignore", divide="ignore"):
+            prev_max250 = shift(roll(c, 250, "max", minp=200), 1)
+            prev_max750 = shift(roll(c, 750, "max", minp=600), 1)
+            self.high250 = np.nan_to_num(c > prev_max250, nan=0).astype(bool)
+            self.high750 = np.nan_to_num(c > prev_max750, nan=0).astype(bool)
+            self.sma25 = roll(c, 25)
+            self.sma50 = roll(c, 50)
+            sma75 = roll(c, 75)
+            sma200 = roll(c, 200, minp=150)
+            vol50 = np.nan_to_num(v >= 1.5 * shift(roll(v, 50), 1), nan=0).astype(bool)
+            above = np.where(liquid & np.isfinite(sma200), c > sma200, np.nan)
+            share = np.nanmean(above, axis=1)
+            self.breadth = (np.nan_to_num(share, nan=0.0) >= 0.5)[:, None]
+            gap = np.nan_to_num(o > shift(h, 1), nan=0).astype(bool)
+            self.gap = gap
+            g1 = shift(gap.astype(np.float32), 1) > 0
+            g2 = shift(gap.astype(np.float32), 2) > 0
+            self.sanku = gap & g1 & g2
+            self.duke3 = self.high250 & vol50 & self.breadth
+            votes = [
+                self.high250,
+                np.nan_to_num((c > self.sma25) & (self.sma25 > sma75), nan=0).astype(bool),
+                np.nan_to_num(v >= 1.5 * shift(roll(v, 20), 1), nan=0).astype(bool),
+                np.nan_to_num(c / shift(c, 20) - 1 >= 0.10, nan=0).astype(bool),
+                np.nan_to_num((h > l) & ((c - l) / (h - l) >= 0.7), nan=0).astype(bool),
+                np.broadcast_to(self.breadth, c.shape),
+                np.nan_to_num(rsi(c) >= 60, nan=0).astype(bool),
+                gap,
+            ]
+            tv = np.zeros(c.shape, dtype=np.int8)
+            for x in votes:
+                tv += x.astype(np.int8)
+            self.votes = tv
+            self.duke_exit = np.nan_to_num(c < self.sma50, nan=0).astype(bool) | self.sanku
+            self.tvote_exit = np.nan_to_num(c < self.sma25, nan=0).astype(bool)
+
+
+def entries_for(strategy: str, m: Mats, mask: np.ndarray, bv: np.ndarray, sma25: np.ndarray, tr: Trend | None = None) -> np.ndarray:
+    c = m.c
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if strategy == "DUKE1":
+            e = tr.high250
+        elif strategy == "DUKE2":
+            e = tr.high750
+        elif strategy == "DUKE3":
+            e = tr.duke3
+        elif strategy.startswith("TVOTE"):
+            e = tr.votes >= int(strategy[5:])
+        elif strategy == "BNF":
+            e = c / sma25 - 1 <= -0.20
+        elif strategy == "LOW":
+            per = m.cal.to_period("M")
+            is_me = np.zeros(len(m.cal), dtype=bool)
+            is_me[:-1] = per[:-1] != per[1:]
+            e = np.zeros(c.shape, dtype=bool)
+            for i in np.where(is_me)[0]:
+                row = np.where(mask[i] & (c[i] >= 100), c[i], np.inf)
+                k = np.argsort(row)[:5]
+                k = k[np.isfinite(row[k])]
+                e[i, k] = True
+            return e & ~glitch(m)
+        elif strategy.startswith("VOTE"):
+            e = bv >= int(strategy[4:])
+        else:
+            raise ValueError(strategy)
+    return np.nan_to_num(e, nan=0).astype(bool) & mask & ~glitch(m)
+
+
+def glitch(m: Mats) -> np.ndarray:
+    """直近25営業日に1日で±45%以上動いた銘柄（未調整の分割・併合の疑い）。フォワード口座と同じ除外。"""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        big = np.nan_to_num(np.abs(m.c / shift(m.c, 1) - 1) >= 0.45, nan=0).astype(np.float32)
+    return roll(big, 25, "max", minp=1) > 0
+
+
+def exits_for(strategy: str, m: Mats, sv: np.ndarray, sma25: np.ndarray, tr: Trend | None = None) -> tuple[np.ndarray | None, int, float | None]:
+    """(終値で判定して翌寄りで売るフラグ, 最大保有日数, 損切り率)。"""
+    if strategy.startswith("DUKE"):
+        return tr.duke_exit, 250, 0.10
+    if strategy.startswith("TVOTE"):
+        return tr.tvote_exit, 60, 0.10
+    if strategy == "BNF":
+        with np.errstate(invalid="ignore"):
+            return np.nan_to_num(m.c >= sma25, nan=0).astype(bool), 10, None
+    if strategy == "LOW":
+        return None, 21, None
+    return sv >= 2, 10, None
+
+
+def run_signals(m: Mats, entries: np.ndarray, exit_flag: np.ndarray | None, max_hold: int, *, start_i: int,
+                slippage: float, stop: float | None = None) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+    """全シグナルを同額で売買。返り値: 取引一覧、日次損益（1取引＝1として、買値に対する値動きの合計）、日次の保有件数。"""
+    o, h, l, c = m.o, m.h, m.l, m.c
+    n, k = c.shape
+    sret = np.zeros(n)
+    cnt = np.zeros(n)
+    trades: list[dict[str, Any]] = []
+    for j in range(k):
+        days = np.where(entries[start_i:, j])[0] + start_i
+        if len(days) == 0:
+            continue
+        busy_until = -1
+        for t in days:
+            e = t + 1
+            if e >= n or t <= busy_until:
+                continue
+            op = o[e, j]
+            if not (math.isfinite(op) and op > 0) or (h[e, j] > 0 and h[e, j] == l[e, j]):
+                continue
+            entry = float(op) * (1 + slippage)
+            prev = entry
+            last = entry
+            d = e
+            exit_px = None
+            exit_d = e
+            while d < n:
+                px = c[d, j]
+                if math.isfinite(px):
+                    sret[d] += (px - prev) / entry
+                    cnt[d] += 1
+                    prev = last = float(px)
+                if d - e >= max_hold or (not math.isfinite(px) and d - e >= max_hold + 5):
+                    exit_px, exit_d = last * (1 - slippage), d
+                    sret[d] += -slippage * last / entry if math.isfinite(px) else 0.0
+                    break
+                stopped = stop is not None and math.isfinite(px) and px <= entry * (1 - stop)
+                if (stopped or (exit_flag is not None and math.isfinite(px) and exit_flag[d, j])) and d + 1 < n:
+                    nx = o[d + 1, j]
+                    nx = float(nx) if math.isfinite(nx) and nx > 0 else last
+                    exit_px, exit_d = nx * (1 - slippage), d + 1
+                    sret[d + 1] += (exit_px - prev) / entry
+                    cnt[d + 1] += 1
+                    break
+                d += 1
+            if exit_px is None:  # 期間末で保有中
+                continue
+            busy_until = exit_d
+            trades.append({"ticker_i": j, "entry_i": e, "exit_i": exit_d, "ret": exit_px / entry - 1,
+                           "pnl": (exit_px / entry - 1) * NOTIONAL, "cost": NOTIONAL})
+    return trades, sret, cnt
+
+
+def pnl_curve(m: Mats, sret: np.ndarray, cnt: np.ndarray, start_i: int) -> tuple[pd.Series, float]:
+    """イザナミの資金を考えない検証と同じく、1取引100万円で全部買ったときの資産。
+    元手は「同時に持った最大件数×100万円」（必要資金）とし、そこに損益を足していく。"""
+    need = float(max(1.0, cnt[start_i:].max())) * NOTIONAL
+    eq = need + np.cumsum(sret[start_i:] * NOTIONAL)
+    return pd.Series(eq, index=m.cal[start_i:]), need
+
+
+def half_stats(trades: list[dict[str, Any]], cal: pd.DatetimeIndex) -> dict[str, Any]:
+    out = {}
+    for name, sel in (("all", lambda d: True), ("h1", lambda d: d < SPLIT), ("h2", lambda d: d >= SPLIT)):
+        rs = np.array([t["ret"] for t in trades if sel(cal[t["exit_i"]])])
+        if len(rs) == 0:
+            out[name] = {"trades": 0}
+            continue
+        w, lo = rs[rs >= 0], rs[rs < 0]
+        out[name] = {
+            "trades": len(rs),
+            "win_rate": round(float(len(w) / len(rs)), 4),
+            "avg_win_pct": round(float(w.mean()), 4) if len(w) else None,
+            "avg_loss_pct": round(float(lo.mean()), 4) if len(lo) else None,
+            "expectancy_pct": round(float(rs.mean()), 5),
+            "profit_factor": round(float(w.sum() / -lo.sum()), 3) if len(lo) and lo.sum() < 0 else None,
+        }
+    return out
+
+
+def _b(x: np.ndarray) -> np.ndarray:
+    return np.nan_to_num(x, nan=0).astype(bool)
+
+
+def _month_end_top(m: Mats, mask: np.ndarray, score: np.ndarray, k: int) -> np.ndarray:
+    per = m.cal.to_period("M")
+    is_me = np.zeros(len(m.cal), dtype=bool)
+    is_me[:-1] = per[:-1] != per[1:]
+    e = np.zeros(m.c.shape, dtype=bool)
+    for i in np.where(is_me)[0]:
+        row = np.where(mask[i], score[i], -np.inf)
+        top = np.argsort(-np.nan_to_num(row, nan=-np.inf))[:k]
+        top = top[np.isfinite(row[top])]
+        e[i, top] = True
+    return e
+
+
+def classic(strategy: str, m: Mats, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray | None, int, float | None]:
+    """定番ルールの (買いシグナル, 売りフラグ, 最大保有日数, 損切り率)。"""
+    c, h, l, v = m.c, m.h, m.l, m.v
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if strategy in ("RSI2", "PULL3", "DROP7"):
+            sma200 = roll(c, 200, minp=150)
+            exit_ = _b(c > roll(c, 5))
+            if strategy == "RSI2":
+                e = _b((rsi(c, 2) <= 10) & (c > sma200))
+                hold = 10
+            elif strategy == "PULL3":
+                dn = _b(c < shift(c, 1))
+                e = dn & _b(shift(dn.astype(np.float32), 1)) & _b(shift(dn.astype(np.float32), 2)) & _b(c > sma200)
+                hold = 10
+            else:
+                e = _b(c / shift(c, 1) - 1 <= -0.07)
+                hold = 5
+            return e & mask & ~glitch(m), exit_, hold, None
+        if strategy == "BBREV":
+            sma20 = roll(c, 20)
+            e = _b(c <= sma20 - 2 * roll(c, 20, "std"))
+            return e & mask & ~glitch(m), _b(c >= sma20), 10, None
+        if strategy == "GC":
+            s25, s75 = roll(c, 25), roll(c, 75)
+            up = _b(s25 > s75)
+            e = up & ~_b(shift(up.astype(np.float32), 1))
+            return e & mask & ~glitch(m), ~up, 250, 0.10
+        if strategy in ("DON20", "DON55"):
+            n_in, n_out = (20, 10) if strategy == "DON20" else (55, 20)
+            e = _b(c > shift(roll(c, n_in, "max"), 1))
+            x = _b(c < shift(roll(c, n_out, "min"), 1))
+            return e & mask & ~glitch(m), x, 250, 0.10
+        if strategy == "MACD":
+            fast = pd.DataFrame(c).ewm(span=12, adjust=False).mean().to_numpy()
+            slow = pd.DataFrame(c).ewm(span=26, adjust=False).mean().to_numpy()
+            macd = fast - slow
+            sig = pd.DataFrame(macd).ewm(span=9, adjust=False).mean().to_numpy()
+            above = _b(macd > sig)
+            e = above & ~_b(shift(above.astype(np.float32), 1)) & _b(c > roll(c, 200, minp=150))
+            return e & mask & ~glitch(m), ~above, 60, None
+        if strategy == "NR7":
+            rng = (h - l).astype(np.float32)
+            e = _b(rng <= roll(rng, 7, "min")) & _b(rng > 0) & _b(c > roll(c, 50))
+            return e & mask & ~glitch(m), None, 5, None
+        if strategy == "VOLBRK":
+            e = _b(v >= 3 * shift(roll(v, 20), 1)) & _b(c / shift(c, 1) - 1 >= 0.05) & _b((h > l) & ((c - l) / (h - l) >= 0.7))
+            return e & mask & ~glitch(m), None, 20, 0.10
+        if strategy == "MOM":
+            score = shift(c, 21) / shift(c, 250) - 1
+            return _month_end_top(m, mask, score, 10) & ~glitch(m), None, 21, None
+    raise ValueError(strategy)
+
+
+def run_open_close(strategy: str, m: Mats, mask: np.ndarray, *, start_i: int, slippage: float) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
+    """寄り引けの1日売買。返り値は run_signals と同じ形。"""
+    o, h, l, c, v = m.o, m.h, m.l, m.c, m.v
+    n = len(m.cal)
+    pc = shift(c, 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if strategy in ("OCGAP3", "OCGAP5"):
+            thr = 0.97 if strategy == "OCGAP3" else 0.95
+            # 判断は前日終値で決まる対象銘柄と、当日の寄り値
+            sig = _b(o <= pc * thr) & shift(mask.astype(np.float32), 1).astype(bool) & _b(h > l) & ~glitch(m)
+            ent_px, ex_px, lag = o, c, 0
+        else:
+            pos = (c - l) / (h - l)
+            r1 = c / pc - 1
+            if strategy == "COSTRONG":
+                sig = _b((r1 >= 0.03) & (pos >= 0.9) & (v >= 2 * shift(roll(v, 20), 1)))
+            else:
+                sig = _b((r1 <= -0.05) & (pos <= 0.1))
+            sig = sig & mask & _b(h > l) & ~glitch(m)
+            ent_px, ex_px, lag = c, np.vstack([o[1:], np.full((1, o.shape[1]), np.nan, dtype=np.float32)]), 1
+    sret = np.zeros(n)
+    cnt = np.zeros(n)
+    trades: list[dict[str, Any]] = []
+    rows, cols = np.where(sig[start_i:])
+    rows = rows + start_i
+    for i, j in zip(rows, cols, strict=True):
+        a, b = ent_px[i, j], ex_px[i, j]
+        if not (math.isfinite(a) and math.isfinite(b) and a > 0 and b > 0) or i + lag >= n:
+            continue
+        ent = float(a) * (1 + slippage)
+        ex = float(b) * (1 - slippage)
+        r = ex / ent - 1
+        sret[i + lag] += r
+        cnt[i + lag] += 1
+        trades.append({"ticker_i": int(j), "entry_i": int(i), "exit_i": int(i + lag), "ret": r, "pnl": r * NOTIONAL, "cost": NOTIONAL})
+    trades.sort(key=lambda t: (t["exit_i"], t["ticker_i"]))
+    return trades, sret, cnt
