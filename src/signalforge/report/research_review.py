@@ -1510,12 +1510,22 @@ def export_research_review(output_dir: Path) -> Path:
     else:
         removed_section = ""
     
+    bnf = d.get("bnf_followup") or {}
+    bnf_section = ""
+    if bnf:
+        bnf_section = (
+            "<section><h2>BNF型25日乖離率の追検証</h2>"
+            f"<p>{escape(bnf.get('summary', ''))}</p>"
+            '<p><a href="bnf_kairi_flat_verification.json">検証JSONを見る</a></p></section>'
+        )
+
     body = f"""<section><h1>正しい方法による検証結果</h1>
     <p>検証日：{escape(d.get('review_date', ''))}</p>
     <div class="info-box"><strong>{escape(d.get("headline", ""))}</strong></div>
     </section>
     {method_section}
     <section><h2>検証結果</h2>{results_table}</section>
+    {bnf_section}
     {conclusion_section}
     {limitations_section}
     {removed_section}
@@ -1527,6 +1537,11 @@ def export_research_review(output_dir: Path) -> Path:
     (directory / "snapshot.json").write_text(
         json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    bnf_src = Path("data/published/bnf_kairi_flat_verification.json")
+    if bnf_src.exists():
+        (directory / "bnf_kairi_flat_verification.json").write_text(
+            bnf_src.read_text(encoding="utf-8"), encoding="utf-8"
+        )
     path = directory / "index.html"
     path.write_text(
         wrap_page(
