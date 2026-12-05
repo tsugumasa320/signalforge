@@ -43,6 +43,7 @@ BNF_SMA=25
 BNF_MAX_HOLD=10
 BNF_UNIVERSE_N=300
 BNF_TURNOVER_LOOKBACK=20
+BNF_GLITCH_MOVE=0.45  # beyond TSE daily price limits for liquid names: treat as a data error
 
 
 def fingerprint(value):
@@ -61,7 +62,8 @@ def rules_for(strategy):
         rules.update(tranches=1,max_sector=None,max_hold_sessions=BNF_MAX_HOLD,min_turnover=None,regime=None,
                      entry='bnf_deep_kairi_20_v1: close <= 0.80 * SMA25(close incl. today); universe = top 300 of '
                            'universe.json stocks by 20-session average close*volume as of the latest month-end session; '
-                           'deepest kairi first; buy next open',
+                           'deepest kairi first; buy next open; skip names with a split record or a >=45% '
+                           'close-to-close move in the last 25 sessions (data-error guard)',
                      stop=None,take='sell next open after close >= SMA25',
                      research='docs/strategy_batch_2026-12-05.md (X4_bnf_deep_kairi, pre-registered, passed all gates)')
     if strategy in ('bb_rsi_120','rsi_recovery_120'):
@@ -310,6 +312,10 @@ def bnf_candidates(frames,universe,day):
         if not good_bar(f.iloc[-1].to_dict()):continue
         c=f['close'];sma=float(c.tail(BNF_SMA).mean());close=float(c.iloc[-1])
         if not (math.isfinite(sma) and sma>0):continue
+        window=f.tail(BNF_SMA+1)
+        moves=window['close'].pct_change().abs().dropna()
+        split_seen='split' in window and bool((window['split'].fillna(0).replace(1,0)!=0).any())
+        if split_seen or (len(moves) and float(moves.max())>=BNF_GLITCH_MOVE):continue
         kairi=close/sma-1
         if kairi<=BNF_KAIRI:
             out.append({'ticker':ticker,'sector':universe[ticker].get('sector_tse',''),'score':-kairi,'kairi':kairi,

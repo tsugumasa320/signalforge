@@ -432,12 +432,15 @@ def test_all_forward_strategies_have_equity_curves_on_hub_and_detail_pages(tmp_p
         assert detail_path.exists()
         detail_html = detail_path.read_text(encoding="utf-8")
         assert 'id="equity-curve"' in detail_html
-        assert f'id="equity-curve-{sid}"' in detail_html
         assert "資産曲線 &amp; ドローダウン" in detail_html
+        if b.get("equity"):
+            assert f'id="equity-curve-{sid}"' in detail_html
+        else:  # newly registered account: placeholder until the first session
+            assert "観測データがまだありません" in detail_html
         assert "<label>PF</label>" in detail_html
         assert "<label>Sharpe</label>" in detail_html
         assert "<th>確定損益</th>" in detail_html
-    assert hub_html.count("<svg ") >= len(all_books)
+    assert hub_html.count("<svg ") >= sum(1 for b in all_books if b.get("equity"))
     sma250_html = (tmp_path / "forward" / "duke_bull_bb_bear_sma250.html").read_text(encoding="utf-8")
     assert "<label>PF</label><value>∞</value>" in sma250_html
     # Sharpe stays hidden ("—") until SHARPE_MIN_DAYS sessions; never a 9-day annualised figure.
@@ -536,3 +539,14 @@ def test_bnf_max_hold_ten_sessions():
         b = advance_book(b, ds, {"7203.T": bar(800), "1321.T": bar()}, [], now(ds))
         reasons += [f.get("reason") for f in b["fills"] if f["side"] == "sell" and f["date"] == ds]
     assert reasons == ["max_hold"]
+
+
+def test_bnf_skips_split_glitches():
+    from signalforge.paper.forward_test import BNF_DEEP, strategy_candidates
+
+    frames, universe, day = _bnf_frames()
+    f = frames["2000.T"]
+    f.loc[f.index[-1], ["open", "high", "low", "close"]] = 200.0  # -80% in one day: unadjusted split
+    cs = strategy_candidates(BNF_DEEP, frames, universe, day)
+    assert "2000.T" not in {c["ticker"] for c in cs}
+    assert {"2001.T", "2002.T"} <= {c["ticker"] for c in cs}
