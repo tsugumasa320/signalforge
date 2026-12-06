@@ -199,7 +199,7 @@ def run_poc(
     bt = fx_cfg.get("backtest", {})
     initial_cash = float(bt.get("initial_cash", 3_000_000))
     warmup = int(bt.get("warmup_bars", 250))
-    tickers = tickers or list(pairs)
+    tickers = tickers or list(fx_cfg.get("poc_pairs") or pairs)
     periods = [("2008-01-01", "2016-01-01"), ("2016-01-01", "2022-01-01"), ("2022-01-01", "2027-01-01")]
 
     report: dict[str, Any] = {"pairs": {}, "assumptions": fx_cfg}
