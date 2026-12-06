@@ -693,15 +693,21 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                 exclude: set[int] | None = None, sweep: np.ndarray | None = None,
                 sweep_slippage: float = 0.0002, lot: int = LOT, adv_cap: float | None = None,
                 limit: np.ndarray | None = None, max_new: int | None = None,
-                hedge: np.ndarray | None = None, entry_at_close: bool = False) -> tuple[pd.Series, list[dict[str, Any]]]:
+                hedge: np.ndarray | None = None, entry_at_close: bool = False,
+                sweep_oc: tuple[np.ndarray, np.ndarray] | None = None) -> tuple[pd.Series, list[dict[str, Any]]]:
     """翌寄りで買う戦略を資金ありで売買。候補が多い日は score の高い順。
     lot=1 で単元未満株（S株・かぶミニの寄付注文）として1株単位で買う。
     limit（シグナル日×銘柄の指値）を渡すと、寄りが指値以下なら寄りで、日中に指値を下回れば指値で買う（同値未約定）。
     max_new は1日に新しく買う銘柄数の上限。hedge（指数の日次リターン）を渡すと、前日の保有額と同じ額の指数を売っているものとする。
     sweep（日次リターン）を渡すと、使っていない現金をその資産（例: TOPIX ETF）で持ったものとする。
-    entry_at_close=True なら、翌日の寄りではなくシグナル日の引けで買う（ストップ高引けは除く）。"""
+    entry_at_close=True なら、翌日の寄りではなくシグナル日の引けで買う（ストップ高引けは除く）。
+    sweep_oc（その資産の始値・終値、m.cal にそろえたもの）を渡すと、使っていない現金をその資産で持ち、寄りで売り買いしたものとして
+    前日終値→当日始値と当日始値→終値に分けて評価する（2026-12-06 追加）。sweep は終値→終値で評価するため、寄りで株に乗り換えた分も
+    その日の窓（ギャップ）を避けたことになり、暴落の朝に買う戦略では成績が良く出すぎる。"""
+    if sweep is not None and sweep_oc is not None:
+        raise ValueError("sweep と sweep_oc は同時に使えない")
     lu_mat = limit_up_close(m) if entry_at_close else None
-    sw = sweep_slippage if sweep is not None else 0.0
+    sw = sweep_slippage if (sweep is not None or sweep_oc is not None) else 0.0
     o, h, l, c = m.o, m.h, m.l, m.c
     n = len(m.cal)
     exclude = exclude or set()
@@ -731,6 +737,10 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                        "ret": proceeds / p["cost"] - 1})
 
     for i in range(start_i, n):
+        if sweep_oc is not None and i > start_i:  # 前日終値→当日始値（寄りの売り買いの前）
+            so, sc = float(sweep_oc[0][i]), float(sweep_oc[1][i - 1])
+            if math.isfinite(so) and math.isfinite(sc) and sc > 0:
+                cash *= so / sc
         for j in list(exit_next):
             if j in pos:
                 px = o[i, j] if math.isfinite(o[i, j]) and o[i, j] > 0 else last[j]
@@ -772,6 +782,10 @@ def run_capital(m: Mats, entries: np.ndarray, score: np.ndarray, exit_flag: np.n
                 cash -= sh * fill * (1 + sw)
                 pos[j] = {"sh": sh, "entry": fill, "cost": sh * fill, "i": i}
             pending = []
+        if sweep_oc is not None and i > start_i:  # 当日始値→終値（引けで売った代金はこの後に入るので含めない）
+            so, sc = float(sweep_oc[0][i]), float(sweep_oc[1][i])
+            if math.isfinite(so) and math.isfinite(sc) and so > 0:
+                cash *= sc / so
         for j in list(pos):
             p = pos[j]
             px = c[i, j]

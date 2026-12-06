@@ -1,0 +1,843 @@
+{
+ "generated_at": "2026-12-06T02:44:10+00:00",
+ "doc": "見直しループ14回目（2026-12-06、事前登録・ユーザーの判断）：銘柄の選び方を「同じ日の候補の中での比較」で比べ直す。\n\n11〜13回目は資金ありで実際に買った取引（100〜240回）で比べたが、投げ売りの日は数日ずつ固まって起きるため、差を見分けられなかった（L25）。\nここでは、投げ売りの日（BNF シグナルが対象の3%以上の日）の**すべての候補**について、そのシグナルを買った場合の結果を計算し、\n同じ日の候補の中で、各ルールの上位の銘柄が、その日の候補全体の平均よりどれだけ良かったかを見る。\n資金の制約を外すので件数が多い（上位300で約3,100件、上位1000で約10,300件）。\n\n1件ごとの結果：シグナルの翌日寄りで買い（片道0.05%）、終値が25日線以上になった翌日寄りで売る（片道0.05%）、買ってから10営業日目は引けで売る。\n期間 2016-12-01〜。前半〜2020-12-31、後半2021-01-01〜。\n\n比べるルール（11・13回目と同じ定義。数字は変えない）：\n  V0 売買代金（20日平均）が多い順\n  DEEP 25日線乖離が深い順（見直しループ2回目の「深い順」）\n  U1 直近5日のリターン − 同じ業種の平均 が小さい順（業種内で相対的に深く売られた順）\n  U2 個別ニュースの代理に当たらない銘柄を先に（直近20日に、市場の中央値が−1%より上の日に−8%以下の下げがない）、同じなら売買代金順\n  U3 財務難の代理に当たらない銘柄を先に（株価200円以上・250日騰落率−60%超・60日の値動きが上位5%でない）、同じなら売買代金順\n  A1 下げのうち市場（β×TOPIX、10日）で説明できる割合が大きい順\n  B1 シグナル日の出来高が前日までの20日平均の3倍以上を先に、同じなら売買代金順\n  B2 引けの位置（(終値−安値)÷(高値−安値)）が高い順\n  B3 25日前の終値 ÷ その時点の250日高値 が大きい順\n\n指標（日ごとに計算し、日の固まり＝「場面」ごとに平均してから全場面で平均。場面は、前の投げ売りの日から10営業日以内に続く日をひとまとめにする）：\n  上位5の超過：その日の順位の上位5件の平均 − その日の候補全体の平均（候補が6件以上の日だけ）\n  上位10の超過：同じく上位10件（候補が11件以上の日だけ）\n  順位相関：その日の順位と結果の順位の相関（スピアマン、候補が5件以上の日）\n  t値：場面ごとの値の平均 ÷（標準偏差÷√場面数）\n判定（結果を見る前に固定）：「上位5の超過」がプラスで t値≥2.0、かつ前半・後半ともプラス、を上位300と上位1000の両方で満たしたら「選ぶ力がある」。\n  9ルール×2対象を同時に見るので、t値2.0は偶然でも1つ2つは超えうる（参考に、同じ日の中で順位をでたらめに入れ替えた1000回と比べたp値も出す）。\n試行数：9ルール×2対象＝18。\n\n  uv run python scripts/verify_bnf11.py --universe U300\n  uv run python scripts/verify_bnf11.py --universe U1000\n  uv run python scripts/verify_bnf11.py --merge\n",
+ "results": {
+  "U1000": {
+   "_info": {
+    "candidates": 9699,
+    "days": 96,
+    "mean_ret_pct": 7.219,
+    "win_rate": 0.696
+   },
+   "V0 売買代金順": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": 1.093,
+     "top5_t": 0.74,
+     "top5_episodes": 17,
+     "top10": 0.411,
+     "top10_t": 0.5,
+     "top10_episodes": 17,
+     "ic": -0.022,
+     "ic_t": -0.86,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": -1.991,
+     "top5_t": -2.18,
+     "top5_episodes": 6,
+     "top10": -0.114,
+     "top10_t": -0.12,
+     "top10_episodes": 6,
+     "ic": -0.037,
+     "ic_t": -0.81,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": 2.775,
+     "top5_t": 1.34,
+     "top5_episodes": 11,
+     "top10": 0.697,
+     "top10_t": 0.6,
+     "top10_episodes": 11,
+     "ic": -0.014,
+     "ic_t": -0.43,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.0999
+   },
+   "DEEP 乖離が深い順": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": 0.645,
+     "top5_t": 0.63,
+     "top5_episodes": 17,
+     "top10": 0.839,
+     "top10_t": 1.02,
+     "top10_episodes": 17,
+     "ic": 0.023,
+     "ic_t": 0.59,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": 0.726,
+     "top5_t": 0.66,
+     "top5_episodes": 6,
+     "top10": 0.217,
+     "top10_t": 0.31,
+     "top10_episodes": 6,
+     "ic": -0.038,
+     "ic_t": -0.96,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": 0.6,
+     "top5_t": 0.4,
+     "top5_episodes": 11,
+     "top10": 1.178,
+     "top10_t": 0.96,
+     "top10_episodes": 11,
+     "ic": 0.057,
+     "ic_t": 1.01,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.2318
+   },
+   "U1 業種内の相対下落順": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": 0.733,
+     "top5_t": 0.59,
+     "top5_episodes": 17,
+     "top10": 0.434,
+     "top10_t": 0.61,
+     "top10_episodes": 17,
+     "ic": 0.031,
+     "ic_t": 0.89,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": -0.107,
+     "top5_t": -0.08,
+     "top5_episodes": 6,
+     "top10": 0.487,
+     "top10_t": 0.47,
+     "top10_episodes": 6,
+     "ic": -0.025,
+     "ic_t": -0.47,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": 1.191,
+     "top5_t": 0.66,
+     "top5_episodes": 11,
+     "top10": 0.405,
+     "top10_t": 0.42,
+     "top10_episodes": 11,
+     "ic": 0.061,
+     "ic_t": 1.4,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.1988
+   },
+   "U2 個別ニュース代理なしを先に": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": -0.201,
+     "top5_t": -0.25,
+     "top5_episodes": 17,
+     "top10": 0.4,
+     "top10_t": 0.74,
+     "top10_episodes": 17,
+     "ic": 0.002,
+     "ic_t": 0.06,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": -1.33,
+     "top5_t": -1.49,
+     "top5_episodes": 6,
+     "top10": -0.344,
+     "top10_t": -0.6,
+     "top10_episodes": 6,
+     "ic": -0.003,
+     "ic_t": -0.05,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": 0.415,
+     "top5_t": 0.36,
+     "top5_episodes": 11,
+     "top10": 0.806,
+     "top10_t": 1.05,
+     "top10_episodes": 11,
+     "ic": 0.005,
+     "ic_t": 0.1,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.3816
+   },
+   "U3 財務難代理なしを先に": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": -0.008,
+     "top5_t": -0.01,
+     "top5_episodes": 17,
+     "top10": -0.014,
+     "top10_t": -0.03,
+     "top10_episodes": 17,
+     "ic": 0.045,
+     "ic_t": 1.49,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": 0.622,
+     "top5_t": 0.62,
+     "top5_episodes": 6,
+     "top10": 0.173,
+     "top10_t": 0.19,
+     "top10_episodes": 6,
+     "ic": 0.047,
+     "ic_t": 1.27,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": -0.351,
+     "top5_t": -0.38,
+     "top5_episodes": 11,
+     "top10": -0.116,
+     "top10_t": -0.17,
+     "top10_episodes": 11,
+     "ic": 0.044,
+     "ic_t": 1.01,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.2268
+   },
+   "A1 市場で説明できる割合が大きい順": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": 0.05,
+     "top5_t": 0.04,
+     "top5_episodes": 17,
+     "top10": 0.387,
+     "top10_t": 0.58,
+     "top10_episodes": 17,
+     "ic": 0.003,
+     "ic_t": 0.06,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": 0.875,
+     "top5_t": 0.68,
+     "top5_episodes": 6,
+     "top10": 1.489,
+     "top10_t": 1.33,
+     "top10_episodes": 6,
+     "ic": 0.119,
+     "ic_t": 1.73,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": -0.4,
+     "top5_t": -0.25,
+     "top5_episodes": 11,
+     "top10": -0.214,
+     "top10_t": -0.27,
+     "top10_episodes": 11,
+     "ic": -0.06,
+     "ic_t": -0.96,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.4026
+   },
+   "B1 セリングクライマックスを先に": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": 1.001,
+     "top5_t": 0.85,
+     "top5_episodes": 17,
+     "top10": 0.061,
+     "top10_t": 0.08,
+     "top10_episodes": 17,
+     "ic": -0.029,
+     "ic_t": -1.14,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": -0.533,
+     "top5_t": -0.55,
+     "top5_episodes": 6,
+     "top10": -0.669,
+     "top10_t": -0.91,
+     "top10_episodes": 6,
+     "ic": -0.054,
+     "ic_t": -1.31,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": 1.838,
+     "top5_t": 1.06,
+     "top5_episodes": 11,
+     "top10": 0.459,
+     "top10_t": 0.39,
+     "top10_episodes": 11,
+     "ic": -0.015,
+     "ic_t": -0.46,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.3177
+   },
+   "B2 引けの位置が高い順": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": 0.557,
+     "top5_t": 0.76,
+     "top5_episodes": 17,
+     "top10": 0.375,
+     "top10_t": 0.8,
+     "top10_episodes": 17,
+     "ic": -0.044,
+     "ic_t": -1.98,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": -0.655,
+     "top5_t": -0.73,
+     "top5_episodes": 6,
+     "top10": -0.032,
+     "top10_t": -0.05,
+     "top10_episodes": 6,
+     "ic": -0.044,
+     "ic_t": -2.17,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": 1.219,
+     "top5_t": 1.23,
+     "top5_episodes": 11,
+     "top10": 0.597,
+     "top10_t": 0.93,
+     "top10_episodes": 11,
+     "ic": -0.044,
+     "ic_t": -1.32,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.2657
+   },
+   "B3 下げる前に52週高値に近かった順": {
+    "all": {
+     "days": 96,
+     "episodes": 17,
+     "top5": -0.872,
+     "top5_t": -0.75,
+     "top5_episodes": 17,
+     "top10": -0.674,
+     "top10_t": -0.85,
+     "top10_episodes": 17,
+     "ic": -0.076,
+     "ic_t": -1.62,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 42,
+     "episodes": 6,
+     "top5": -0.109,
+     "top5_t": -0.08,
+     "top5_episodes": 6,
+     "top10": 0.138,
+     "top10_t": 0.14,
+     "top10_episodes": 6,
+     "ic": -0.007,
+     "ic_t": -0.14,
+     "ic_episodes": 6
+    },
+    "h2": {
+     "days": 54,
+     "episodes": 11,
+     "top5": -1.288,
+     "top5_t": -0.79,
+     "top5_episodes": 11,
+     "top10": -1.117,
+     "top10_t": -1.0,
+     "top10_episodes": 11,
+     "ic": -0.114,
+     "ic_t": -1.73,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.8132
+   }
+  },
+  "U300": {
+   "_info": {
+    "candidates": 2864,
+    "days": 108,
+    "mean_ret_pct": 7.921,
+    "win_rate": 0.697
+   },
+   "V0 売買代金順": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": 0.404,
+     "top5_t": 0.41,
+     "top5_episodes": 17,
+     "top10": -0.277,
+     "top10_t": -0.62,
+     "top10_episodes": 10,
+     "ic": 0.057,
+     "ic_t": 0.69,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": -1.582,
+     "top5_t": -1.22,
+     "top5_episodes": 4,
+     "top10": -0.617,
+     "top10_t": -0.73,
+     "top10_episodes": 3,
+     "ic": -0.021,
+     "ic_t": -0.13,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": 1.015,
+     "top5_t": 0.85,
+     "top5_episodes": 13,
+     "top10": -0.131,
+     "top10_t": -0.23,
+     "top10_episodes": 7,
+     "ic": 0.081,
+     "ic_t": 0.81,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.2747
+   },
+   "DEEP 乖離が深い順": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": 0.479,
+     "top5_t": 0.62,
+     "top5_episodes": 17,
+     "top10": 1.121,
+     "top10_t": 1.36,
+     "top10_episodes": 10,
+     "ic": -0.041,
+     "ic_t": -1.02,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": 0.738,
+     "top5_t": 0.46,
+     "top5_episodes": 4,
+     "top10": 0.771,
+     "top10_t": 0.75,
+     "top10_episodes": 3,
+     "ic": 0.014,
+     "ic_t": 0.16,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": 0.399,
+     "top5_t": 0.43,
+     "top5_episodes": 13,
+     "top10": 1.27,
+     "top10_t": 1.12,
+     "top10_episodes": 7,
+     "ic": -0.058,
+     "ic_t": -1.25,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.2398
+   },
+   "U1 業種内の相対下落順": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": -0.15,
+     "top5_t": -0.19,
+     "top5_episodes": 17,
+     "top10": 0.468,
+     "top10_t": 1.08,
+     "top10_episodes": 10,
+     "ic": -0.048,
+     "ic_t": -0.81,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": -0.383,
+     "top5_t": -0.2,
+     "top5_episodes": 4,
+     "top10": -0.324,
+     "top10_t": -0.26,
+     "top10_episodes": 3,
+     "ic": -0.113,
+     "ic_t": -0.77,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": -0.079,
+     "top5_t": -0.09,
+     "top5_episodes": 13,
+     "top10": 0.807,
+     "top10_t": 2.32,
+     "top10_episodes": 7,
+     "ic": -0.028,
+     "ic_t": -0.42,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.5854
+   },
+   "U2 個別ニュース代理なしを先に": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": 1.015,
+     "top5_t": 1.02,
+     "top5_episodes": 17,
+     "top10": -1.083,
+     "top10_t": -2.36,
+     "top10_episodes": 10,
+     "ic": 0.025,
+     "ic_t": 0.38,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": 0.922,
+     "top5_t": 0.98,
+     "top5_episodes": 4,
+     "top10": -1.263,
+     "top10_t": -1.11,
+     "top10_episodes": 3,
+     "ic": 0.004,
+     "ic_t": 0.05,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": 1.043,
+     "top5_t": 0.81,
+     "top5_episodes": 13,
+     "top10": -1.007,
+     "top10_t": -1.97,
+     "top10_episodes": 7,
+     "ic": 0.032,
+     "ic_t": 0.38,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.1049
+   },
+   "U3 財務難代理なしを先に": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": 1.4,
+     "top5_t": 1.77,
+     "top5_episodes": 17,
+     "top10": -0.301,
+     "top10_t": -0.54,
+     "top10_episodes": 10,
+     "ic": 0.069,
+     "ic_t": 1.35,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": -1.459,
+     "top5_t": -2.9,
+     "top5_episodes": 4,
+     "top10": -1.856,
+     "top10_t": -1.99,
+     "top10_episodes": 3,
+     "ic": -0.138,
+     "ic_t": -1.49,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": 2.28,
+     "top5_t": 2.55,
+     "top5_episodes": 13,
+     "top10": 0.365,
+     "top10_t": 0.68,
+     "top10_episodes": 7,
+     "ic": 0.132,
+     "ic_t": 2.67,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.027
+   },
+   "A1 市場で説明できる割合が大きい順": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": -0.129,
+     "top5_t": -0.12,
+     "top5_episodes": 17,
+     "top10": -1.016,
+     "top10_t": -1.49,
+     "top10_episodes": 10,
+     "ic": -0.06,
+     "ic_t": -0.89,
+     "ic_episodes": 15
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": 0.861,
+     "top5_t": 0.76,
+     "top5_episodes": 4,
+     "top10": -0.008,
+     "top10_t": -0.01,
+     "top10_episodes": 3,
+     "ic": 0.082,
+     "ic_t": 0.58,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": -0.433,
+     "top5_t": -0.32,
+     "top5_episodes": 13,
+     "top10": -1.448,
+     "top10_t": -1.58,
+     "top10_episodes": 7,
+     "ic": -0.112,
+     "ic_t": -1.51,
+     "ic_episodes": 11
+    },
+    "perm_p_top5": 0.5704
+   },
+   "B1 セリングクライマックスを先に": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": 0.11,
+     "top5_t": 0.11,
+     "top5_episodes": 17,
+     "top10": -0.844,
+     "top10_t": -2.01,
+     "top10_episodes": 10,
+     "ic": 0.047,
+     "ic_t": 0.56,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": -1.738,
+     "top5_t": -1.29,
+     "top5_episodes": 4,
+     "top10": -1.105,
+     "top10_t": -1.04,
+     "top10_episodes": 3,
+     "ic": -0.063,
+     "ic_t": -0.37,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": 0.678,
+     "top5_t": 0.56,
+     "top5_episodes": 13,
+     "top10": -0.732,
+     "top10_t": -1.59,
+     "top10_episodes": 7,
+     "ic": 0.081,
+     "ic_t": 0.82,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.4286
+   },
+   "B2 引けの位置が高い順": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": 0.329,
+     "top5_t": 0.45,
+     "top5_episodes": 17,
+     "top10": -0.757,
+     "top10_t": -1.54,
+     "top10_episodes": 10,
+     "ic": 0.033,
+     "ic_t": 0.53,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": 0.487,
+     "top5_t": 0.38,
+     "top5_episodes": 4,
+     "top10": -0.57,
+     "top10_t": -3.87,
+     "top10_episodes": 3,
+     "ic": 0.143,
+     "ic_t": 1.01,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": 0.28,
+     "top5_t": 0.32,
+     "top5_episodes": 13,
+     "top10": -0.837,
+     "top10_t": -1.17,
+     "top10_episodes": 7,
+     "ic": -0.001,
+     "ic_t": -0.01,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.3157
+   },
+   "B3 下げる前に52週高値に近かった順": {
+    "all": {
+     "days": 108,
+     "episodes": 17,
+     "top5": -0.951,
+     "top5_t": -1.07,
+     "top5_episodes": 17,
+     "top10": -1.441,
+     "top10_t": -1.9,
+     "top10_episodes": 10,
+     "ic": -0.078,
+     "ic_t": -0.99,
+     "ic_episodes": 17
+    },
+    "h1": {
+     "days": 26,
+     "episodes": 4,
+     "top5": -1.692,
+     "top5_t": -5.01,
+     "top5_episodes": 4,
+     "top10": -0.897,
+     "top10_t": -4.52,
+     "top10_episodes": 3,
+     "ic": -0.194,
+     "ic_t": -1.37,
+     "ic_episodes": 4
+    },
+    "h2": {
+     "days": 82,
+     "episodes": 13,
+     "top5": -0.723,
+     "top5_t": -0.62,
+     "top5_episodes": 13,
+     "top10": -1.674,
+     "top10_t": -1.53,
+     "top10_episodes": 7,
+     "ic": -0.042,
+     "ic_t": -0.45,
+     "ic_episodes": 13
+    },
+    "perm_p_top5": 0.9271
+   }
+  }
+ },
+ "verdict": {
+  "V0 売買代金順": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "DEEP 乖離が深い順": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "U1 業種内の相対下落順": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "U2 個別ニュース代理なしを先に": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "U3 財務難代理なしを先に": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "A1 市場で説明できる割合が大きい順": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "B1 セリングクライマックスを先に": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "B2 引けの位置が高い順": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  },
+  "B3 下げる前に52週高値に近かった順": {
+   "per_universe": {
+    "U1000": false,
+    "U300": false
+   },
+   "selects": false
+  }
+ }
+}
