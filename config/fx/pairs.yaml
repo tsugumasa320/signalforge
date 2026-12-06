@@ -1,0 +1,136 @@
+# FX PoC の通貨ペアとコストの仮定値。
+#
+# - spread_pips: 片道ではなく売値と買値の差（全幅）。国内 FX 業者の「原則固定」より広めに置く。
+#   日足の始値付近（NY クローズ前後）はスプレッドが広がりやすいため。
+# - slippage_pips: 約定ずれ。エントリーと決済の両方に掛ける。
+# - carry_long_pct / carry_short_pct: 1 年持ち続けたときのスワップ（建玉額に対する年率%）。
+#   2026 年末時点の政策金利差と業者の取り分を想定した「目安の固定値」で、過去の金利変化は反映しない。
+#   スワップの影響は「スワップなし」と並べて感度として見る。
+pairs:
+  USDJPY=X:
+    label: USD/JPY
+    pip_size: 0.01
+    spread_pips: 0.3
+    slippage_pips: 0.2
+    carry_long_pct: 3.0
+    carry_short_pct: -3.5
+  EURJPY=X:
+    label: EUR/JPY
+    pip_size: 0.01
+    spread_pips: 0.5
+    slippage_pips: 0.2
+    carry_long_pct: 1.2
+    carry_short_pct: -1.7
+  GBPJPY=X:
+    label: GBP/JPY
+    pip_size: 0.01
+    spread_pips: 1.0
+    slippage_pips: 0.3
+    carry_long_pct: 3.0
+    carry_short_pct: -3.5
+  AUDJPY=X:
+    label: AUD/JPY
+    pip_size: 0.01
+    spread_pips: 0.6
+    slippage_pips: 0.3
+    carry_long_pct: 2.6
+    carry_short_pct: -3.1
+  NZDJPY=X:
+    label: NZD/JPY
+    pip_size: 0.01
+    spread_pips: 0.8
+    slippage_pips: 0.3
+    carry_long_pct: 1.0
+    carry_short_pct: -1.5
+  CADJPY=X:
+    label: CAD/JPY
+    pip_size: 0.01
+    spread_pips: 0.8
+    slippage_pips: 0.3
+    carry_long_pct: 0.9
+    carry_short_pct: -1.4
+  CHFJPY=X:
+    label: CHF/JPY
+    pip_size: 0.01
+    spread_pips: 1.2
+    slippage_pips: 0.3
+    carry_long_pct: -1.5
+    carry_short_pct: 1.0
+  EURUSD=X:
+    label: EUR/USD
+    pip_size: 0.0001
+    spread_pips: 0.4
+    slippage_pips: 0.2
+    carry_long_pct: -1.8
+    carry_short_pct: 1.3
+  GBPUSD=X:
+    label: GBP/USD
+    pip_size: 0.0001
+    spread_pips: 0.7
+    slippage_pips: 0.2
+  AUDUSD=X:
+    label: AUD/USD
+    pip_size: 0.0001
+    spread_pips: 0.6
+    slippage_pips: 0.2
+  NZDUSD=X:
+    label: NZD/USD
+    pip_size: 0.0001
+    spread_pips: 1.0
+    slippage_pips: 0.3
+  USDCAD=X:
+    label: USD/CAD
+    pip_size: 0.0001
+    spread_pips: 1.0
+    slippage_pips: 0.3
+  USDCHF=X:
+    label: USD/CHF
+    pip_size: 0.0001
+    spread_pips: 1.0
+    slippage_pips: 0.3
+
+# トレンドフォロー・キャリーの複数ペア運用（scripts/backtest_fx_trend_carry.py）
+# 金利は BIS の政策金利（月末値）。各ペアは [基準通貨の地域, 決済通貨の地域]（BIS の国・地域コード）で、
+# スワップは「基準通貨の金利 − 決済通貨の金利」。
+portfolio:
+  universes:
+    # 円クロス 7 本（国内 FX で一般的な組み合わせ）
+    jpy_crosses:
+      USDJPY=X: [US, JP]
+      EURJPY=X: [XM, JP]
+      GBPJPY=X: [GB, JP]
+      AUDJPY=X: [AU, JP]
+      NZDJPY=X: [NZ, JP]
+      CADJPY=X: [CA, JP]
+      CHFJPY=X: [CH, JP]
+    # 主要 7 通貨の対ドル（研究でよく使われる組み合わせ）。損益は各ペアの決済通貨建てで近似する。
+    usd_majors:
+      EURUSD=X: [XM, US]
+      GBPUSD=X: [GB, US]
+      AUDUSD=X: [AU, US]
+      NZDUSD=X: [NZ, US]
+      USDCAD=X: [US, CA]
+      USDCHF=X: [US, CH]
+      USDJPY=X: [US, JP]
+  # 年率の目標ボラティリティ（ポートフォリオ全体）と、建玉合計の上限（口座評価額の倍数）
+  target_vol: 0.10
+  max_gross_leverage: 5.0
+  vol_lookback_days: 60
+  cov_lookback_days: 252
+  # 業者がスワップから取る分（年率%、建玉の絶対額に掛ける）
+  swap_markup_pct: 0.5
+  start: "2008-01-01"
+
+# 単一ペア試験（PoC）の carry_long_pct / carry_short_pct は固定値で、複数ペア運用では使わない
+# （BIS の金利から毎月計算する）。
+
+# 単一ペア試験（scripts/backtest_fx_poc.py）の既定の対象
+poc_pairs: [USDJPY=X, EURJPY=X, GBPJPY=X, AUDJPY=X, EURUSD=X]
+
+# バックテスト共通
+backtest:
+  initial_cash: 3000000
+  # 指標のウォームアップ（ema200 など）に使い、成績には含めない本数
+  warmup_bars: 250
+  # 建玉額 = 口座評価額 × leverage。エンジンは 1 倍で回し、結果は 1 倍の値で出す。
+  leverage: 1.0
