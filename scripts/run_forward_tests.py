@@ -10,6 +10,7 @@ from signalforge.paper.forward_test import (JST,SPECS,REGIME_SWITCHES,create_boo
                                             save_book,fingerprint,good_bar,exit_signals)
 
 from signalforge.paper import short_overlay_forward as sof
+from signalforge.paper import bnf_breadth_small_forward as bsf
 
 ROOT=Path(__file__).resolve().parents[1]
 STATE=ROOT/'data/paper/forward_tests'
@@ -131,6 +132,7 @@ def main():
         save_book(STATE/f'{key}.json',b)
         print(key,b['status'],'last session',b['last_session'],'fills',len(b['fills']),flush=True)
     run_short_overlay(frames,universe,calendar,latest,now)
+    run_bnf_small(frames,universe,calendar,latest,now)
     (CACHE/'last_run.json').write_text(json.dumps({'at':now.isoformat(),'as_of':latest,'coverage':coverage,'failed':failures,'universe_hash':universe_hash},indent=2))
 
 def run_short_overlay(frames,universe,calendar,latest,now):
@@ -149,6 +151,26 @@ def run_short_overlay(frames,universe,calendar,latest,now):
         b['last_attempt_at']=now.isoformat();b['latest_data_session']=latest
         save_book(path,b)
         print(key,b['status'],'last session',b['last_session'],'fills',len(b['fills']),'candidates today',len(cands),flush=True)
+
+
+def run_bnf_small(frames,universe,calendar,latest,now):
+    """小型株 BNF＋広がり・空き資金は1321（2026-12-06 登録）。口座がなければ今日の日付で作る（過去にはさかのぼらない）。"""
+    path=STATE/f'{bsf.KEY}.json'
+    b=json.loads(path.read_text()) if path.exists() else bsf.create_book(now)
+    for date in calendar:
+        day=str(date.date())
+        if day<=b['start_date'] or (b['last_session'] and day<=b['last_session']):continue
+        relevant=set(b['positions'])|{o['ticker'] for o in b['pending']}|{bsf.BASE}
+        bars={t:raw_bar(frames.get(t),day) for t in relevant}
+        plan=None
+        if day==latest:
+            held=set(b['positions'])|{o['ticker'] for o in b['pending'] if o['side']=='buy'}
+            plan=bsf.plan_day(frames,universe,day,held)
+        b=bsf.advance(b,day,bars,plan,now)
+        if b['issues']:break
+    b['last_attempt_at']=now.isoformat();b['latest_data_session']=latest
+    save_book(path,b)
+    print(bsf.KEY,b['status'],'last session',b['last_session'],'fills',len(b['fills']),flush=True)
 
 
 if __name__=='__main__':main()
